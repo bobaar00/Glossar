@@ -69,3 +69,4 @@ Add new decisions below with the date.
 - 2026-11-30: Map lines updated to the revised Figma: synonyms solid 1.5px, related terms 2px round dots about 4px apart; legend matches.
 - 2026-11-30: Category filters in alphabetical order after All: Decoration, Material, Structure, Technique, Tool.
 - 2026-11-30: Footer email pill hover (and keyboard focus): black background with red type.
+- 2026-11-30: Source citations in open entries are external links: red on hover with the ↗ arrow nudging up and right. Links are placeholders (href="#", do nothing) until real source URLs are supplied.

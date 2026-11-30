@@ -93,6 +93,12 @@ main{padding-top:var(--hdr)}
 .blk p{margin:0;padding-left:1.1em}
 .blk p.hw{padding-left:0}
 .src{text-decoration:underline;text-underline-offset:2px}
+/* source citations are external links: red on hover, arrow nudges up and out to show you are leaving the site */
+.ext{color:inherit;text-decoration:none}
+.ext .arr{display:inline-block;transition:transform .2s ease}
+.ext:hover,.ext:focus-visible{color:var(--red)}
+.ext:hover .arr,.ext:focus-visible .arr{transform:translate(2px,-3px)}
+@media (prefers-reduced-motion:reduce){.ext .arr{transition:none}}
 .blk.syn{color:var(--grey)}
 .empty{color:var(--grey);padding:40px 0}
 /* A–Z pill (Figma 665:3111): sticks 36px above the window bottom while the list scrolls, then rests at the end of the list instead of covering the footer. It slides in once you start scrolling. The negative top margin tucks it into the list's bottom padding so it adds no extra height. */
@@ -362,10 +368,12 @@ function renderList(){
       <div class="row" role="button" tabindex="0" aria-expanded="${open}" data-id="${e.id}"><span class="t">${esc(head(e))}</span><span class="c">${e.cat}</span><span class="d">${esc(e.def)}</span></div>
       ${open?`<div class="detail"><div class="icon">${ICONS[e.icon]||""}</div><div class="langs">${blocks(e)}</div></div>`:""}
     </article>`}).join(""):`<p class="empty">Kein Begriff gefunden.</p>`;
+  /* turn each «source ↗» into a link; real source URLs are still to come, so the link is a placeholder for now */
+  $$("#v-list .blk p").forEach(p=>{p.innerHTML=p.innerHTML.replace(/<span class="src">([^<]*)<\/span> ↗/g,'<a class="ext" href="#" data-placeholder title="Quelle (Link folgt)"><span class="src">$1</span> <span class="arr" aria-hidden="true">↗</span></a>')});
   renderAZ(list);
 }
 function toggle(id){state.open=state.open===id?null:id;renderList();if(state.open)$("#"+id).scrollIntoView({block:"start",behavior:reduce?"auto":"smooth"})}
-$("#v-list").addEventListener("click",e=>{const r=e.target.closest(".row");if(r)toggle(r.dataset.id)});
+$("#v-list").addEventListener("click",e=>{if(e.target.closest("a[data-placeholder]")){e.preventDefault();return}const r=e.target.closest(".row");if(r)toggle(r.dataset.id)});
 $("#v-list").addEventListener("keydown",e=>{const r=e.target.closest(".row");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();toggle(r.dataset.id)}});
 function renderAZ(list){
   const have=new Set(list.map(letter));
