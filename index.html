@@ -5,8 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Terminologiedatenbank rund um Buch und Buchbinden</title>
 <style>
-@font-face{font-family:"GP FSL";font-weight:400;src:local("Gerstner Programm FSL Regular"),local("GerstnerProgrammFSL-Regular"),local("Gerstner Programm FSL")}
-@font-face{font-family:"GP FSL";font-weight:500;src:local("Gerstner Programm FSL Medium"),local("GerstnerProgrammFSL-Medium")}
+/* Regular: the web font file next to index.html (works for every visitor) */
+@font-face{font-family:"GP FSL";font-weight:400;font-display:swap;src:url("GerstnerProgrammFSLWeb-Regular.woff2") format("woff2"),local("Gerstner Programm FSL Regular"),local("GerstnerProgrammFSL-Regular")}
+/* Medium: uses the installed desktop Medium if the visitor has it; otherwise falls back to the Regular web font, thickened slightly (see .no-medium below) */
+@font-face{font-family:"GP FSL";font-weight:500;font-display:swap;src:local("Gerstner Programm FSL Medium"),local("GerstnerProgrammFSL-Medium"),url("GerstnerProgrammFSLWeb-Regular.woff2") format("woff2")}
+@font-face{font-family:"GP FSL Medium Check";font-weight:500;src:local("Gerstner Programm FSL Medium"),local("GerstnerProgrammFSL-Medium")}
+.no-medium #term,.no-medium #landing h1,.no-medium .send,.no-medium .mail{-webkit-text-stroke:.02em currentColor}
 :root{
   --black:#000000;--white:#ffffff;--red:#ff5514;--grey:#989898;--mist:#f4f4f4;--pill:rgba(226,226,226,.95);
   --font:"GP FSL","Gerstner Programm FSL","Helvetica Neue",Helvetica,Arial,sans-serif;
@@ -560,7 +564,9 @@ function route(){
 addEventListener("hashchange",route);
 let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(state.view==="start")fit(current);if(state.view==="karte")sizeMap()},100)});
 route();
-(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fit(current);landing()});
+/* backup for Medium: if the desktop Medium isn't installed, thicken the Regular web font a touch */
+const mediumCheck=document.fonts?document.fonts.load('500 20px "GP FSL Medium Check"').then(f=>{if(!f.length)document.documentElement.classList.add("no-medium")}).catch(()=>document.documentElement.classList.add("no-medium")):Promise.resolve();
+Promise.all([mediumCheck,document.fonts?document.fonts.ready:null]).then(()=>{fit(current);landing()});
 </script>
 </body>
 </html>
