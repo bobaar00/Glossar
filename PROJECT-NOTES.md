@@ -7,6 +7,24 @@ Prototype for a bookbinding terminology website ("Terminologiedatenbank rund um 
 - **GerstnerProgrammFSLWeb-Regular.woff2** – Regular web font loaded by index.html. There is no web Medium: Medium uses the installed desktop font, otherwise Regular with a slight text-stroke.
 - Git repository: github.com/bobaar00/Glossar · live at https://bobaar00.github.io/Glossar/
 
+## Figma source
+Use the Figma connector to read designs. File "Glossary", file key `8cvCWqVFKlRcamFkBMgFUV`, page `423:1411`.
+
+| Part of the site | Figma frame or component | Node ID |
+|---|---|---|
+| Landing (typing) | Desktop / Homepage (and Homepage2–4) | 591:11008 |
+| A–Z list | Desktop / Words | 465:4382 |
+| Entry (closed / hover / open) | Entry component | 488:1627 |
+| Map | Map frame | 582:8874 |
+| Image | Image frame | 604:11888 |
+| About | Desktop / About2 | 582:8548 |
+| Submit | Desktop / Submit 3 | 620:2530 |
+| Search | UI / Search | 554:6491 |
+| Top nav | Top Nav component | (look up by name) |
+| Icons | Icon variants (Awl, Goat Leather, Spine, Cord, Flypaper, Folio, Board, Endpaper, Textblock, Paper Board) | 665:3326–665:3336 |
+
+When Aaron shares a Figma link or says a frame has changed: read that frame, compare it with index.html, list the differences, then make the edits. Figma uses "Lay Grotesk – Trial" in a few places; substitute Gerstner Programm FSL Medium unless told otherwise.
+
 ## How to work
 - Keep index.html self-contained and working offline: no CDNs or external scripts.
 - Read the current index.html before changing anything; make targeted edits, don't rewrite it.
@@ -38,4 +56,3 @@ Prototype for a bookbinding terminology website ("Terminologiedatenbank rund um 
 
 ## Decision log
 Add new decisions below with the date.
-- 2026-11-30: Footer bounce colour. Safari takes the overscroll colour from the body background, so body has none; the white sits on #site and html turns red when the footer is in view.
