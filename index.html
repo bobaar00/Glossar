@@ -12,7 +12,7 @@
 @font-face{font-family:"GP FSL Medium Check";font-weight:500;src:local("Gerstner Programm FSL Medium"),local("GerstnerProgrammFSL-Medium")}
 .no-medium #term,.no-medium #landing h1{-webkit-text-stroke:.02em currentColor}
 :root{
-  --black:#000000;--white:#ffffff;--red:#ff5514;--grey:#989898;--mist:#f4f4f4;--pill:rgba(226,226,226,.95);
+  --black:#000000;--white:#ffffff;--red:#ff5514;--grey:#989898;--mist:#f4f4f4;
   --font:"GP FSL","Gerstner Programm FSL","Helvetica Neue",Helvetica,Arial,sans-serif;
   --hdr:146px;color-scheme:light;
 }
@@ -92,7 +92,10 @@ main{padding-top:var(--hdr)}
 .blk p.hw{padding-left:0}
 .src{text-decoration:underline;text-underline-offset:2px}
 .empty{color:var(--grey);padding:40px 0}
-#az{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);z-index:15;display:flex;gap:4px;padding:4px 18px 8px;border-radius:999px;background:var(--pill);border:.5px solid var(--white)}
+/* A–Z pill (Figma 665:3111): sticks 36px above the window bottom while the list scrolls, then rests at the end of the list instead of covering the footer. It slides in once you start scrolling. The negative top margin tucks it into the list's bottom padding so it adds no extra height. */
+#az{position:sticky;bottom:36px;width:max-content;margin:-89px auto 36px;z-index:15;transform:translateY(calc(100% + 36px));opacity:0;pointer-events:none;transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .3s;display:flex;gap:4px;padding:4px 18px 8px;border-radius:999px;background:var(--red);border:.5px solid var(--white)}
+#az.in,#az:focus-within{transform:none;opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){#az{transition:none}}
 #az button{font-size:40px;line-height:40px;color:var(--white)}
 #az button:hover{color:var(--grey)}
 #az button.on{color:var(--black)}
@@ -425,6 +428,8 @@ function spy(){
   $$("#az button").forEach(b=>b.classList.toggle("on",b.dataset.l===l));
 }
 addEventListener("scroll",spy,{passive:true});
+const azEl=$("#az");function azIn(){azEl.classList.toggle("in",scrollY>40)}
+addEventListener("scroll",azIn,{passive:true});
 const footEl=document.querySelector("footer");
 function overscrollColour(){const f=footEl.getBoundingClientRect();document.documentElement.classList.toggle("at-end",state.view!=="start"&&f.top<innerHeight)}
 addEventListener("scroll",overscrollColour,{passive:true});
@@ -557,7 +562,7 @@ function route(){
   if(jump){const el=$("#"+jump);jump=null;if(el)el.scrollIntoView({block:"start"})}
   else if(prev!==state.view)scrollTo(0,0);
   setCollapse();
-  overscrollColour();
+  overscrollColour();azIn();
 }
 addEventListener("hashchange",route);
 let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(state.view==="start")fit(current);if(state.view==="karte")sizeMap()},100)});

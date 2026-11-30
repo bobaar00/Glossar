@@ -40,7 +40,7 @@ When Aaron shares a Figma link or says a frame has changed: read that frame, com
 
 ## Views
 - **Landing:** term and definition type in together, orange caret; click enters the site.
-- **A–Z list:** hover turns the row red; click opens the entry with icon and En/De/Fr blocks. Floating A–Z pill with eased scrolling.
+- **A–Z list:** hover turns the row red; click opens the entry with icon and En/De/Fr blocks. A–Z pill slides in once you scroll, sticks 36px above the window bottom, and rests at the end of the list (Figma 665:3111); eased scrolling.
 - **Map:** live force-directed term web; text size by number of connections (68/45/30/20px); hover highlights neighbours; click opens the entry.
 - **Search:** clicking it whitens the page (96% white) and shows live results under the field, matched letters on a red background.
 - **About** follows Figma "Desktop / About2"; **Submit** follows "Desktop / Submit 3".
@@ -59,3 +59,5 @@ Add new decisions below with the date.
 - 2026-11-30: Absenden button and footer email pill changed from Medium to Regular, following Figma (Submit form 620:2632, button 620:2660, footer pill in 620:2614).
 - 2026-11-30: The list opens with English headwords (En), matching the Figma A–Z frame; De is one click away.
 - 2026-11-30: Map labels follow the En/De switch (English by default, matching the Figma Map frame). Search stays a live search in the GitHub version, although Figma shows it as a static illustration.
+- 2026-11-30: A–Z pill changed from fixed to sticky so it stops at the end of the list instead of covering the footer; it slides in after the first scroll.
+- 2026-11-30: A–Z pill is red (#ff5514) with white letters, black for the current letter and grey on hover, as in Figma 665:3111.
