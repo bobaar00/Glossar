@@ -14,7 +14,7 @@
 :root{
   --black:#000000;--white:#ffffff;--red:#ff5514;--grey:#989898;--mist:#f4f4f4;
   --font:"GP FSL","Gerstner Programm FSL","Helvetica Neue",Helvetica,Arial,sans-serif;
-  --hdr:168px;color-scheme:light; /* expanded Top Nav height: 146px in Figma plus one line for the Decoration filter */
+  --ease:cubic-bezier(.2,.7,.2,1);--hdr:168px;color-scheme:light; /* expanded Top Nav height: 146px in Figma plus one line for the Decoration filter */
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -50,13 +50,17 @@ button{cursor:pointer}
 .col button,.col a{color:var(--grey);text-decoration:none}
 .col .on{color:var(--black)}
 .col button:hover,.col a:hover{color:var(--black)}
-.logo{padding:24px 0;width:101px;color:var(--black)}
-.logo svg{width:76px;height:auto;display:block;transition:width .25s ease}
-/* collapsed Top Nav: one row, active items only */
-#hdr.collapsed .col>:not(.on){display:none}
+.logo{padding:24px 0;width:101px;color:var(--black);transition:width .4s var(--ease),padding .4s var(--ease)}
+.logo svg{width:76px;height:auto;display:block;transition:width .4s var(--ease)}
+/* collapsed Top Nav: one row, active items only.
+   Inactive items shrink to nothing and fade, so the active ones glide up into the row
+   and the header height eases from 146/168px down to 58px instead of jumping. */
+.col>*{max-height:22px;overflow:hidden;transition:max-height .4s var(--ease),opacity .25s ease,visibility 0s}
+#hdr.collapsed .col>:not(.on){max-height:0;opacity:0;visibility:hidden;pointer-events:none;transition:max-height .4s var(--ease),opacity .2s ease,visibility 0s .4s}
 #hdr.collapsed nav.col{width:auto}
-#hdr.collapsed .logo{width:auto;padding:13px 0}
+#hdr.collapsed .logo{width:44px;padding:13px 0}
 #hdr.collapsed .logo svg{width:44px}
+@media (prefers-reduced-motion:reduce){.col>*,#hdr.collapsed .col>*,.logo,.logo svg{transition:none!important}}
 #hdr .x{margin-left:.25em}
 .right{width:calc((100% - 18px) / 2)}
 .filters{width:278px}

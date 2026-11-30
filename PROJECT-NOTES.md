@@ -70,3 +70,4 @@ Add new decisions below with the date.
 - 2026-11-30: Category filters in alphabetical order after All: Decoration, Material, Structure, Technique, Tool.
 - 2026-11-30: Footer email pill hover (and keyboard focus): black background with red type.
 - 2026-11-30: Source citations in open entries are external links: red on hover with the ↗ arrow nudging up and right. Links are placeholders (href="#", do nothing) until real source URLs are supplied.
+- 2026-11-30: Top Nav collapse is animated (about 0.4s): inactive items shrink and fade, active items glide into one row, logo shrinks; it reverses on scrolling back up. No animation for reduced-motion users.
