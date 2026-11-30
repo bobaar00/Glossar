@@ -21,7 +21,9 @@ html,body{margin:0}
 /* overscroll colour: white at the top, red once the footer is in view, so a fast scroll only ever reveals red below the footer */
 html{background:var(--white)}
 html.at-end{background:var(--red)}
-body{min-height:100vh;background:var(--white);color:var(--black);font-family:var(--font);font-weight:400;font-size:21px;line-height:22px}
+/* no body background: Safari takes its bounce colour from body, so the white lives on #site instead */
+body{min-height:100vh;color:var(--black);font-family:var(--font);font-weight:400;font-size:21px;line-height:22px}
+#site{background:var(--white)}
 button,input,textarea{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--red);outline-offset:2px}

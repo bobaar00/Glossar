@@ -38,3 +38,4 @@ Prototype for a bookbinding terminology website ("Terminologiedatenbank rund um 
 
 ## Decision log
 Add new decisions below with the date.
+- 2026-11-30: Footer bounce colour. Safari takes the overscroll colour from the body background, so body has none; the white sits on #site and html turns red when the footer is in view.
