@@ -68,3 +68,4 @@ Add new decisions below with the date.
 - 2026-11-30: Map lines follow Figma Group 4 (582:10615 / 582:10617): 1.25px black, synonyms solid, related terms dotted (round dots ~3px apart); legend matches. On hover the term turns red, neighbours and their lines stay black, everything else turns grey (#989898).
 - 2026-11-30: Map lines updated to the revised Figma: synonyms solid 1.5px, related terms 2px round dots about 4px apart; legend matches.
 - 2026-11-30: Category filters in alphabetical order after All: Decoration, Material, Structure, Technique, Tool.
+- 2026-11-30: Footer email pill hover (and keyboard focus): black background with red type.
