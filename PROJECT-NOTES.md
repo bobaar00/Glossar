@@ -66,3 +66,5 @@ Add new decisions below with the date.
 - 2026-11-30: Icons randomly assigned to the 20 terms as placeholders (each of the 10 icons used twice). In an open entry the synonym column is grey (#989898), as in Figma Entry / Open (488:1637); synonyms come from the map's synonym pairs (endpaper/endleaf, gilt edges/top edge gilt).
 - 2026-11-30: Footer always sits at the bottom of the window on short pages (e.g. filtering by Decoration). --hdr raised from 146px to 168px because the Decoration filter adds a line to the Top Nav; About and Submit offsets adjusted so they stay where they were.
 - 2026-11-30: Map lines follow Figma Group 4 (582:10615 / 582:10617): 1.25px black, synonyms solid, related terms dotted (round dots ~3px apart); legend matches. On hover the term turns red, neighbours and their lines stay black, everything else turns grey (#989898).
+- 2026-11-30: Map lines updated to the revised Figma: synonyms solid 1.5px, related terms 2px round dots about 4px apart; legend matches.
+- 2026-11-30: Category filters in alphabetical order after All: Decoration, Material, Structure, Technique, Tool.
