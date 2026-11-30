@@ -440,12 +440,15 @@ LINKS.forEach(({source:a,target:b})=>{DEG[a]=(DEG[a]||0)+1;DEG[b]=(DEG[b]||0)+1;
 const NODES=Object.keys(DEG).map(id=>({id,d:DEG[id]}));
 const msvg=$("#map");
 let MW=0,MH=0,K=1,hovered=null,dragging=null,moved=0;
+/* map labels follow the En/De switch; node ids stay English */
+const mapLabel=n=>state.lang==="de"&&byEn[n.id]?byEn[n.id].de:n.id;
+function mapLabels(){NODES.forEach(n=>n.el.textContent=mapLabel(n));if(MW)sizeMap()}
 const baseSize=d=>d.d>=7?68:d.d>=5?45:d.d>=3?30:20;
 const fsz=d=>Math.round(baseSize(d)*K);
 const lineEls=LINKS.map(l=>{const e=document.createElementNS(NS,"line");e.setAttribute("stroke","#000");e.setAttribute("stroke-width",l.syn?1.5:1);if(!l.syn)e.setAttribute("stroke-dasharray","4 4");msvg.appendChild(e);return e});
 NODES.forEach(n=>{const t=document.createElementNS(NS,"text");
   Object.entries({"text-anchor":"middle","dominant-baseline":"central",fill:"#000",stroke:"#fff","stroke-width":4,"paint-order":"stroke",tabindex:0,role:"button"}).forEach(([k,v])=>t.setAttribute(k,v));
-  t.textContent=n.id;n.el=t;t.__node=n;msvg.appendChild(t)});
+  t.textContent=mapLabel(n);n.el=t;t.__node=n;msvg.appendChild(t)});
 const sim=d3.forceSimulation(NODES)
   .force("link",d3.forceLink(LINKS).id(d=>d.id).strength(0.7))
   .force("charge",d3.forceManyBody())
@@ -458,12 +461,12 @@ function sizeMap(){
   NODES.forEach(n=>n.el.setAttribute("font-size",fsz(n)));
   sim.force("link").distance(l=>(l.syn?90:140)*K);
   sim.force("charge").strength(-950*K*K);
-  sim.force("collide").radius(d=>Math.max(fsz(d)*1.2,d.id.length*fsz(d)*0.29));
+  sim.force("collide").radius(d=>Math.max(fsz(d)*1.2,mapLabel(d).length*fsz(d)*0.29));
   sim.force("x",d3.forceX(MW/2).strength(0.03)).force("y",d3.forceY(MH/2).strength(0.08)).force("center",d3.forceCenter(MW/2,MH/2));
   sim.alpha(0.8).restart();
 }
 sim.on("tick",()=>{
-  NODES.forEach(d=>{const f=fsz(d),p=Math.min(MW/2,d.id.length*f*0.3+16);d.x=Math.max(p,Math.min(MW-p,d.x));d.y=Math.max(f+8,Math.min(MH-f-8,d.y))});
+  NODES.forEach(d=>{const f=fsz(d),p=Math.min(MW/2,mapLabel(d).length*f*0.3+16);d.x=Math.max(p,Math.min(MW-p,d.x));d.y=Math.max(f+8,Math.min(MH-f-8,d.y))});
   LINKS.forEach((l,i)=>{const e=lineEls[i];e.setAttribute("x1",l.source.x);e.setAttribute("y1",l.source.y);e.setAttribute("x2",l.target.x);e.setAttribute("y2",l.target.y)});
   NODES.forEach(n=>{n.el.setAttribute("x",n.x);n.el.setAttribute("y",n.y)});
 });
@@ -494,7 +497,7 @@ hdr.addEventListener("mouseenter",()=>{overHdr=true;setCollapse()});
 hdr.addEventListener("mouseleave",()=>{overHdr=false;setCollapse()});
 hdr.addEventListener("focusin",setCollapse);
 hdr.addEventListener("focusout",()=>setTimeout(setCollapse,0));
-$$("[data-lang]").forEach(b=>b.addEventListener("click",()=>{state.lang=b.dataset.lang;document.documentElement.lang=state.lang;update()}));
+$$("[data-lang]").forEach(b=>b.addEventListener("click",()=>{state.lang=b.dataset.lang;document.documentElement.lang=state.lang;mapLabels();update()}));
 /* ===== live search (UI / Search) ===== */
 const qEl=$("#q"),resEl=$("#results"),veil=$("#veil");
 let sel=-1,hits=[];

@@ -58,3 +58,4 @@ Add new decisions below with the date.
 - 2026-11-30: Removed the Image view (icon grid) and its nav link, following the Figma Top Nav. Old #bilder links open the A–Z list. Icons are still shown in open entries.
 - 2026-11-30: Absenden button and footer email pill changed from Medium to Regular, following Figma (Submit form 620:2632, button 620:2660, footer pill in 620:2614).
 - 2026-11-30: The list opens with English headwords (En), matching the Figma A–Z frame; De is one click away.
+- 2026-11-30: Map labels follow the En/De switch (English by default, matching the Figma Map frame). Search stays a live search in the GitHub version, although Figma shows it as a static illustration.
