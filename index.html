@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Terminologiedatenbank rund um Buch und Buchbinden</title>
+<style>
+@font-face{font-family:"GP FSL";font-weight:400;src:local("Gerstner Programm FSL Regular"),local("GerstnerProgrammFSL-Regular"),local("Gerstner Programm FSL")}
+@font-face{font-family:"GP FSL";font-weight:500;src:local("Gerstner Programm FSL Medium"),local("GerstnerProgrammFSL-Medium")}
+:root{
+  --black:#000000;--white:#ffffff;--red:#ff5514;--grey:#989898;--mist:#f4f4f4;--pill:rgba(226,226,226,.95);
+  --font:"GP FSL","Gerstner Programm FSL","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --hdr:146px;color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--white);color:var(--black);font-family:var(--font);font-weight:400;font-size:21px;line-height:22px}
+button,input,textarea{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+
+/* ---------- landing ---------- */
+#landing{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:18px 24px max(28px,env(safe-area-inset-bottom,0px));cursor:pointer;background:var(--white);z-index:50}
+#landing .handle{position:absolute;top:0;left:50%;width:81px;height:8px;margin-left:-40px;background:#d9d9d9}
+#landing h1{font:inherit;font-weight:500;font-size:22px;line-height:22px;text-align:center;margin:0}
+#stage{display:flex;align-items:center;justify-content:center;min-height:0}
+#term{margin:0;text-align:center;font-weight:500;line-height:calc(248 / 265);letter-spacing:-0.01em;white-space:pre}
+.caret{display:inline-block;width:max(2px,0.012em);height:1.14em;margin-left:0.03em;vertical-align:-0.24em;background:var(--red)}
+.caret.blink{animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+#ldef{font-size:22px;line-height:22px;text-align:center;max-width:72ch;margin:0 auto;min-height:22px}
+
+/* ---------- header ---------- */
+#hdr{position:fixed;top:0;left:0;right:0;z-index:20;background:rgba(255,255,255,.96);display:flex;justify-content:space-between;padding:0 18px}
+.grp{display:flex;gap:18px;align-items:flex-start}
+.col{display:flex;flex-direction:column;align-items:flex-start;padding:18px 0;width:101px}
+.col button,.col a{color:var(--grey);text-decoration:none}
+.col .on{color:var(--black)}
+.col button:hover,.col a:hover{color:var(--black)}
+.logo{padding:24px 0;width:101px;color:var(--black)}
+.logo svg{width:76px;height:auto;display:block;transition:width .25s ease}
+/* collapsed Top Nav: one row, active items only */
+#hdr.collapsed .col>:not(.on){display:none}
+#hdr.collapsed nav.col{width:auto}
+#hdr.collapsed .logo{width:auto;padding:13px 0}
+#hdr.collapsed .logo svg{width:44px}
+#hdr .x{margin-left:.25em}
+.right{width:calc((100% - 18px) / 2)}
+.filters{width:278px}
+.search{flex:1;padding:18px 0;position:relative}
+.search input{width:100%;color:var(--black);line-height:21px;caret-color:var(--black)}
+.search input::placeholder{color:var(--grey);opacity:1}
+.search:hover input::placeholder,.search input:focus::placeholder{color:var(--black)}
+#q:focus-visible{outline:none}
+#veil{position:fixed;inset:0;z-index:19;background:rgba(255,255,255,.96)}
+#results{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;max-height:calc(100vh - 80px);overflow:auto}
+#results li{line-height:21px;cursor:pointer;white-space:nowrap}
+#results li[aria-selected=true],#results li:hover{text-decoration:underline;text-underline-offset:3px}
+#results mark{background:var(--red);color:var(--black)}
+#results .alt{color:var(--grey)}
+#results .none{color:var(--grey);cursor:default}
+.lang{width:41px;align-items:flex-end}
+.legend{width:278px;padding:18px 0;display:flex;gap:12px;color:var(--black)}
+
+/* ---------- list ---------- */
+main{padding-top:var(--hdr)}
+#v-list{display:flex;flex-direction:column;gap:18px;padding:0 18px 130px}
+.entry{scroll-margin-top:70px;display:grid;grid-template-columns:calc((100% - 18px) / 2) 100px minmax(0,1fr);column-gap:18px}
+.row{display:contents}
+.row>span{cursor:pointer}
+.t{font-size:68px;line-height:68px;padding-bottom:4px;overflow-wrap:anywhere}
+.c,.d{font-size:21px;line-height:21px}
+.d{min-height:42px}
+.entry:hover .t,.entry:hover .c,.entry:hover .d,.entry.open .t,.entry.open .c,.entry.open .d{color:var(--red)}
+.detail{grid-column:1/-1;display:grid;grid-template-columns:calc((100% - 18px) / 2) 100px minmax(0,1fr);column-gap:18px;margin-top:6px}
+.icon{width:210px;height:210px}
+.icon svg,.tile svg{width:100%;height:100%;display:block}
+.langs{grid-column:2/4;display:grid;grid-template-columns:100px 1fr 1fr;column-gap:18px;row-gap:22px;font-size:15px;line-height:15px;margin-top:30px;align-self:start}
+.code{font-weight:700;text-align:right}
+.blk p{margin:0;padding-left:1.1em}
+.blk p.hw{padding-left:0}
+.src{text-decoration:underline;text-underline-offset:2px}
+.empty{color:var(--grey);padding:40px 0}
+#az{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);z-index:15;display:flex;gap:4px;padding:4px 18px 8px;border-radius:999px;background:var(--pill);border:.5px solid var(--white)}
+#az button{font-size:40px;line-height:40px;color:var(--white)}
+#az button:hover{color:var(--grey)}
+#az button.on{color:var(--black)}
+#az button:disabled{opacity:.35;cursor:default}
+
+/* ---------- map ---------- */
+#v-map{height:calc(100vh - 146px);min-height:560px;padding:0 18px}
+#map{width:100%;height:100%;display:block}
+#map{touch-action:none}
+#map text{cursor:grab;font-family:var(--font);user-select:none}
+
+/* ---------- images ---------- */
+#v-images{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:72px 18px;padding:0 46px 130px}
+.tile{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.tile .pic{width:100%;aspect-ratio:1}
+.tile .cap{font-size:21px;line-height:21px;color:var(--red);visibility:hidden}
+.tile:hover .cap,.tile:focus-visible .cap{visibility:visible}
+
+/* ---------- about & submit ---------- */
+.big{font-size:68px;line-height:68px;margin:0 0 72px}
+#v-about{padding:0 18px 118px;margin-top:-43px}
+#v-about .big{margin:0}
+#v-about .big+.big{margin-top:68px}
+.pair h2{grid-column:2;font:inherit;margin:0}
+.pair p{grid-column:3;margin:0 0 22px}
+#v-submit{padding:0 18px 118px}
+#v-submit .big{margin-bottom:100px}
+.form{display:flex;flex-direction:column;gap:9px}
+.field{display:grid;grid-template-columns:calc((100% - 18px) / 2) minmax(0,1fr);column-gap:18px;align-items:stretch}
+.field label{font-size:68px;line-height:68px;font-weight:400;cursor:text}
+.field input,.field textarea{background:#f5f5f5;padding:12px;width:100%;font-size:21px;line-height:21px;resize:vertical}
+.field textarea{height:136px}
+.field input::placeholder,.field textarea::placeholder{color:var(--grey);opacity:1}
+.field.err input{outline:1px solid var(--red)}
+.sendrow{display:grid;grid-template-columns:calc((100% - 18px) / 2) auto;column-gap:18px;justify-content:start;margin-top:63px}
+.send{grid-column:2;font-size:68px;line-height:68px;font-weight:500;background:var(--black);color:var(--white);border-radius:999px;padding:6px 28px 4px}
+.send:hover{background:var(--red)}
+.thanks{grid-column:2;font-size:21px;line-height:22px;margin:18px 0 0}
+
+/* ---------- footer ---------- */
+footer{background:var(--red);color:var(--white);display:flex;gap:18px;padding:27px 18px 37px}
+footer .flogo{flex:1;padding:9px 7px;color:var(--white)}
+footer .flogo svg{width:232px;height:auto;display:block}
+footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;justify-content:space-between;gap:60px}
+.mail{align-self:flex-start;background:var(--white);color:var(--red);border-radius:999px;padding:6px 28px 4px;font-size:68px;line-height:68px;font-weight:500;text-decoration:none}
+.legal{display:flex;gap:18px}
+.legal a{color:var(--white);text-decoration:none}
+
+@media (max-width:1100px){
+  .entry{scroll-margin-top:12px}
+  :root{--hdr:auto}
+  #hdr{position:sticky;flex-wrap:wrap}
+  main{padding-top:0}
+  .right{width:auto;flex-wrap:wrap}
+  .entry,.detail{grid-template-columns:1fr}
+  #v-about{margin-top:0}
+  .langs{grid-column:1;grid-template-columns:40px 1fr}
+  .langs .syn{grid-column:2}
+  .t{font-size:44px;line-height:44px}
+  #v-images{grid-template-columns:repeat(3,1fr);padding:0 18px 130px}
+  .field,.sendrow{grid-template-columns:1fr}
+  .send,.thanks{grid-column:1}
+  .field label,.big,.send,.thanks{font-size:40px;line-height:40px}
+  .send{margin-left:0}
+  footer{flex-direction:column}
+  footer .fr{width:auto}
+  .mail{font-size:32px;line-height:34px}
+  #az{max-width:calc(100% - 24px);overflow-x:auto}
+  #az button{font-size:28px;line-height:32px}
+  #v-map{height:72vh}
+}
+@media (prefers-reduced-motion:reduce){.caret.blink{animation:none}}
+</style>
+</head>
+<body>
+
+<section id="landing" aria-label="Startseite">
+  <div class="handle" aria-hidden="true"></div>
+  <h1>Terminologiedatenbank rund um Buch und Buchbinden</h1>
+  <div id="stage" aria-hidden="true"><p id="term"></p></div>
+  <p id="ldef" aria-hidden="true"></p>
+  <button class="sr" id="enter">Zur Begriffsliste</button>
+</section>
+
+<div id="site" hidden>
+  <div id="veil" hidden></div>
+  <header id="hdr">
+    <div class="grp">
+      <a class="logo" href="#start" aria-label="Zur Startseite"><svg viewBox="0 0 244 182" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M213.943 26.9509V149.747L121.696 164.268L29.45 149.747H29.4184V26.9193M121.696 164.268V21.4157M121.696 21.4157L29.4184 6.86572V26.9193M121.696 21.4157V21.386L213.943 6.86572V26.9509M29.4184 26.9193H5.86819V175.866H237.524V26.9509H213.943" stroke-width="11.7361" stroke-miterlimit="10" stroke="currentColor"/></svg></a>
+      <nav class="col" aria-label="Bereiche">
+        <a href="#liste" data-sec="liste">A–Z</a>
+        <a href="#ueber" data-sec="ueber">About</a>
+        <a href="#vorschlag" data-sec="vorschlag">Submit</a>
+      </nav>
+    </div>
+    <div class="grp right">
+      <div class="col" id="views" aria-label="Ansicht">
+        <a href="#liste" data-view="liste">List</a>
+        <a href="#karte" data-view="karte">Map</a>
+        <a href="#bilder" data-view="bilder">Image</a>
+      </div>
+      <div class="col filters" id="filters" aria-label="Kategorie">
+        <button data-cat="All">All</button>
+        <button data-cat="Material">Material</button>
+        <button data-cat="Structure">Structure</button>
+        <button data-cat="Technique">Technique</button>
+        <button data-cat="Tool">Tool</button>
+      </div>
+      <div class="legend" id="legend" hidden>
+        <span><svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" stroke="currentColor" stroke-width="1.5"/></svg> Synonym</span>
+        <span><svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" stroke="currentColor" stroke-dasharray="4 4"/></svg> Related</span>
+      </div>
+      <div class="search" id="searchCol"><label class="sr" for="q">Suche</label><input id="q" type="text" placeholder="Search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="results"><ul id="results" role="listbox" aria-label="Treffer"></ul></div>
+      <div class="col lang" aria-label="Sprache">
+        <button data-lang="en">En</button>
+        <button data-lang="de">De</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="v-list" aria-label="Begriffe von A bis Z"></section>
+    <section id="v-map" hidden aria-label="Karte der Begriffe"><svg id="map" role="group" aria-label="Netz der Begriffe; Schriftgrösse zeigt die Anzahl Verbindungen"></svg></section>
+    <section id="v-images" hidden aria-label="Bilder"></section>
+    <section id="v-about" hidden>
+      <p class="big">Diese Terminologiedatenbank sammelt die Fachsprache rund um Buch und Buchbinden: Begriffe aus Handwerk, Buchkunst und Restaurierung, auf Deutsch, Englisch und Französisch, jeweils mit Synonymen, verwandten Begriffen und Quellen.</p>
+      <p class="big">Sie richtet sich an Buchbinderinnen und Buchbinder, Restauratorinnen, Sammler und Übersetzerinnen. Fehlt ein Begriff? Über «Submit» können Sie ihn vorschlagen.</p>
+    </section>
+    <section id="v-submit" hidden>
+      <p class="big">Vermissen Sie einen Begriff oder haben Sie einen Änderungsvorschlag? Gerne können Sie Ihren Begriff vorschlagen und wir prüfen ihn! Ihr Beitrag hilft, unsere Termbank aktuell und vollständig zu halten.</p>
+      <form class="form" id="form" novalidate>
+        <div class="field"><label for="f1">Vorschlag Deutsch</label><input id="f1" name="de" ></div>
+        <div class="field"><label for="f2">Vorschlag Englisch</label><input id="f2" name="en" ></div>
+        <div class="field"><label for="f3">Quelle / Referenz</label><input id="f3" name="src" ></div>
+        <div class="field"><label for="f4">Anmerkung</label><textarea id="f4" name="note" rows="3" ></textarea></div>
+        <div class="field"><label for="f5">Ihr Name *</label><input id="f5" name="name" required autocomplete="name"></div>
+        <div class="field"><label for="f6">E-Mail *</label><input id="f6" name="mail" type="email" required autocomplete="email"></div>
+        <div class="sendrow"><button class="send" type="submit">Absenden</button><p class="thanks" id="thanks" hidden aria-live="polite"></p></div>
+      </form>
+    </section>
+    <nav id="az" aria-label="Alphabet"></nav>
+  </main>
+
+  <footer>
+    <div class="flogo"><svg viewBox="0 0 244 182" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M213.943 26.9509V149.747L121.696 164.268L29.45 149.747H29.4184V26.9193M121.696 164.268V21.4157M121.696 21.4157L29.4184 6.86572V26.9193M121.696 21.4157V21.386L213.943 6.86572V26.9509M29.4184 26.9193H5.86819V175.866H237.524V26.9509H213.943" stroke-width="11.7361" stroke-miterlimit="10" stroke="currentColor"/></svg></div>
+    <div class="fr">
+      <a class="mail" href="mailto:info@buchbinden.ch">info@buchbinden.ch</a>
+      <div class="legal"><span>© Buchbinden 2026</span><a href="#ueber">Privacy</a></div>
+    </div>
+  </footer>
+</div>
+
+<script>// https://d3js.org/d3-dispatch/ v3.0.2 Copyright 2010-2026 Mike Bostock
+!function(n,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"function"==typeof define&&define.amd?define(["exports"],e):e((n="undefined"!=typeof globalThis?globalThis:n||self).d3=n.d3||{})}(this,function(n){"use strict";var e={value:()=>{}};function t(){for(var n,e=0,t=arguments.length,o={};e<t;++e){if(!(n=arguments[e]+"")||n in o||/[\s.]/.test(n))throw new Error("illegal type: "+n);o[n]=[]}return new r(o)}function r(n){this._=n}function o(n,e){for(var t,r=0,o=n.length;r<o;++r)if((t=n[r]).name===e)return t.value}function i(n,t,r){for(var o=0,i=n.length;o<i;++o)if(n[o].name===t){n[o]=e,n=n.slice(0,o).concat(n.slice(o+1));break}return null!=r&&n.push({name:t,value:r}),n}r.prototype=t.prototype={constructor:r,on:function(n,e){var t,r,f=this._,l=(r=f,(n+"").trim().split(/^|\s+/).map(function(n){var e="",t=n.indexOf(".");if(t>=0&&(e=n.slice(t+1),n=n.slice(0,t)),n&&!r.hasOwnProperty(n))throw new Error("unknown type: "+n);return{type:n,name:e}})),a=-1,u=l.length;if(!(arguments.length<2)){if(null!=e&&"function"!=typeof e)throw new Error("invalid callback: "+e);for(;++a<u;)if(t=(n=l[a]).type)f[t]=i(f[t],n.name,e);else if(null==e)for(t in f)f[t]=i(f[t],n.name,null);return this}for(;++a<u;)if((t=(n=l[a]).type)&&(t=o(f[t],n.name)))return t},copy:function(){var n={},e=this._;for(var t in e)n[t]=e[t].slice();return new r(n)},call:function(n,e){if((t=arguments.length-2)>0)for(var t,r,o=new Array(t),i=0;i<t;++i)o[i]=arguments[i+2];if(!this._.hasOwnProperty(n))throw new Error("unknown type: "+n);for(i=0,t=(r=this._[n]).length;i<t;++i)r[i].value.apply(e,o)},apply:function(n,e,t){if(!this._.hasOwnProperty(n))throw new Error("unknown type: "+n);for(var r=this._[n],o=0,i=r.length;o<i;++o)r[o].value.apply(e,t)}},n.dispatch=t});
+
+// https://d3js.org/d3-timer/ v3.0.2 Copyright 2010-2026 Mike Bostock
+!function(t,n){"object"==typeof exports&&"undefined"!=typeof module?n(exports):"function"==typeof define&&define.amd?define(["exports"],n):n((t="undefined"!=typeof globalThis?globalThis:t||self).d3=t.d3||{})}(this,function(t){"use strict";var n,e,o=0,i=0,r=0,l=0,a=0,u=0,c="object"==typeof performance&&performance.now?performance:Date,s="object"==typeof window&&window.requestAnimationFrame?window.requestAnimationFrame.bind(window):function(t){setTimeout(t,17)};function f(){return a||(s(_),a=c.now()+u)}function _(){a=0}function m(){this._call=this._time=this._next=null}function p(t,n,e){var o=new m;return o.restart(t,n,e),o}function w(){f(),++o;for(var t,e=n;e;)(t=a-e._time)>=0&&e._call.call(void 0,t),e=e._next;--o}function h(){a=(l=c.now())+u,o=i=0;try{w()}finally{o=0,function(){var t,o,i=n,r=1/0;for(;i;)i._call?(r>i._time&&(r=i._time),t=i,i=i._next):(o=i._next,i._next=null,i=t?t._next=o:n=o);e=t,y(r)}(),a=0}}function d(){var t=c.now(),n=t-l;n>1e3&&(u-=n,l=t)}function y(t){o||(i&&(i=clearTimeout(i)),t-a>24?(t<1/0&&(i=setTimeout(h,Math.ceil(t-c.now()-u)+1)),r&&(r=clearInterval(r))):(r||(l=c.now(),r=setInterval(d,1e3)),o=1,s(h)))}m.prototype=p.prototype={constructor:m,restart:function(t,o,i){if("function"!=typeof t)throw new TypeError("callback is not a function");i=(null==i?f():+i)+(null==o?0:+o),this._next||e===this||(e?e._next=this:n=this,e=this),this._call=t,this._time=i,y()},stop:function(){this._call&&(this._call=null,this._time=1/0,y())}},t.interval=function(t,n,e){var o=new m,i=n;return null==n?(o.restart(t,n,e),o):(o._restart=o.restart,o.restart=function(t,n,e){n=+n,e=null==e?f():+e,o._restart(function r(l){l+=i,o._restart(r,i+=n,e),t(l)},n,e)},o.restart(t,n,e),o)},t.now=f,t.timeout=function(t,n,e){var o=new m;return n=null==n?0:+n,o.restart(e=>{o.stop(),t(e+n)},n,e),o},t.timer=p,t.timerFlush=w});
+
+// https://d3js.org/d3-quadtree/ v3.0.2 Copyright 2010-2026 Mike Bostock
+!function(t,i){"object"==typeof exports&&"undefined"!=typeof module?i(exports):"function"==typeof define&&define.amd?define(["exports"],i):i((t="undefined"!=typeof globalThis?globalThis:t||self).d3=t.d3||{})}(this,function(t){"use strict";function i(t,i,r,n){if(isNaN(i)||isNaN(r))return t;var e,s,h,o,a,l,u,_,f,y=t._root,c={data:n},x=t._x0,d=t._y0,p=t._x1,v=t._y1;if(!y)return t._root=c,t;for(;y.length;)if((l=i>=(s=(x+p)/2))?x=s:p=s,(u=r>=(h=(d+v)/2))?d=h:v=h,e=y,!(y=y[_=u<<1|l]))return e[_]=c,t;if(o=+t._x.call(null,y.data),a=+t._y.call(null,y.data),i===o&&r===a)return c.next=y,e?e[_]=c:t._root=c,t;do{e=e?e[_]=new Array(4):t._root=new Array(4),(l=i>=(s=(x+p)/2))?x=s:p=s,(u=r>=(h=(d+v)/2))?d=h:v=h}while((_=u<<1|l)==(f=(a>=h)<<1|o>=s));return e[f]=y,e[_]=c,t}function r(t,i,r,n,e){this.node=t,this.x0=i,this.y0=r,this.x1=n,this.y1=e}function n(t){return t[0]}function e(t){return t[1]}function s(t,i,r){var s=new h(null==i?n:i,null==r?e:r,NaN,NaN,NaN,NaN);return null==t?s:s.addAll(t)}function h(t,i,r,n,e,s){this._x=t,this._y=i,this._x0=r,this._y0=n,this._x1=e,this._y1=s,this._root=void 0}function o(t){for(var i={data:t.data},r=i;t=t.next;)r=r.next={data:t.data};return i}var a=s.prototype=h.prototype;a.copy=function(){var t,i,r=new h(this._x,this._y,this._x0,this._y0,this._x1,this._y1),n=this._root;if(!n)return r;if(!n.length)return r._root=o(n),r;for(t=[{source:n,target:r._root=new Array(4)}];n=t.pop();)for(var e=0;e<4;++e)(i=n.source[e])&&(i.length?t.push({source:i,target:n.target[e]=new Array(4)}):n.target[e]=o(i));return r},a.add=function(t){const r=+this._x.call(null,t),n=+this._y.call(null,t);return i(this.cover(r,n),r,n,t)},a.addAll=function(t){Array.isArray(t)||(t=Array.from(t));const r=t.length,n=new Float64Array(r),e=new Float64Array(r);let s=1/0,h=s,o=-s,a=o;for(let i,l,u,_=0;_<r;++_)isNaN(l=+this._x.call(null,i=t[_]))||isNaN(u=+this._y.call(null,i))?n[_]=NaN:(n[_]=l,e[_]=u,l<s&&(s=l),l>o&&(o=l),u<h&&(h=u),u>a&&(a=u));if(s>o||h>a)return this;this.cover(s,h).cover(o,a);for(let s=0;s<r;++s)i(this,n[s],e[s],t[s]);return this},a.cover=function(t,i){if(isNaN(t=+t)||isNaN(i=+i))return this;var r=this._x0,n=this._y0,e=this._x1,s=this._y1;if(isNaN(r))e=(r=Math.floor(t))+1,s=(n=Math.floor(i))+1;else{for(var h,o,a=e-r||1,l=this._root;r>t||t>=e||n>i||i>=s;)switch(o=(i<n)<<1|t<r,(h=new Array(4))[o]=l,l=h,a*=2,o){case 0:e=r+a,s=n+a;break;case 1:r=e-a,s=n+a;break;case 2:e=r+a,n=s-a;break;case 3:r=e-a,n=s-a}this._root&&this._root.length&&(this._root=l)}return this._x0=r,this._y0=n,this._x1=e,this._y1=s,this},a.data=function(){var t=[];return this.visit(function(i){if(!i.length)do{t.push(i.data)}while(i=i.next)}),t},a.extent=function(t){return arguments.length?this.cover(+t[0][0],+t[0][1]).cover(+t[1][0],+t[1][1]):isNaN(this._x0)?void 0:[[this._x0,this._y0],[this._x1,this._y1]]},a.find=function(t,i,n){var e,s,h,o,a,l,u,_=this._x0,f=this._y0,y=this._x1,c=this._y1,x=[],d=this._root;for(d&&x.push(new r(d,_,f,y,c)),null==n?n=1/0:(_=t-n,f=i-n,y=t+n,c=i+n,n*=n);l=x.pop();)if(!(!(d=l.node)||(s=l.x0)>y||(h=l.y0)>c||(o=l.x1)<_||(a=l.y1)<f))if(d.length){var p=(s+o)/2,v=(h+a)/2;x.push(new r(d[3],p,v,o,a),new r(d[2],s,v,p,a),new r(d[1],p,h,o,v),new r(d[0],s,h,p,v)),(u=(i>=v)<<1|t>=p)&&(l=x[x.length-1],x[x.length-1]=x[x.length-1-u],x[x.length-1-u]=l)}else{var N=t-+this._x.call(null,d.data),w=i-+this._y.call(null,d.data),g=N*N+w*w;if(g<n){var A=Math.sqrt(n=g);_=t-A,f=i-A,y=t+A,c=i+A,e=d.data}}return e},a.remove=function(t){if(isNaN(s=+this._x.call(null,t))||isNaN(h=+this._y.call(null,t)))return this;var i,r,n,e,s,h,o,a,l,u,_,f,y=this._root,c=this._x0,x=this._y0,d=this._x1,p=this._y1;if(!y)return this;if(y.length)for(;;){if((l=s>=(o=(c+d)/2))?c=o:d=o,(u=h>=(a=(x+p)/2))?x=a:p=a,i=y,!(y=y[_=u<<1|l]))return this;if(!y.length)break;(i[_+1&3]||i[_+2&3]||i[_+3&3])&&(r=i,f=_)}for(;y.data!==t;)if(n=y,!(y=y.next))return this;return(e=y.next)&&delete y.next,n?(e?n.next=e:delete n.next,this):i?(e?i[_]=e:delete i[_],(y=i[0]||i[1]||i[2]||i[3])&&y===(i[3]||i[2]||i[1]||i[0])&&!y.length&&(r?r[f]=y:this._root=y),this):(this._root=e,this)},a.removeAll=function(t){for(var i=0,r=t.length;i<r;++i)this.remove(t[i]);return this},a.root=function(){return this._root},a.size=function(){var t=0;return this.visit(function(i){if(!i.length)do{++t}while(i=i.next)}),t},a.visit=function(t){var i,n,e,s,h,o,a=[],l=this._root;for(l&&a.push(new r(l,this._x0,this._y0,this._x1,this._y1));i=a.pop();)if(!t(l=i.node,e=i.x0,s=i.y0,h=i.x1,o=i.y1)&&l.length){var u=(e+h)/2,_=(s+o)/2;(n=l[3])&&a.push(new r(n,u,_,h,o)),(n=l[2])&&a.push(new r(n,e,_,u,o)),(n=l[1])&&a.push(new r(n,u,s,h,_)),(n=l[0])&&a.push(new r(n,e,s,u,_))}return this},a.visitAfter=function(t){var i,n=[],e=[];for(this._root&&n.push(new r(this._root,this._x0,this._y0,this._x1,this._y1));i=n.pop();){var s=i.node;if(s.length){var h,o=i.x0,a=i.y0,l=i.x1,u=i.y1,_=(o+l)/2,f=(a+u)/2;(h=s[0])&&n.push(new r(h,o,a,_,f)),(h=s[1])&&n.push(new r(h,_,a,l,f)),(h=s[2])&&n.push(new r(h,o,f,_,u)),(h=s[3])&&n.push(new r(h,_,f,l,u))}e.push(i)}for(;i=e.pop();)t(i.node,i.x0,i.y0,i.x1,i.y1);return this},a.x=function(t){return arguments.length?(this._x=t,this):this._x},a.y=function(t){return arguments.length?(this._y=t,this):this._y},t.quadtree=s});
+
+// https://d3js.org/d3-force/ v3.0.1 Copyright 2010-2026 Mike Bostock
+!function(n,t){"object"==typeof exports&&"undefined"!=typeof module?t(exports,require("d3-quadtree"),require("d3-dispatch"),require("d3-timer")):"function"==typeof define&&define.amd?define(["exports","d3-quadtree","d3-dispatch","d3-timer"],t):t((n="undefined"!=typeof globalThis?globalThis:n||self).d3=n.d3||{},n.d3,n.d3,n.d3)}(this,function(n,t,r,e){"use strict";function i(n){return function(){return n}}function u(n){return 1e-6*(n()-.5)}function o(n){return n.x+n.vx}function f(n){return n.y+n.vy}function a(n){return n.index}function c(n,t){var r=n.get(t);if(!r)throw new Error("node not found: "+t);return r}const l=4294967296;function h(n){return n.x}function v(n){return n.y}var y=Math.PI*(3-Math.sqrt(5));n.forceCenter=function(n,t){var r,e=1;function i(){var i,u,o=r.length,f=0,a=0;for(i=0;i<o;++i)f+=(u=r[i]).x,a+=u.y;for(f=(f/o-n)*e,a=(a/o-t)*e,i=0;i<o;++i)(u=r[i]).x-=f,u.y-=a}return null==n&&(n=0),null==t&&(t=0),i.initialize=function(n){r=n},i.x=function(t){return arguments.length?(n=+t,i):n},i.y=function(n){return arguments.length?(t=+n,i):t},i.strength=function(n){return arguments.length?(e=+n,i):e},i},n.forceCollide=function(n){var r,e,a,c=1,l=1;function h(){for(var n,i,h,y,d,g,x,s=r.length,p=0;p<l;++p)for(i=t.quadtree(r,o,f).visitAfter(v),n=0;n<s;++n)h=r[n],g=e[h.index],x=g*g,y=h.x+h.vx,d=h.y+h.vy,i.visit(M);function M(n,t,r,e,i){var o=n.data,f=n.r,l=g+f;if(!o)return t>y+l||e<y-l||r>d+l||i<d-l;if(o.index>h.index){var v=y-o.x-o.vx,s=d-o.y-o.vy,p=v*v+s*s;p<l*l&&(0===v&&(p+=(v=u(a))*v),0===s&&(p+=(s=u(a))*s),p=(l-(p=Math.sqrt(p)))/p*c,h.vx+=(v*=p)*(l=(f*=f)/(x+f)),h.vy+=(s*=p)*l,o.vx-=v*(l=1-l),o.vy-=s*l)}}}function v(n){if(n.data)return n.r=e[n.data.index];for(var t=n.r=0;t<4;++t)n[t]&&n[t].r>n.r&&(n.r=n[t].r)}function y(){if(r){var t,i,u=r.length;for(e=new Array(u),t=0;t<u;++t)i=r[t],e[i.index]=+n(i,t,r)}}return"function"!=typeof n&&(n=i(null==n?1:+n)),h.initialize=function(n,t){r=n,a=t,y()},h.iterations=function(n){return arguments.length?(l=+n,h):l},h.strength=function(n){return arguments.length?(c=+n,h):c},h.radius=function(t){return arguments.length?(n="function"==typeof t?t:i(+t),y(),h):n},h},n.forceLink=function(n){var t,r,e,o,f,l,h=a,v=function(n){return 1/Math.min(o[n.source.index],o[n.target.index])},y=i(30),d=1;function g(e){for(var i=0,o=n.length;i<d;++i)for(var a,c,h,v,y,g,x,s=0;s<o;++s)c=(a=n[s]).source,v=(h=a.target).x+h.vx-c.x-c.vx||u(l),y=h.y+h.vy-c.y-c.vy||u(l),v*=g=((g=Math.sqrt(v*v+y*y))-r[s])/g*e*t[s],y*=g,h.vx-=v*(x=f[s]),h.vy-=y*x,c.vx+=v*(x=1-x),c.vy+=y*x}function x(){if(e){var i,u,a=e.length,l=n.length,v=new Map(e.map((n,t)=>[h(n,t,e),n]));for(i=0,o=new Array(a);i<l;++i)(u=n[i]).index=i,"object"!=typeof u.source&&(u.source=c(v,u.source)),"object"!=typeof u.target&&(u.target=c(v,u.target)),o[u.source.index]=(o[u.source.index]||0)+1,o[u.target.index]=(o[u.target.index]||0)+1;for(i=0,f=new Array(l);i<l;++i)u=n[i],f[i]=o[u.source.index]/(o[u.source.index]+o[u.target.index]);t=new Array(l),s(),r=new Array(l),p()}}function s(){if(e)for(var r=0,i=n.length;r<i;++r)t[r]=+v(n[r],r,n)}function p(){if(e)for(var t=0,i=n.length;t<i;++t)r[t]=+y(n[t],t,n)}return null==n&&(n=[]),g.initialize=function(n,t){e=n,l=t,x()},g.links=function(t){return arguments.length?(n=t,x(),g):n},g.id=function(n){return arguments.length?(h=n,g):h},g.iterations=function(n){return arguments.length?(d=+n,g):d},g.strength=function(n){return arguments.length?(v="function"==typeof n?n:i(+n),s(),g):v},g.distance=function(n){return arguments.length?(y="function"==typeof n?n:i(+n),p(),g):y},g},n.forceManyBody=function(){var n,r,e,o,f,a=i(-30),c=1,l=1/0,y=.81;function d(e){var i,u=n.length,f=t.quadtree(n,h,v).visitAfter(x);for(o=e,i=0;i<u;++i)r=n[i],f.visit(s)}function g(){if(n){var t,r,e=n.length;for(f=new Array(e),t=0;t<e;++t)r=n[t],f[r.index]=+a(r,t,n)}}function x(n){var t,r,e,i,u,o=0,a=0;if(n.length){for(e=i=u=0;u<4;++u)(t=n[u])&&(r=Math.abs(t.value))&&(o+=t.value,a+=r,e+=r*t.x,i+=r*t.y);n.x=e/a,n.y=i/a}else{(t=n).x=t.data.x,t.y=t.data.y;do{o+=f[t.data.index]}while(t=t.next)}n.value=o}function s(n,t,i,a){if(!n.value)return!0;var h=n.x-r.x,v=n.y-r.y,d=a-t,g=h*h+v*v;if(d*d/y<g)return g<l&&(0===h&&(g+=(h=u(e))*h),0===v&&(g+=(v=u(e))*v),g<c&&(g=Math.sqrt(c*g)),r.vx+=h*n.value*o/g,r.vy+=v*n.value*o/g),!0;if(!(n.length||g>=l)){(n.data!==r||n.next)&&(0===h&&(g+=(h=u(e))*h),0===v&&(g+=(v=u(e))*v),g<c&&(g=Math.sqrt(c*g)));do{n.data!==r&&(d=f[n.data.index]*o/g,r.vx+=h*d,r.vy+=v*d)}while(n=n.next)}}return d.initialize=function(t,r){n=t,e=r,g()},d.strength=function(n){return arguments.length?(a="function"==typeof n?n:i(+n),g(),d):a},d.distanceMin=function(n){return arguments.length?(c=n*n,d):Math.sqrt(c)},d.distanceMax=function(n){return arguments.length?(l=n*n,d):Math.sqrt(l)},d.theta=function(n){return arguments.length?(y=n*n,d):Math.sqrt(y)},d},n.forceRadial=function(n,t,r){var e,u,o,f=i(.1);function a(n){for(var i=0,f=e.length;i<f;++i){var a=e[i],c=a.x-t||1e-6,l=a.y-r||1e-6,h=Math.sqrt(c*c+l*l),v=(o[i]-h)*u[i]*n/h;a.vx+=c*v,a.vy+=l*v}}function c(){if(e){var t,r=e.length;for(u=new Array(r),o=new Array(r),t=0;t<r;++t)o[t]=+n(e[t],t,e),u[t]=isNaN(o[t])?0:+f(e[t],t,e)}}return"function"!=typeof n&&(n=i(+n)),null==t&&(t=0),null==r&&(r=0),a.initialize=function(n){e=n,c()},a.strength=function(n){return arguments.length?(f="function"==typeof n?n:i(+n),c(),a):f},a.radius=function(t){return arguments.length?(n="function"==typeof t?t:i(+t),c(),a):n},a.x=function(n){return arguments.length?(t=+n,a):t},a.y=function(n){return arguments.length?(r=+n,a):r},a},n.forceSimulation=function(n){var t,i=1,u=.001,o=1-Math.pow(u,1/300),f=0,a=.6,c=new Map,h=e.timer(g),v=r.dispatch("tick","end"),d=function(){let n=1;return()=>(n=(1664525*n+1013904223)%l)/l}();function g(){x(),v.call("tick",t),i<u&&(h.stop(),v.call("end",t))}function x(r){var e,u,l=n.length;void 0===r&&(r=1);for(var h=0;h<r;++h)for(i+=(f-i)*o,c.forEach(function(n){n(i)}),e=0;e<l;++e)null==(u=n[e]).fx?u.x+=u.vx*=a:(u.x=u.fx,u.vx=0),null==u.fy?u.y+=u.vy*=a:(u.y=u.fy,u.vy=0);return t}function s(){for(var t,r=0,e=n.length;r<e;++r){if((t=n[r]).index=r,null!=t.fx&&(t.x=t.fx),null!=t.fy&&(t.y=t.fy),isNaN(t.x)||isNaN(t.y)){var i=10*Math.sqrt(.5+r),u=r*y;t.x=i*Math.cos(u),t.y=i*Math.sin(u)}(isNaN(t.vx)||isNaN(t.vy))&&(t.vx=t.vy=0)}}function p(t){return t.initialize&&t.initialize(n,d),t}return null==n&&(n=[]),s(),t={tick:x,restart:function(){return h.restart(g),t},stop:function(){return h.stop(),t},nodes:function(r){return arguments.length?(n=r,s(),c.forEach(p),t):n},alpha:function(n){return arguments.length?(i=+n,t):i},alphaMin:function(n){return arguments.length?(u=+n,t):u},alphaDecay:function(n){return arguments.length?(o=+n,t):+o},alphaTarget:function(n){return arguments.length?(f=+n,t):f},velocityDecay:function(n){return arguments.length?(a=1-n,t):1-a},randomSource:function(n){return arguments.length?(d=n,c.forEach(p),t):d},force:function(n,r){return arguments.length>1?(null==r?c.delete(n):c.set(n,p(r)),t):c.get(n)},find:function(t,r,e){var i,u,o,f,a,c=0,l=n.length;for(null==e?e=1/0:e*=e,c=0;c<l;++c)(o=(i=t-(f=n[c]).x)*i+(u=r-f.y)*u)<e&&(a=f,e=o);return a},on:function(n,r){return arguments.length>1?(v.on(n,r),t):v.on(n)}}},n.forceX=function(n){var t,r,e,u=i(.1);function o(n){for(var i,u=0,o=t.length;u<o;++u)(i=t[u]).vx+=(e[u]-i.x)*r[u]*n}function f(){if(t){var i,o=t.length;for(r=new Array(o),e=new Array(o),i=0;i<o;++i)r[i]=isNaN(e[i]=+n(t[i],i,t))?0:+u(t[i],i,t)}}return"function"!=typeof n&&(n=i(null==n?0:+n)),o.initialize=function(n){t=n,f()},o.strength=function(n){return arguments.length?(u="function"==typeof n?n:i(+n),f(),o):u},o.x=function(t){return arguments.length?(n="function"==typeof t?t:i(+t),f(),o):n},o},n.forceY=function(n){var t,r,e,u=i(.1);function o(n){for(var i,u=0,o=t.length;u<o;++u)(i=t[u]).vy+=(e[u]-i.y)*r[u]*n}function f(){if(t){var i,o=t.length;for(r=new Array(o),e=new Array(o),i=0;i<o;++i)r[i]=isNaN(e[i]=+n(t[i],i,t))?0:+u(t[i],i,t)}}return"function"!=typeof n&&(n=i(null==n?0:+n)),o.initialize=function(n){t=n,f()},o.strength=function(n){return arguments.length?(u="function"==typeof n?n:i(+n),f(),o):u},o.y=function(t){return arguments.length?(n="function"==typeof t?t:i(+t),f(),o):n},o}});
+
+</script>
+<script>
+/* ===== data ===== */
+const ICONS={"Awl": "<svg viewBox=\"0 0 210 210\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M104.229 82.6197L113.341 91.7319C114.491 92.8821 114.641 94.6025 113.681 95.5628L95.5675 113.667C94.6073 114.637 92.887 114.487 91.7367 113.337L82.625 104.225\" stroke-width=\"2.94\" stroke-miterlimit=\"10\" stroke=\"black\"/><path d=\"M76.6339 110.216L69.2124 102.795C69.2124 102.795 54.6997 86.4406 32.2154 79.0288C17.0925 74.1577 6.91057 60.0843 7.00059 44.1305V44.1005C7.14062 23.7157 23.7638 7.11172 44.1377 7.00169C60.0907 6.91167 74.1634 17.0941 79.0343 32.2177C86.4457 54.703 102.799 69.2165 102.799 69.2165L110.22 76.6383\" stroke-width=\"14\" stroke-miterlimit=\"10\" stroke=\"black\"/><path d=\"M183.155 185.244L190.766 190.775L185.225 183.134L105.86 103.775L103.77 105.865L183.155 185.244Z\" fill=\"#1D1D1B\"/><path d=\"M190.765 185.544C193.655 185.544 195.996 187.895 195.996 190.775C195.996 193.656 193.655 195.997 190.765 195.997C187.874 195.997 185.544 193.656 185.544 190.775C185.544 187.895 187.884 185.544 190.765 185.544ZM190.765 171.541C180.153 171.541 171.541 180.153 171.541 190.775C171.541 201.398 180.153 210 190.765 210C201.377 210 209.998 201.398 209.998 190.775C209.998 180.153 201.387 171.541 190.765 171.541Z\" fill=\"#FF5514\"/></svg>", "Goat Leather": "<svg viewBox=\"0 0 210 210\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M41.8496 26.88C41.8496 12.86 53.2196 1.5 67.2296 1.5\" stroke-width=\"3\" stroke-miterlimit=\"10\" stroke=\"black\"/><path d=\"M25.6895 26.88C25.6895 12.86 32.1995 1.5 40.2295 1.5\" stroke-width=\"3\" stroke-miterlimit=\"10\" stroke=\"black\"/><path d=\"M68.5692 210H82.8892L86.5092 192.99L81.3992 135.34L67.4492 136.57L72.4492 192.96L68.5692 210Z\" fill=\"#020202\"/><path d=\"M191.34 98.77C191.34 88.47 199.69 80.11 210 80.11\" stroke-width=\"3\" stroke-miterlimit=\"10\" stroke=\"black\"/><path d=\"M183.84 159.9C168.09 154.41 161.56 135.92 161.5 135.76L153.38 131.16C102.45 142.19 76.06 132.56 69.11 129.31L46.91 64.57L40.29 59.84H17.56L28.23 40.35L38.21 40.67C40.08 45.25 43.48 52.59 48.68 60.25C60.13 77.08 74.9 87.42 91.41 90.15C126.75 96.01 150.4 92.1 152.71 91.68C153.41 91.59 159.64 90.77 166.14 91.82C177.49 93.65 179.11 99.29 179.65 101.14C183.05 113 177.75 132.53 174.16 142.72L186.54 149.61C187.71 146.44 189.82 140.35 191.61 133.05C195.21 118.39 195.71 106.36 193.1 97.28C187.44 77.57 163.66 75.8 150.5 77.86L150.3 77.89C150.08 77.93 127.51 81.94 93.7 76.34C80.97 74.23 69.79 66.27 60.46 52.68C53.15 42.02 49.83 31.8 49.8 31.71L43.35 26.82L24.19 26.21L17.69 30.09L0 63.74L6.27 73.85H35.29L56.77 136.47L59.55 140.05C60.72 140.82 88.22 158.2 150.71 146C154.61 153.88 163.41 167.61 179.22 173.12C179.38 173.18 179.56 173.41 179.76 173.82C182.53 179.57 177.68 199.32 174.19 210H188.85C191.86 199.74 197.41 178.21 192.37 167.75C190.53 163.92 187.58 161.21 183.84 159.9Z\" fill=\"#020202\"/><path d=\"M117.94 103.09C112.63 103.09 108.32 107.4 108.32 112.71C108.32 118.02 112.63 122.32 117.94 122.32C123.25 122.32 127.55 118.02 127.55 112.71C127.55 107.4 123.24 103.09 117.94 103.09Z\" fill=\"#FF5514\"/><path d=\"M11.8594 71.76C20.5894 71.76 27.6694 78.84 27.6694 87.57\" stroke-width=\"3\" stroke-miterlimit=\"10\" stroke=\"black\"/></svg>", "Spine": "<svg viewBox=\"0 0 210 210\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M7.75 210V42.52L10.75 37.26L7.75 16.84C43.41 3.74002 82.22 3.74002 117.87 16.84L114.87 37.26L117.87 42.52V210\" stroke-width=\"14\" stroke-miterlimit=\"10\" stroke=\"black\"/><path d=\"M120.29 10.21C101.76 3.4 82.29 0 62.81 0C43.33 0 23.87 3.4 5.34 10.21L0 12.17L2.13 26.7C6.5 24.65 11.11 22.92 15.52 21.51C22.33 19.28 29.26 17.56 36.27 16.32C37.16 16.16 37.66 16.08 37.66 16.08C45.99 14.7 54.4 14.02 62.81 14.02C71.23 14.02 79.64 14.7 87.96 16.09C87.96 16.09 88.47 16.16 89.36 16.32C96.36 17.56 103.29 19.28 110.11 21.5C114.52 22.92 119.13 24.65 123.49 26.7L125.63 12.17L120.29 10.21Z\" fill=\"#FF5514\"/><path d=\"M64.31 210V38.04C64.31 37.21 63.64 36.54 62.81 36.54C61.980000000000004 36.54 61.31 37.21 61.31 38.04V210H64.31Z\" fill=\"#1D1D1B\"/><path d=\"M71.82 210V38.04C71.82 37.21 71.14999999999999 36.54 70.32 36.54C69.49 36.54 68.82 37.21 68.82 38.04V210H71.82Z\" fill=\"#1D1D1B\"/><path d=\"M79.33 210V38.04C79.33 37.21 78.66 36.54 77.83 36.54C77.0 36.54 76.33 37.21 76.33 38.04V210H79.33Z\" fill=\"#1D1D1B\"/><path d=\"M86.84 210V38.04C86.84 37.21 86.17 36.54 85.34 36.54C84.51 36.54 83.84 37.21 83.84 38.04V210H86.84Z\" fill=\"#1D1D1B\"/><path d=\"M101.86 210V38.04C101.86 37.21 101.19 36.54 100.36 36.54C99.53 36.54 98.86 37.21 98.86 38.04V210H101.86Z\" fill=\"#1D1D1B\"/><path d=\"M94.35 210V38.04C94.35 37.21 93.67999999999999 36.54 92.85 36.54C92.02 36.54 91.35 37.21 91.35 38.04V210H94.35Z\" fill=\"#1D1D1B\"/><path d=\"M26.76 210V38.04C26.76 37.21 26.09 36.54 25.26 36.54C24.430000000000003 36.54 23.76 37.21 23.76 38.04V210H26.76Z\" fill=\"#1D1D1B\"/><path d=\"M34.27 210V38.04C34.27 37.21 33.6 36.54 32.77 36.54C31.940000000000005 36.54 31.270000000000003 37.21 31.270000000000003 38.04V210H34.27Z\" fill=\"#1D1D1B\"/><path d=\"M56.8 210V38.04C56.8 37.21 56.129999999999995 36.54 55.3 36.54C54.47 36.54 53.8 37.21 53.8 38.04V210H56.8Z\" fill=\"#1D1D1B\"/><path d=\"M41.78 210V38.04C41.78 37.21 41.11 36.54 40.28 36.54C39.45 36.54 38.78 37.21 38.78 38.04V210H41.78Z\" fill=\"#1D1D1B\"/><path d=\"M49.29 210V38.04C49.29 37.21 48.62 36.54 47.79 36.54C46.96 36.54 46.29 37.21 46.29 38.04V210H49.29Z\" fill=\"#1D1D1B\"/></svg>", "Cord": "<svg viewBox=\"0 0 210 211\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M7.75 210V42.52L10.75 37.26L7.75 16.84C43.41 3.74002 82.22 3.74002 117.87 16.84L114.87 37.26L117.87 42.52V210\" stroke-width=\"14\" stroke-miterlimit=\"10\" stroke=\"black\"/><path d=\"M120.29 10.21C101.76 3.4 82.29 0 62.81 0C43.33 0 23.87 3.4 5.34 10.21L0 12.17L2.13 26.7C6.5 24.65 11.11 22.92 15.52 21.51C22.33 19.28 29.26 17.56 36.27 16.32C37.16 16.16 37.66 16.08 37.66 16.08C45.99 14.7 54.4 14.02 62.81 14.02C71.23 14.02 79.64 14.7 87.96 16.09C87.96 16.09 88.47 16.16 89.36 16.32C96.36 17.56 103.29 19.28 110.11 21.5C114.52 22.92 119.13 24.65 123.49 26.7L125.63 12.17L120.29 10.21Z\" fill=\"black\"/><path d=\"M64.31 210V42.31C64.31 41.48 63.64 40.8 62.81 40.8C61.980000000000004 40.8 61.31 41.48 61.31 42.31V210H64.31Z\" fill=\"#1D1D1B\"/><path d=\"M71.82 210V42.31C71.82 41.48 71.14999999999999 40.8 70.32 40.8C69.49 40.8 68.82 41.48 68.82 42.31V210H71.82Z\" fill=\"#1D1D1B\"/><path d=\"M79.33 210V42.31C79.33 41.48 78.66 40.8 77.83 40.8C77.0 40.8 76.33 41.48 76.33 42.31V210H79.33Z\" fill=\"#1D1D1B\"/><path d=\"M86.84 210V42.31C86.84 41.48 86.17 40.8 85.34 40.8C84.51 40.8 83.84 41.48 83.84 42.31V210H86.84Z\" fill=\"#1D1D1B\"/><path d=\"M101.86 210V42.31C101.86 41.48 101.19 40.8 100.36 40.8C99.53 40.8 98.86 41.48 98.86 42.31V210H101.86Z\" fill=\"#1D1D1B\"/><path d=\"M94.35 210V42.31C94.35 41.48 93.67999999999999 40.8 92.85 40.8C92.02 40.8 91.35 41.48 91.35 42.31V210H94.35Z\" fill=\"#1D1D1B\"/><path d=\"M26.76 210V42.31C26.76 41.48 26.09 40.8 25.26 40.8C24.430000000000003 40.8 23.76 41.48 23.76 42.31V210H26.76Z\" fill=\"#1D1D1B\"/><path d=\"M34.27 210V42.31C34.27 41.48 33.6 40.8 32.77 40.8C31.940000000000005 40.8 31.270000000000003 41.48 31.270000000000003 42.31V210H34.27Z\" fill=\"#1D1D1B\"/><path d=\"M56.8 210V42.31C56.8 41.48 56.129999999999995 40.8 55.3 40.8C54.47 40.8 53.8 41.48 53.8 42.31V210H56.8Z\" fill=\"#1D1D1B\"/><path d=\"M41.78 210V42.31C41.78 41.48 41.11 40.8 40.28 40.8C39.45 40.8 38.78 41.48 38.78 42.31V210H41.78Z\" fill=\"#1D1D1B\"/><path d=\"M49.29 210V42.31C49.29 41.48 48.62 40.8 47.79 40.8C46.96 40.8 46.29 41.48 46.29 42.31V210H49.29Z\" fill=\"#1D1D1B\"/><path d=\"M23.7598 29.35H101.87\" stroke-width=\"14.28\" stroke-miterlimit=\"10\" stroke=\"#FF5514\"/></svg>", "Flypaper": "<svg viewBox=\"0 0 210 210\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M144.49 34.97H14V209.99H144.49V34.97Z\" fill=\"white\"/><path d=\"M141.49 38.04V206.93H17V38.04H141.49ZM144.49 34.97H14V209.99H144.49V34.97Z\" fill=\"#1D1D1B\"/><path d=\"M0.480469 31.46L100.34 1.46997V9.38997\" stroke-width=\"3.07\" stroke-linejoin=\"bevel\" stroke=\"#1D1D1B\"/><path d=\"M4.46094 33.14L112.861 6.56V14.74\" stroke-width=\"3.07\" stroke-linejoin=\"bevel\" stroke=\"#1D1D1B\"/><path d=\"M9.60938 34.32L124.169 12.75V21.99\" stroke-width=\"3.07\" stroke-linejoin=\"bevel\" stroke=\"#1D1D1B\"/><path d=\"M3 202.88V34.23L14 38.16V34.97L0 29.97V204.99L14 209.99V206.81L3 202.88Z\" fill=\"#1D1D1B\"/><path d=\"M133.24 19.23L36.7599 31.97L15.4199 34.79V34.97H37.3899L130.83 22.64L131.91 22.5V30.04V31.97V34.97H134.98V31.97V28.62V20.75L133.24 19.23Z\" fill=\"#FF5514\"/><path d=\"M14.4095 36.63C15.2213 36.63 15.8795 35.9719 15.8795 35.16C15.8795 34.3481 15.2213 33.69 14.4095 33.69C13.5976 33.69 12.9395 34.3481 12.9395 35.16C12.9395 35.9719 13.5976 36.63 14.4095 36.63Z\" fill=\"#1D1D1B\"/><path d=\"M209.999 29.29H164.109\" stroke-width=\"12.42\" stroke-miterlimit=\"10\" stroke=\"#FF5514\"/><path d=\"M179.66 52.01L156.93 29.29L179.66 6.56\" stroke-width=\"10.59\" stroke-miterlimit=\"10\" stroke=\"#FF5514\"/></svg>", "Folio": "<svg viewBox=\"0 0 210 210\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M39.8594 208.52L167.009 185.52L166.999 17.13L39.8594 40.13V208.52Z\" stroke-width=\"3\" stroke-linejoin=\"bevel\" stroke=\"#1D1D1B\"/><path d=\"M135.378 22.85V1.40002L40.1484 40.05\" stroke-width=\"3\" stroke-linejoin=\"bevel\" stroke=\"#1D1D1B\"/><path d=\"M45.58 144.89C33.41 144.89 21.96 140.15 13.35 131.54C4.74 122.93 0 111.48 0 99.31C0 87.14 4.74 75.69 13.35 67.08L23.25 76.98C17.29 82.94 14 90.87 14 99.31C14 107.75 17.29 115.68 23.25 121.64C29.22 127.61 37.15 130.89 45.58 130.89C54.01 130.89 61.95 127.61 67.91 121.64L86.75 102.81L96.65 112.71L77.81 131.54C69.2 140.15 57.76 144.89 45.58 144.89Z\" fill=\"#FF5514\"/><path d=\"M102.25 134.58H91.6703V107.74H64.8203V97.15H102.25V134.58Z\" fill=\"#FF5514\"/></svg>", "Board": "<svg viewBox=\"0 0 210 210\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M0 0V141.44H210V28L182 0H0Z\" fill=\"black\"/><path d=\"M196 14H115V127.44H196V14Z\" fill=\"white\"/><path d=\"M95 14H14V127.44H95V14Z\" fill=\"white\"/><path d=\"M112 14H98V127.44H112V14Z\" fill=\"white\"/><path d=\"M210 28L182 0V28H210Z\" fill=\"black\"/><path d=\"M54.5006 61.11C49.1906 61.11 44.8906 65.41 44.8906 70.72C44.8906 76.03 49.1906 80.33 54.5006 80.33C59.8106 80.33 64.1106 76.03 64.1106 70.72C64.1106 65.41 59.8106 61.11 54.5006 61.11Z\" fill=\"#FF5514\"/><path d=\"M155.501 61.11C150.191 61.11 145.891 65.41 145.891 70.72C145.891 76.03 150.191 80.33 155.501 80.33C160.811 80.33 165.111 76.03 165.111 70.72C165.111 65.41 160.811 61.11 155.501 61.11Z\" fill=\"#FF5514\"/><path d=\"M182 0H179V28V31H182H210V28H182V0Z\" fill=\"white\"/><path d=\"M186.24 0H182L210 28V23.76L186.24 0Z\" fill=\"white\"/></svg>", "Endpaper": "<svg viewBox=\"0 0 210 210\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M144.49 34.24H14V209.26H144.49V34.24Z\" fill=\"white\"/><path d=\"M141.49 37.31V206.2H17V37.31H141.49ZM144.49 34.24H14V209.26H144.49V34.24Z\" fill=\"#1D1D1B\"/><path d=\"M0.480469 30.73L100.34 0.73999V8.65999\" stroke-width=\"3.07\" stroke-linejoin=\"bevel\" stroke=\"#1D1D1B\"/><path d=\"M4.46094 32.41L112.861 5.83002V14.01\" stroke-width=\"3.07\" stroke-linejoin=\"bevel\" stroke=\"#1D1D1B\"/><path d=\"M9.28906 33.85L124.169 12.02V21.26\" stroke-width=\"3.07\" stroke-linejoin=\"bevel\" stroke=\"#1D1D1B\"/><path d=\"M3 202.15V33.5L14 37.43V34.24L0 29.24V204.26L14 209.26V206.08L3 202.15Z\" fill=\"#1D1D1B\"/><path d=\"M143 31.24H134.98V20.02L133.24 18.5L36.7599 31.24L15.4199 34.06V34.24H144.49V32.55L143 31.24ZM131.91 31.24H60.1899L131.91 21.77V31.24Z\" fill=\"#FF5514\"/><path d=\"M79.2402 105.805V59.9128\" stroke-width=\"12.42\" stroke-miterlimit=\"10\" stroke=\"#FF5514\"/><path d=\"M56.5195 75.4636L79.2395 52.7325L101.97 75.4636\" stroke-width=\"10.59\" stroke-miterlimit=\"10\" stroke=\"#FF5514\"/></svg>", "Textblock": "<svg viewBox=\"0 0 210 210\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M144.68 11.345L14.44 37.555L3.69 28.575L128.08 3.535L133.48 2.445L130.41 0.00500488L129.27 0.235005L127.02 0.685005L0.01 26.245V199.585H0L12.49 209.995L20.58 208.375L144.68 183.405V11.355V11.345ZM12.49 206.095L3 198.185V31.915L12.5 39.845V206.095H12.49ZM141.68 180.945L15.49 206.345V40.405L141.69 15.005V180.945H141.68Z\" fill=\"#0C0908\"/><path d=\"M139.85 7.505L14.4296 32.835C13.6096 32.995 13.0896 33.785 13.2496 34.595C13.3996 35.315 14.0196 35.805 14.7196 35.805C14.8196 35.805 14.9196 35.795 15.0196 35.775L142.92 9.94501L139.85 7.505Z\" fill=\"#0C0908\"/><path d=\"M135.109 3.73499L10.1295 28.975C9.3195 29.145 8.7895 29.935 8.9595 30.745C9.0995 31.455 9.7295 31.945 10.4295 31.945C10.5295 31.945 10.6295 31.935 10.7295 31.915L138.179 6.17498L135.109 3.73499Z\" fill=\"#0C0908\"/><path d=\"M78.5905 101.055C73.2805 101.055 68.9805 105.365 68.9805 110.675C68.9805 115.985 73.2805 120.285 78.5905 120.285C83.9005 120.285 88.2005 115.985 88.2005 110.675C88.2005 105.365 83.9005 101.055 78.5905 101.055Z\" fill=\"#FF5514\"/></svg>", "Paper Board": "<svg viewBox=\"0 0 210 210\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M0 0V141.44H210V28L182 0H0Z\" fill=\"black\"/><path d=\"M196 14H115V127.44H196V14Z\" fill=\"white\"/><path d=\"M95 14H14V127.44H95V14Z\" fill=\"white\"/><path d=\"M112 14H98V127.44H112V14Z\" fill=\"white\"/><path d=\"M210 28L182 0V28H210Z\" fill=\"#FF5514\"/></svg>"};
+const FULL={
+"chemise":[
+["En",`<p class="hw"><b>chemise</b> <i>n., pl.</i> chemises</p><p>Used mainly in fine and design binding, often as ‘slipcase and ~’.</p><p>[from French <i>chemise</i>, ‘shirt’]</p><p><span class="src">Etherington &amp; Roberts (1982)</span> ↗</p>`,`<p class="hw"><b>dust jacket</b> <i>n., pl.</i> dust jackets</p><p>Standard in publishing and collecting; condition strongly affects value.</p><p><span class="src">Etherington &amp; Roberts (1982)</span> ↗</p>`],
+["De",`<p class="hw"><b>Chemise</b> <i>f., Pl.</i> Chemisen</p><p>Schutzhülle: historisch ein Überzug aus Stoff oder Leder; heute eine lose, mappenartige Hülle, oft in einem Schuber.</p><p>Vor allem bei Meister- und Designeinbänden, häufig als «Schuber und ~».</p><p>[aus dem Französischen <i>chemise</i>, «Hemd»]</p><p><span class="src">Etherington/Roberts (1982)</span> ↗</p>`,`<p class="hw"><b>Schutzumschlag</b> <i>m., Pl.</i> Schutzumschläge</p><p>Standard im Verlagswesen und bei Sammlern; der Zustand beeinflusst den Wert erheblich.</p><p><span class="src">Etherington/Roberts (1982)</span> ↗</p>`],
+["Fr",`<p class="hw"><b>chemise</b> <i>n. f., pl.</i> chemises</p><p>Enveloppe de protection : autrefois une couvrure de tissu ou de cuir ; aujourd’hui une couverture souple à la manière d’un dossier, souvent placée dans un étui.</p><p>Surtout en reliure d’art et de création, souvent dans l’expression « étui et ~ ».</p><p>[du latin <i>camisia</i>, « chemise »]</p><p><span class="src">Etherington &amp; Roberts (1982)</span> ↗</p>`,`<p class="hw"><b>jaquette</b> <i>n. f., pl.</i> jaquettes</p><p>Courante dans l’édition et chez les collectionneurs ; son état influe fortement sur la valeur.</p><p><span class="src">Etherington &amp; Roberts (1982)</span> ↗</p>`]],
+"endpaper":[
+["En",`<p class="hw"><b>endpaper</b> <i>n., pl.</i> endpapers</p><p>Often decorated, for example with marbled or paste paper.</p><p><span class="src">Etherington &amp; Roberts (1982)</span> ↗</p>`,""],
+["De",`<p class="hw"><b>Vorsatz</b> <i>n., Pl.</i> Vorsätze</p><p>Gefalzte Bogen vorne und hinten im Buch, die den Buchblock mit der Decke verbinden.</p><p>Oft verziert, etwa mit Marmor- oder Kleisterpapier.</p><p>[von <i>vorsetzen</i>, «vorne einsetzen»]</p><p><span class="src">Wiese, Der Bucheinband</span> ↗</p>`,""],
+["Fr",`<p class="hw"><b>garde</b> <i>n. f., pl.</i> gardes</p><p>Feuillets pliés au début et à la fin du livre, qui relient le corps d’ouvrage à la couverture.</p><p>Souvent décorées, par exemple de papier marbré ou de papier à la colle.</p><p>[de <i>garder</i>, « protéger »]</p><p><span class="src">Etherington &amp; Roberts (1982)</span> ↗</p>`,""]],
+"endband":[
+["En",`<p class="hw"><b>endband</b> <i>n., pl.</i> endbands</p><p>Hand-sewn in silk on fine bindings; machine-made and glued on edition bindings.</p><p><span class="src">Etherington &amp; Roberts (1982)</span> ↗</p>`,""],
+["De",`<p class="hw"><b>Kapital</b> <i>n., Pl.</i> Kapitale</p><p>Zierband an Kopf und Fuss des Buchrückens.</p><p>Bei Meistereinbänden von Hand mit Seide umstochen, bei Verlagseinbänden maschinell gefertigt und angeklebt.</p><p>[von lateinisch <i>caput</i>, «Kopf»]</p><p><span class="src">Wiese, Der Bucheinband</span> ↗</p>`,""],
+["Fr",`<p class="hw"><b>tranchefile</b> <i>n. f., pl.</i> tranchefiles</p><p>Bande décorative en tête et en queue du dos.</p><p>Brodée à la main en soie sur les reliures d’art ; fabriquée à la machine et collée sur les reliures d’éditeur.</p><p>[de <i>tranche</i> et <i>fil</i>]</p><p><span class="src">Etherington &amp; Roberts (1982)</span> ↗</p>`,""]]};
+const ENTRIES=[
+["Abschrägung","bevel","Structure","An angled edge cut on a board.","f.","Board"],
+["Ahle","awl","Tool","A pointed tool for piercing sewing holes through folded sections.","f.","Awl"],
+["Bradelband","Bradel binding","Technique","A case-style binding with a hollow spine and grooves at the joints.","m.","Paper Board"],
+["Buchblock","textblock","Structure","The sewn or glued pages of a book before covering.","m.","Textblock"],
+["Chemise","chemise","Structure","A protective cover: historically a fabric or leather overcover; today a loose folder-like cover, often inside a slipcase.","f.","Flypaper"],
+["Deckel","board","Structure","The stiff panel forming the front or back cover.","m.","Board"],
+["Doublüre","doublure","Structure","A decorative lining, often leather, on the inside of a board.","f.","Endpaper"],
+["Edelpappband","German paper case binding","Technique","A refined paper-covered case binding, typical of German bookbinding.","m.","Paper Board"],
+["Einband","binding","Technique","The process of joining pages into a book, and the cover that results.","m.","Board"],
+["Falzbein","bone folder","Tool","A flat, smooth tool for creasing folds and smoothing paper.","n.","Folio"],
+["fliegendes Blatt","flyleaf","Structure","The free leaf of the endpaper, not pasted to the board.","n.","Flypaper"],
+["Folio","folio","Structure","A sheet folded once, making two leaves.","n.","Folio"],
+["Franzband","French-style leather binding","Technique","A leather binding with the boards laced on before covering.","m.","Goat Leather"],
+["Ganzfranzband","full French-style leather binding","Technique","A French-style binding with spine and boards covered entirely in leather.","m.","Goat Leather"],
+["Ganzledereinband","full leather binding","Technique","A binding with spine and boards covered entirely in leather.","m.","Goat Leather"],
+["Goldschnitt","gilt edges","Structure","Book edges covered in gold leaf.","m.","Textblock"],
+["Halblederband","half leather binding","Technique","A binding with leather on the spine and corners, the sides in paper or cloth.","m.","Paper Board"],
+["Handeinband","hand binding","Technique","Binding done by hand rather than by machine.","m.","Awl"],
+["Handvergoldung","hand gilding","Technique","Gilding with hand-held heated tools.","f.","Spine"],
+["Heftschnur","cord","Material","A sewing support around which the sections are sewn.","f.","Cord"],
+["Heftung","sewing","Technique","Joining the sections of a book with thread.","f.","Cord"],
+["Hinterklebung","lining","Material","Material glued to the spine to strengthen it.","f.","Spine"],
+["Intarsie","inlay","Technique","A piece of material set into a space cut from the covering.","f.","Board"],
+["Kalbleder","calfskin","Material","Smooth, fine-grained leather from calf.","n.","Goat Leather"],
+["Kalbspergament","vellum","Material","Fine parchment, traditionally from calfskin.","n.","Goat Leather"],
+["Kaltvergoldung","cold gilding","Technique","Applying gold without heated tools.","f.","Spine"],
+["Kapital","endband","Structure","A band at the head and tail of the spine, sewn or stuck on.","n.","Cord"],
+["Klappe","flap","Structure","A folding part of a chemise or wrapper.","f.","Folio"],
+["Kodex","codex","Structure","A book made of folded leaves bound at one edge.","m.","Textblock"],
+["Kleister","paste","Material","An adhesive made from starch and water, used for paper, cloth and leather.","m.","Folio"],
+["Kleisterpapier","paste paper","Material","Decorated paper made by brushing coloured paste onto a sheet and patterning it.","n.","Endpaper"],
+["Kleisterpinsel","paste brush","Tool","A broad brush for spreading paste evenly.","m.","Awl"],
+["Kopfgoldschnitt","top edge gilt","Structure","Gold leaf on the top edge only.","m.","Cord"],
+["Künstlerbuch","artist’s book","Structure","A work of art made in book form, often in a small edition.","n.","Folio"],
+["Lederauflage","onlay","Technique","A thin piece of leather pasted on top of the covering.","f.","Goat Leather"],
+["Lederkapital","leather endband","Structure","An endband made of, or worked over, leather.","n.","Cord"],
+["Millimeterband","millimetre binding","Technique","A Bradel variant with a narrow strip of covering showing along the board edges.","m.","Paper Board"],
+["Oasenziegenleder","Oasis goatskin","Material","A well-known brand of fine goatskin used by binders.","n.","Goat Leather"],
+["Papierchemise","paper chemise","Structure","A chemise made of paper.","f.","Flypaper"],
+["Pappband","paper boards","Material","A binding with boards covered in paper.","m.","Paper Board"],
+["Pergament","parchment","Material","Prepared animal skin used for writing and covering.","n.","Goat Leather"],
+["Prägung","tooling","Technique","Decorating leather with heated tools, in gold or blind.","f.","Spine"],
+["Reisstärkekleister","rice starch paste","Material","A smooth, reversible paste made from rice starch, favoured in conservation.","m.","Folio"],
+["Rücken","spine","Structure","The back edge of a book, where the sections are joined.","m.","Spine"],
+["Rückeneinlage","spine inlay","Structure","A strip that stiffens or decorates the spine.","f.","Spine"],
+["Rückentitel","spine title","Structure","The title lettered on the spine.","m.","Spine"],
+["Schärfen","paring","Technique","Thinning leather with a knife.","n.","Awl"],
+["Schuber","slipcase","Structure","A box with one open side that holds a book.","m.","Board"],
+["Schweinsleder","pigskin","Material","Tough leather from pigs with a visible follicle pattern.","n.","Goat Leather"],
+["Stab","rod","Structure","A stiffening rod at the joint of a rod binding.","m.","Awl"],
+["Titelprägung","titling","Technique","Lettering a title onto a binding.","f.","Spine"],
+["Überzug","covering","Technique","The material, or the process, of covering the boards and spine.","m.","Goat Leather"],
+["Veloursleder","suede","Material","Leather finished with a napped surface.","n.","Goat Leather"],
+["Vergoldung","gilding","Technique","Applying gold leaf to a binding or its edges.","f.","Spine"],
+["Vorderdeckel","front board","Structure","The board forming the front cover.","m.","Board"],
+["Vorsatzblatt","endleaf","Structure","A single leaf of the endpapers.","n.","Endpaper"],
+["Vorsatzpapier","endpaper","Structure","The folded sheets at the front and back that join the text block to the cover.","n.","Endpaper"],
+["Weizenstärkekleister","wheat starch paste","Material","A strong, reversible paste made from wheat starch.","m.","Folio"],
+["Ziegenleder","goatskin","Material","Durable leather from goats, often called morocco.","n.","Goat Leather"]
+].map(([de,en,cat,def,g,icon],i)=>({id:"e"+i,de,en,cat,def,g,icon}));
+const LANDING=[
+  {parts:["Kopfgold","schnitt"],def:"Goldschnitt nur am Kopfschnitt."},
+  {parts:["Ganzfranz","band"],def:"Franzband, bei dem Rücken und Deckel vollständig mit Leder bezogen sind (im Gegensatz zum Halbfranzband)."},
+  {parts:["Oasen","ziegenleder"],def:"Feinnarbiges, besonders hochwertiges Ziegenleder, häufig für Meistereinbände verwendet."},
+  {parts:["Ganzleder","einband"],def:"Einband, bei dem Rücken und Deckel vollständig mit Leder bezogen sind."}
+];
+
+/* ===== helpers ===== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const fold=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const rand=(a,b)=>a+Math.random()*(b-a);
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let jump=null;
+const state={view:"start",lang:"de",cat:"All",q:"",open:null};
+const head=e=>state.lang==="de"?e.de:cap(e.en);
+const letter=e=>fold(head(e)).charAt(0).toUpperCase();
+const visible=e=>(state.cat==="All"||e.cat===state.cat);
+const byEn=Object.fromEntries(ENTRIES.map(e=>[e.en,e]));
+
+/* ===== landing typing ===== */
+const termEl=$("#term"),ldefEl=$("#ldef"),ctx=document.createElement("canvas").getContext("2d");
+let current=LANDING[0];
+function fit(e){
+  const lines=[e.parts[0]+"-",e.parts[1]];
+  ctx.font=`500 100px ${getComputedStyle(document.body).fontFamily}`;
+  const widest=Math.max(...lines.map(l=>ctx.measureText(l).width));
+  const r=$("#stage").getBoundingClientRect();
+  termEl.style.fontSize=Math.floor(Math.min(265,(r.width*0.9)/widest*100,(r.height*0.92)/(2*248/265)))+"px";
+}
+function draw(t,blink){termEl.innerHTML=esc(t).replace("\n","<br>")+`<span class="caret${blink?" blink":""}"></span>`}
+async function hold(){while(state.view!=="start")await wait(300)}
+async function typeTerm(seq){for(let i=1;i<=seq.length;i++){await hold();draw(seq.slice(0,i),false);const c=seq[i-1];await wait(c==="-"?rand(260,380):c==="\n"?40:rand(70,150))}}
+async function typeDef(t,step){for(let i=1;i<=t.length;i++){await hold();ldefEl.textContent=t.slice(0,i);await wait(step*rand(.8,1.2))}}
+async function erase(seq,t){for(let i=t.length;i>=0;i-=3){ldefEl.textContent=t.slice(0,Math.max(0,i));await wait(10)}for(let i=seq.length-1;i>=0;i--){draw(seq.slice(0,i),false);await wait(rand(28,48))}}
+async function landing(){
+  for(let n=0;;n++){
+    await hold();
+    const e=LANDING[n%LANDING.length];current=e;fit(e);
+    const seq=e.parts[0]+"-\n"+e.parts[1];
+    if(reduce){draw(seq,false);ldefEl.textContent=e.def;await wait(4500);continue}
+    draw("",true);await wait(700);
+    const step=Math.max(12,Math.min(60,(seq.length*110+320)/e.def.length));
+    await Promise.all([typeTerm(seq),typeDef(e.def,step)]);
+    draw(seq,true);await wait(2600);
+    await erase(seq,e.def);
+  }
+}
+const enter=()=>{location.hash="liste"};
+$("#landing").addEventListener("click",enter);
+addEventListener("keydown",e=>{if(state.view==="start"&&(e.key==="Enter"||e.key===" "||e.key==="ArrowDown")){e.preventDefault();enter()}});
+addEventListener("wheel",e=>{if(state.view==="start"&&e.deltaY>20)enter()},{passive:true});
+
+/* ===== list ===== */
+function blocks(e){
+  const full=FULL[e.en];
+  if(full)return full.map(([c,a,b])=>`<div class="code">${c}</div><div class="blk">${a}</div><div class="blk syn">${b}</div>`).join("");
+  return `<div class="code">En</div><div class="blk"><p class="hw"><b>${esc(e.en)}</b> <i>n.</i></p><p><span class="src">Etherington &amp; Roberts (1982)</span> ↗</p></div><div></div>
+  <div class="code">De</div><div class="blk"><p class="hw"><b>${esc(e.de)}</b> <i>${e.g}</i></p><p><span class="src">Etherington/Roberts (1982)</span> ↗</p></div><div></div>`;
+}
+function sorted(){return ENTRIES.filter(visible).sort((a,b)=>head(a).localeCompare(head(b),state.lang))}
+function renderList(){
+  const list=sorted();
+  $("#v-list").innerHTML=list.length?list.map(e=>{
+    const open=state.open===e.id;
+    return `<article class="entry${open?" open":""}" id="${e.id}" data-letter="${letter(e)}">
+      <div class="row" role="button" tabindex="0" aria-expanded="${open}" data-id="${e.id}"><span class="t">${esc(head(e))}</span><span class="c">${e.cat}</span><span class="d">${esc(e.def)}</span></div>
+      ${open?`<div class="detail"><div class="icon">${ICONS[e.icon]||""}</div><div class="langs">${blocks(e)}</div></div>`:""}
+    </article>`}).join(""):`<p class="empty">Kein Begriff gefunden.</p>`;
+  renderAZ(list);
+}
+function toggle(id){state.open=state.open===id?null:id;renderList();if(state.open)$("#"+id).scrollIntoView({block:"start",behavior:reduce?"auto":"smooth"})}
+$("#v-list").addEventListener("click",e=>{const r=e.target.closest(".row");if(r)toggle(r.dataset.id)});
+$("#v-list").addEventListener("keydown",e=>{const r=e.target.closest(".row");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();toggle(r.dataset.id)}});
+function renderAZ(list){
+  const have=new Set(list.map(letter));
+  $("#az").innerHTML="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(l=>`<button data-l="${l}"${have.has(l)?"":" disabled"}>${l}</button>`).join("");
+  spy();
+}
+$("#az").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const t=$(`#v-list [data-letter="${b.dataset.l}"]`);if(t)glide(t.getBoundingClientRect().top+scrollY-70)});
+let glideId=0;
+function glide(to){
+  to=Math.max(0,Math.min(to,document.documentElement.scrollHeight-innerHeight));
+  if(reduce){scrollTo(0,to);return}
+  const from=scrollY,dist=to-from,dur=Math.min(1400,600+Math.abs(dist)*0.12),t0=performance.now(),id=++glideId;
+  const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+  (function step(now){if(id!==glideId)return;const k=Math.min(1,(now-t0)/dur);scrollTo(0,from+dist*ease(k));if(k<1)requestAnimationFrame(step)})(t0);
+}
+addEventListener("wheel",()=>{glideId++},{passive:true});
+function spy(){
+  if(state.view!=="liste")return;
+  const top=$("#hdr").offsetHeight+20;
+  const first=$$("#v-list .entry").find(a=>a.getBoundingClientRect().bottom>top);
+  const l=first?first.dataset.letter:"A";
+  $$("#az button").forEach(b=>b.classList.toggle("on",b.dataset.l===l));
+}
+addEventListener("scroll",spy,{passive:true});
+
+/* ===== map (live force layout, same behaviour as the term web page) ===== */
+const NS="http://www.w3.org/2000/svg";
+const S=[["endpaper","endleaf"],["parchment","vellum"],["titling","spine title"],["endband","leather endband"],["gilt edges","top edge gilt"]];
+const R=[["binding","hand binding"],["binding","Bradel binding"],["binding","French-style leather binding"],["binding","full leather binding"],["binding","half leather binding"],["binding","millimetre binding"],["binding","artist’s book"],["binding","covering"],["binding","sewing"],["French-style leather binding","full French-style leather binding"],["full French-style leather binding","full leather binding"],["full leather binding","half leather binding"],["full leather binding","rod"],["Bradel binding","millimetre binding"],["Bradel binding","paper boards"],["paper boards","board"],["board","front board"],["board","bevel"],["board","doublure"],["endpaper","flyleaf"],["endleaf","flyleaf"],["endpaper","doublure"],["doublure","lining"],["lining","spine"],["spine","spine title"],["spine","spine inlay"],["spine","cord"],["spine","endband"],["spine","textblock"],["endband","sewing"],["sewing","cord"],["sewing","textblock"],["textblock","codex"],["codex","folio"],["codex","artist’s book"],["gilding","hand gilding"],["gilding","cold gilding"],["gilding","gilt edges"],["gilding","tooling"],["hand gilding","tooling"],["tooling","titling"],["inlay","onlay"],["inlay","spine inlay"],["covering","calfskin"],["covering","goatskin"],["covering","pigskin"],["covering","suede"],["covering","vellum"],["covering","parchment"],["goatskin","Oasis goatskin"],["paring","covering"],["paring","goatskin"],["chemise","paper chemise"],["chemise","slipcase"],["chemise","flap"],["flap","paper chemise"]];
+const LINKS=[...S.map(([s,t])=>({source:s,target:t,syn:true})),...R.map(([s,t])=>({source:s,target:t,syn:false}))];
+const DEG={},NB={};
+LINKS.forEach(({source:a,target:b})=>{DEG[a]=(DEG[a]||0)+1;DEG[b]=(DEG[b]||0)+1;(NB[a]=NB[a]||new Set).add(b);(NB[b]=NB[b]||new Set).add(a)});
+const NODES=Object.keys(DEG).map(id=>({id,d:DEG[id]}));
+const msvg=$("#map");
+let MW=0,MH=0,K=1,hovered=null,dragging=null,moved=0;
+const baseSize=d=>d.d>=7?68:d.d>=5?45:d.d>=3?30:20;
+const fsz=d=>Math.round(baseSize(d)*K);
+const lineEls=LINKS.map(l=>{const e=document.createElementNS(NS,"line");e.setAttribute("stroke","#000");e.setAttribute("stroke-width",l.syn?1.5:1);if(!l.syn)e.setAttribute("stroke-dasharray","4 4");msvg.appendChild(e);return e});
+NODES.forEach(n=>{const t=document.createElementNS(NS,"text");
+  Object.entries({"text-anchor":"middle","dominant-baseline":"central",fill:"#000",stroke:"#fff","stroke-width":4,"paint-order":"stroke",tabindex:0,role:"button"}).forEach(([k,v])=>t.setAttribute(k,v));
+  t.textContent=n.id;n.el=t;t.__node=n;msvg.appendChild(t)});
+const sim=d3.forceSimulation(NODES)
+  .force("link",d3.forceLink(LINKS).id(d=>d.id).strength(0.7))
+  .force("charge",d3.forceManyBody())
+  .force("collide",d3.forceCollide().iterations(3))
+  .stop();
+function sizeMap(){
+  const r=msvg.getBoundingClientRect();if(!r.width||!r.height)return;
+  MW=r.width;MH=r.height;msvg.setAttribute("viewBox",`0 0 ${MW} ${MH}`);
+  K=Math.max(0.55,Math.min(1.25,Math.sqrt((MW*MH)/(1440*730))));
+  NODES.forEach(n=>n.el.setAttribute("font-size",fsz(n)));
+  sim.force("link").distance(l=>(l.syn?90:140)*K);
+  sim.force("charge").strength(-950*K*K);
+  sim.force("collide").radius(d=>Math.max(fsz(d)*1.2,d.id.length*fsz(d)*0.29));
+  sim.force("x",d3.forceX(MW/2).strength(0.03)).force("y",d3.forceY(MH/2).strength(0.08)).force("center",d3.forceCenter(MW/2,MH/2));
+  sim.alpha(0.8).restart();
+}
+sim.on("tick",()=>{
+  NODES.forEach(d=>{const f=fsz(d),p=Math.min(MW/2,d.id.length*f*0.3+16);d.x=Math.max(p,Math.min(MW-p,d.x));d.y=Math.max(f+8,Math.min(MH-f-8,d.y))});
+  LINKS.forEach((l,i)=>{const e=lineEls[i];e.setAttribute("x1",l.source.x);e.setAttribute("y1",l.source.y);e.setAttribute("x2",l.target.x);e.setAttribute("y2",l.target.y)});
+  NODES.forEach(n=>{n.el.setAttribute("x",n.x);n.el.setAttribute("y",n.y)});
+});
+function focusMap(en){
+  hovered=en;
+  NODES.forEach(n=>{const e=byEn[n.id],shown=!e||visible(e),lit=!en||n.id===en||NB[en]?.has(n.id);
+    n.el.setAttribute("fill",n.id===en?"#ff5514":"#000");
+    n.el.setAttribute("fill-opacity",lit&&shown?1:.18)});
+  LINKS.forEach((l,i)=>{const on=en&&(l.source.id===en||l.target.id===en);lineEls[i].setAttribute("stroke-opacity",en?(on?1:.08):.45)});
+}
+function openFromMap(en){const e=byEn[en];if(!e)return;state.cat="All";state.open=e.id;jump=e.id;location.hash="liste"}
+const pt=ev=>{const r=msvg.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top]};
+msvg.addEventListener("pointerover",ev=>{const n=ev.target.__node;if(n&&!dragging)focusMap(n.id)});
+msvg.addEventListener("pointerout",ev=>{if(ev.target.__node&&!dragging)focusMap(null)});
+msvg.addEventListener("focusin",ev=>{const n=ev.target.__node;if(n)focusMap(n.id)});
+msvg.addEventListener("keydown",ev=>{const n=ev.target.__node;if(n&&ev.key==="Enter")openFromMap(n.id)});
+msvg.addEventListener("pointerdown",ev=>{const n=ev.target.__node;if(!n)return;dragging=n;moved=0;msvg.setPointerCapture(ev.pointerId);sim.alphaTarget(0.3).restart();[n.fx,n.fy]=[n.x,n.y];focusMap(n.id)});
+msvg.addEventListener("pointermove",ev=>{if(!dragging)return;moved+=Math.abs(ev.movementX)+Math.abs(ev.movementY);[dragging.fx,dragging.fy]=pt(ev)});
+msvg.addEventListener("pointerup",ev=>{if(!dragging)return;const n=dragging;dragging=null;sim.alphaTarget(0);n.fx=n.fy=null;if(moved<4)openFromMap(n.id);else focusMap(null)});
+
+/* ===== images ===== */
+function renderImages(){
+  $("#v-images").innerHTML=sorted().map(e=>`<button class="tile" data-id="${e.id}" aria-label="${esc(head(e))}"><span class="pic">${ICONS[e.icon]||""}</span><span class="cap">${esc(head(e))}</span></button>`).join("")||`<p class="empty">Kein Begriff gefunden.</p>`;
+}
+$("#v-images").addEventListener("click",e=>{const t=e.target.closest(".tile");if(!t)return;state.open=t.dataset.id;jump=t.dataset.id;location.hash="liste"});
+
+/* ===== header controls ===== */
+$("#filters").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;state.cat=(b.dataset.cat===state.cat&&state.cat!=="All")?"All":b.dataset.cat;update()});
+/* Top Nav collapse: collapses once you scroll, opens again while the pointer or keyboard focus is in it */
+const hdr=$("#hdr");let overHdr=false;
+function setCollapse(){hdr.classList.toggle("collapsed",scrollY>40&&!overHdr&&!hdr.querySelector(":focus-visible")&&!(document.activeElement===qEl&&!veil.hidden))}
+addEventListener("scroll",setCollapse,{passive:true});
+hdr.addEventListener("mouseenter",()=>{overHdr=true;setCollapse()});
+hdr.addEventListener("mouseleave",()=>{overHdr=false;setCollapse()});
+hdr.addEventListener("focusin",setCollapse);
+hdr.addEventListener("focusout",()=>setTimeout(setCollapse,0));
+$$("[data-lang]").forEach(b=>b.addEventListener("click",()=>{state.lang=b.dataset.lang;document.documentElement.lang=state.lang;update()}));
+/* ===== live search (UI / Search) ===== */
+const qEl=$("#q"),resEl=$("#results"),veil=$("#veil");
+let sel=-1,hits=[];
+function hl(text,q){const i=fold(text).indexOf(fold(q));if(i<0)return esc(text);return esc(text.slice(0,i))+"<mark>"+esc(text.slice(i,i+q.length))+"</mark>"+esc(text.slice(i+q.length))}
+function openSearch(){veil.hidden=false;qEl.setAttribute("aria-expanded","true");runSearch()}
+function closeSearch(clear){veil.hidden=true;resEl.innerHTML="";qEl.setAttribute("aria-expanded","false");sel=-1;if(clear)qEl.value="";qEl.blur()}
+function runSearch(){
+  const q=qEl.value.trim();sel=-1;
+  if(!q){resEl.innerHTML="";hits=[];return}
+  const f=fold(q),other=state.lang==="de"?"en":"de";
+  hits=ENTRIES.map(e=>{const main=head(e),alt=state.lang==="de"?e.en:e.de;const im=fold(main).indexOf(f),ia=fold(alt).indexOf(f);
+      return im>=0?{e,txt:main,rank:im===0?0:1}:ia>=0?{e,txt:main,alt,rank:2}:null}).filter(Boolean)
+    .sort((a,b)=>a.rank-b.rank||a.txt.localeCompare(b.txt,state.lang)).slice(0,14);
+  resEl.innerHTML=hits.length?hits.map((h,i)=>`<li role="option" id="r${i}" data-i="${i}">${h.alt?esc(h.txt)+` <span class="alt">${hl(h.alt,q)}</span>`:hl(h.txt,q)}</li>`).join(""):`<li class="none">Kein Treffer</li>`;
+}
+function pick(i){const h=hits[i];if(!h)return;closeSearch(true);state.cat="All";state.open=h.e.id;jump=h.e.id;if(location.hash==="#liste")route();else location.hash="liste"}
+qEl.addEventListener("focus",openSearch);
+qEl.addEventListener("input",runSearch);
+qEl.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){closeSearch(true);return}
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(!hits.length)return;sel=(sel+(e.key==="ArrowDown"?1:-1)+hits.length)%hits.length;$$("#results li").forEach((li,i)=>li.setAttribute("aria-selected",i===sel));qEl.setAttribute("aria-activedescendant","r"+sel)}
+  if(e.key==="Enter"){e.preventDefault();pick(sel<0?0:sel)}
+});
+resEl.addEventListener("mousedown",e=>{const li=e.target.closest("li[data-i]");if(li){e.preventDefault();pick(+li.dataset.i)}});
+veil.addEventListener("mousedown",()=>closeSearch(false));
+qEl.addEventListener("blur",()=>setTimeout(()=>{if(document.activeElement!==qEl&&!qEl.value)closeSearch(false)},0));
+$("#form").addEventListener("submit",e=>{e.preventDefault();const f=e.target,th=$("#thanks");const bad=[[f.name,!f.name.value.trim()],[f.mail,!/^\S+@\S+\.\S+$/.test(f.mail.value)]];bad.forEach(([el,b])=>el.closest(".field").classList.toggle("err",b));th.hidden=false;if(bad.some(([,b])=>b)){th.textContent="Bitte Name und eine gültige E-Mail-Adresse angeben.";bad.find(([,b])=>b)[0].focus();return}th.textContent="Danke für Ihren Vorschlag. Im Prototyp wird nichts gesendet.";f.reset()});
+
+function update(){
+  $$("#filters button").forEach(b=>{const on=b.dataset.cat===state.cat;b.classList.toggle("on",on);b.innerHTML=b.dataset.cat+(on&&b.dataset.cat!=="All"?'<span class="x" aria-hidden="true">×</span>':"");b.setAttribute("aria-pressed",on);if(on&&b.dataset.cat!=="All")b.setAttribute("aria-label",b.dataset.cat+", Filter entfernen");else b.removeAttribute("aria-label")});
+  $$("[data-lang]").forEach(b=>b.classList.toggle("on",b.dataset.lang===state.lang));
+  if(state.view==="liste")renderList();
+  if(state.view==="bilder")renderImages();
+  if(state.view==="karte")focusMap(null);
+}
+
+/* ===== routing ===== */
+const VIEWS={liste:"#v-list",karte:"#v-map",bilder:"#v-images",ueber:"#v-about",vorschlag:"#v-submit"};
+function route(){
+  if(!veil.hidden)closeSearch(false);
+  const h=location.hash.slice(1),prev=state.view;
+  state.view=VIEWS[h]?h:"start";
+  const start=state.view==="start";
+  $("#landing").hidden=!start;$("#site").hidden=start;
+  if(start){fit(current);return}
+  Object.entries(VIEWS).forEach(([k,s])=>$(s).hidden=k!==state.view);
+  const glossary=["liste","karte","bilder"].includes(state.view);
+  $("#views").style.visibility=glossary?"visible":"hidden";
+  $("#searchCol").style.visibility=glossary&&state.view!=="karte"?"visible":"hidden";
+  $("#filters").hidden=!glossary||state.view==="karte";
+  $("#legend").hidden=state.view!=="karte";
+  $("#az").hidden=state.view!=="liste";
+  $$("#views a").forEach(a=>a.classList.toggle("on",a.dataset.view===state.view));
+  $$("nav.col a").forEach(a=>a.classList.toggle("on",a.dataset.sec===(glossary?"liste":state.view)));
+  update();
+  if(state.view==="karte")requestAnimationFrame(sizeMap);
+  if(jump){const el=$("#"+jump);jump=null;if(el)el.scrollIntoView({block:"start"})}
+  else if(prev!==state.view)scrollTo(0,0);
+  setCollapse();
+}
+addEventListener("hashchange",route);
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(state.view==="start")fit(current);if(state.view==="karte")sizeMap()},100)});
+route();
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fit(current);landing()});
+</script>
+</body>
+</html>
