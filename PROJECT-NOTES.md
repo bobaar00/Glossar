@@ -71,3 +71,4 @@ Add new decisions below with the date.
 - 2026-11-30: Footer email pill hover (and keyboard focus): black background with red type.
 - 2026-11-30: Source citations in open entries are external links: red on hover with the ↗ arrow nudging up and right. Links are placeholders (href="#", do nothing) until real source URLs are supplied.
 - 2026-11-30: Top Nav collapse is animated (about 0.4s): inactive items shrink and fade, active items glide into one row, logo shrinks; it reverses on scrolling back up. No animation for reduced-motion users.
+- 2026-11-30: A–Z rows fade and rise in (0.6s) the first time they scroll into view; rows already seen stay put when the list re-renders. Top Nav items now fade and drift up 6px as the header collapses, and fade back in just after it expands. Both are off for reduced-motion users.

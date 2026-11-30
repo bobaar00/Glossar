@@ -55,8 +55,8 @@ button{cursor:pointer}
 /* collapsed Top Nav: one row, active items only.
    Inactive items shrink to nothing and fade, so the active ones glide up into the row
    and the header height eases from 146/168px down to 58px instead of jumping. */
-.col>*{max-height:22px;overflow:hidden;transition:max-height .4s var(--ease),opacity .25s ease,visibility 0s}
-#hdr.collapsed .col>:not(.on){max-height:0;opacity:0;visibility:hidden;pointer-events:none;transition:max-height .4s var(--ease),opacity .2s ease,visibility 0s .4s}
+.col>*{max-height:22px;overflow:hidden;transition:max-height .4s var(--ease),opacity .35s ease .08s,transform .4s var(--ease),visibility 0s}
+#hdr.collapsed .col>:not(.on){max-height:0;opacity:0;transform:translateY(-6px);visibility:hidden;pointer-events:none;transition:max-height .45s var(--ease),opacity .3s ease,transform .45s var(--ease),visibility 0s .45s}
 #hdr.collapsed nav.col{width:auto}
 #hdr.collapsed .logo{width:44px;padding:13px 0}
 #hdr.collapsed .logo svg{width:44px}
@@ -82,6 +82,9 @@ button{cursor:pointer}
 /* ---------- list ---------- */
 main{padding-top:var(--hdr)}
 #v-list{display:flex;flex-direction:column;gap:18px;padding:0 18px 130px}
+/* rows reveal as they scroll into view; html.reveal is only set when the browser supports it and motion is allowed */
+html.reveal #v-list .entry{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .7s var(--ease)}
+html.reveal #v-list .entry.seen{opacity:1;transform:none}
 .entry{scroll-margin-top:70px;display:grid;grid-template-columns:calc((100% - 18px) / 2) 100px minmax(0,1fr);column-gap:18px}
 .row{display:contents}
 .row>span{cursor:pointer}
@@ -364,6 +367,11 @@ function blocks(e){
   <div class="code">De</div><div class="blk"><p class="hw"><b>${esc(e.de)}</b> <i>${e.g}</i></p><p><span class="src">Etherington/Roberts (1982)</span> ↗</p></div><div class="blk syn">${synBlk("De")}</div>`;
 }
 function sorted(){return ENTRIES.filter(visible).sort((a,b)=>head(a).localeCompare(head(b),state.lang))}
+/* lazy reveal: each row fades in the first time it scrolls into view; rows already seen stay visible when the list re-renders (opening an entry, filtering) */
+const seenRows=new Set();
+const rowObs=("IntersectionObserver" in window&&!reduce)?new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;en.target.classList.add("seen");seenRows.add(en.target.id);rowObs.unobserve(en.target)}),{rootMargin:"0px 0px -6% 0px"}):null;
+if(rowObs)document.documentElement.classList.add("reveal");
+function revealRows(){if(!rowObs)return;rowObs.disconnect();$$("#v-list .entry").forEach(el=>{if(seenRows.has(el.id))el.classList.add("seen");else rowObs.observe(el)})}
 function renderList(){
   const list=sorted();
   $("#v-list").innerHTML=list.length?list.map(e=>{
@@ -374,6 +382,7 @@ function renderList(){
     </article>`}).join(""):`<p class="empty">Kein Begriff gefunden.</p>`;
   /* turn each «source ↗» into a link; real source URLs are still to come, so the link is a placeholder for now */
   $$("#v-list .blk p").forEach(p=>{p.innerHTML=p.innerHTML.replace(/<span class="src">([^<]*)<\/span> ↗/g,'<a class="ext" href="#" data-placeholder title="Quelle (Link folgt)"><span class="src">$1</span> <span class="arr" aria-hidden="true">↗</span></a>')});
+  revealRows();
   renderAZ(list);
 }
 function toggle(id){state.open=state.open===id?null:id;renderList();if(state.open)$("#"+id).scrollIntoView({block:"start",behavior:reduce?"auto":"smooth"})}
