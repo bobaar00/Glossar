@@ -18,7 +18,10 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--white);color:var(--black);font-family:var(--font);font-weight:400;font-size:21px;line-height:22px}
+/* overscroll colour: white at the top, red once the footer is in view, so a fast scroll only ever reveals red below the footer */
+html{background:var(--white)}
+html.at-end{background:var(--red)}
+body{min-height:100vh;background:var(--white);color:var(--black);font-family:var(--font);font-weight:400;font-size:21px;line-height:22px}
 button,input,textarea{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--red);outline-offset:2px}
@@ -429,6 +432,10 @@ function spy(){
   $$("#az button").forEach(b=>b.classList.toggle("on",b.dataset.l===l));
 }
 addEventListener("scroll",spy,{passive:true});
+const footEl=document.querySelector("footer");
+function overscrollColour(){const f=footEl.getBoundingClientRect();document.documentElement.classList.toggle("at-end",state.view!=="start"&&f.top<innerHeight)}
+addEventListener("scroll",overscrollColour,{passive:true});
+addEventListener("resize",overscrollColour);
 
 /* ===== map (live force layout, same behaviour as the term web page) ===== */
 const NS="http://www.w3.org/2000/svg";
@@ -560,6 +567,7 @@ function route(){
   if(jump){const el=$("#"+jump);jump=null;if(el)el.scrollIntoView({block:"start"})}
   else if(prev!==state.view)scrollTo(0,0);
   setCollapse();
+  overscrollColour();
 }
 addEventListener("hashchange",route);
 let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(state.view==="start")fit(current);if(state.view==="karte")sizeMap()},100)});
