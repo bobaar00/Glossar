@@ -57,3 +57,4 @@ Add new decisions below with the date.
 - 2026-11-30: Synced the 20 terms in Figma "Desktop / Words" (465:4382) into ENTRIES: new definitions for 19, and Cord → Structure, Leather endband → Material, Paring → Tool, Gilt edges / Spine title / Top edge gilt → new Decoration category (filter added).
 - 2026-11-30: Removed the Image view (icon grid) and its nav link, following the Figma Top Nav. Old #bilder links open the A–Z list. Icons are still shown in open entries.
 - 2026-11-30: Absenden button and footer email pill changed from Medium to Regular, following Figma (Submit form 620:2632, button 620:2660, footer pill in 620:2614).
+- 2026-11-30: The list opens with English headwords (En), matching the Figma A–Z frame; De is one click away.

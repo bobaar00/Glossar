@@ -342,7 +342,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const rand=(a,b)=>a+Math.random()*(b-a);
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let jump=null;
-const state={view:"start",lang:"de",cat:"All",q:"",open:null};
+const state={view:"start",lang:"en",cat:"All",q:"",open:null};
 const head=e=>state.lang==="de"?e.de:cap(e.en);
 const letter=e=>fold(head(e)).charAt(0).toUpperCase();
 const visible=e=>(state.cat==="All"||e.cat===state.cat);
