@@ -129,6 +129,8 @@ html.reveal #v-list .entry.seen{opacity:1;transform:none}
 #v-about{padding:0 18px 118px;margin-top:-65px} /* header on About is 103px (Figma); --hdr is 168px */
 #v-about .big{margin:0}
 #v-about .big+.big{margin-top:68px}
+#v-about a{color:inherit;text-decoration-thickness:.04em;text-underline-offset:.1em}
+#v-about a:hover,#v-about a:focus-visible{color:var(--red)}
 .pair h2{grid-column:2;font:inherit;margin:0}
 .pair p{grid-column:3;margin:0 0 22px}
 #v-submit{padding:0 18px 118px;margin-top:-22px} /* keeps Submit where it was before --hdr grew by 22px */
@@ -248,7 +250,7 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
     <section id="v-map" hidden aria-label="Karte der Begriffe"><svg id="map" role="group" aria-label="Netz der Begriffe; Schriftgrösse zeigt die Anzahl Verbindungen"></svg></section>
     <section id="v-about" hidden>
       <p class="big">Diese Terminologiedatenbank sammelt die Fachsprache rund um Buch und Buchbinden: Begriffe aus Handwerk, Buchkunst und Restaurierung, auf Deutsch, Englisch und Französisch, jeweils mit Synonymen, verwandten Begriffen und Quellen.</p>
-      <p class="big">Sie richtet sich an Buchbinderinnen und Buchbinder, Restauratorinnen, Sammler und Übersetzerinnen. Fehlt ein Begriff? Über «Submit» können Sie ihn vorschlagen.</p>
+      <p class="big">Sie richtet sich an Buchbinderinnen und Buchbinder, Restauratorinnen, Sammler und Übersetzerinnen. Fehlt ein Begriff? Über «<a href="#vorschlag">Submit</a>» können Sie ihn vorschlagen.</p>
     </section>
     <section id="v-submit" hidden>
       <p class="big">Vermissen Sie einen Begriff oder haben Sie einen Änderungsvorschlag? Gerne können Sie Ihren Begriff vorschlagen und wir prüfen ihn! Ihr Beitrag hilft, unsere Termbank aktuell und vollständig zu halten.</p>
