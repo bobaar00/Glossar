@@ -10,7 +10,7 @@
 /* Medium: uses the installed desktop Medium if the visitor has it; otherwise falls back to the Regular web font, thickened slightly (see .no-medium below) */
 @font-face{font-family:"GP FSL";font-weight:500;font-display:swap;src:local("Gerstner Programm FSL Medium"),local("GerstnerProgrammFSL-Medium"),url("GerstnerProgrammFSLWeb-Regular.woff2") format("woff2")}
 @font-face{font-family:"GP FSL Medium Check";font-weight:500;src:local("Gerstner Programm FSL Medium"),local("GerstnerProgrammFSL-Medium")}
-.no-medium #term,.no-medium #landing h1,.no-medium .send,.no-medium .mail{-webkit-text-stroke:.02em currentColor}
+.no-medium #term,.no-medium #landing h1{-webkit-text-stroke:.02em currentColor}
 :root{
   --black:#000000;--white:#ffffff;--red:#ff5514;--grey:#989898;--mist:#f4f4f4;--pill:rgba(226,226,226,.95);
   --font:"GP FSL","Gerstner Programm FSL","Helvetica Neue",Helvetica,Arial,sans-serif;
@@ -85,7 +85,7 @@ main{padding-top:var(--hdr)}
 .entry:hover .t,.entry:hover .c,.entry:hover .d,.entry.open .t,.entry.open .c,.entry.open .d{color:var(--red)}
 .detail{grid-column:1/-1;display:grid;grid-template-columns:calc((100% - 18px) / 2) 100px minmax(0,1fr);column-gap:18px;margin-top:6px}
 .icon{width:210px;height:210px}
-.icon svg,.tile svg{width:100%;height:100%;display:block}
+.icon svg{width:100%;height:100%;display:block}
 .langs{grid-column:2/4;display:grid;grid-template-columns:100px 1fr 1fr;column-gap:18px;row-gap:22px;font-size:15px;line-height:15px;margin-top:30px;align-self:start}
 .code{font-weight:700;text-align:right}
 .blk p{margin:0;padding-left:1.1em}
@@ -104,13 +104,6 @@ main{padding-top:var(--hdr)}
 #map{touch-action:none}
 #map text{cursor:grab;font-family:var(--font);user-select:none}
 
-/* ---------- images ---------- */
-#v-images{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:72px 18px;padding:0 46px 130px}
-.tile{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
-.tile .pic{width:100%;aspect-ratio:1}
-.tile .cap{font-size:21px;line-height:21px;color:var(--red);visibility:hidden}
-.tile:hover .cap,.tile:focus-visible .cap{visibility:visible}
-
 /* ---------- about & submit ---------- */
 .big{font-size:68px;line-height:68px;margin:0 0 72px}
 #v-about{padding:0 18px 118px;margin-top:-43px}
@@ -128,7 +121,7 @@ main{padding-top:var(--hdr)}
 .field input::placeholder,.field textarea::placeholder{color:var(--grey);opacity:1}
 .field.err input{outline:1px solid var(--red)}
 .sendrow{display:grid;grid-template-columns:calc((100% - 18px) / 2) auto;column-gap:18px;justify-content:start;margin-top:63px}
-.send{grid-column:2;font-size:68px;line-height:68px;font-weight:500;background:var(--black);color:var(--white);border-radius:999px;padding:6px 28px 4px}
+.send{grid-column:2;font-size:68px;line-height:68px;font-weight:400;background:var(--black);color:var(--white);border-radius:999px;padding:6px 28px 4px}
 .send:hover{background:var(--red)}
 .thanks{grid-column:2;font-size:21px;line-height:22px;margin:18px 0 0}
 
@@ -137,7 +130,7 @@ footer{background:var(--red);color:var(--white);display:flex;gap:18px;padding:27
 footer .flogo{flex:1;padding:9px 7px;color:var(--white)}
 footer .flogo svg{width:232px;height:auto;display:block}
 footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;justify-content:space-between;gap:60px}
-.mail{align-self:flex-start;background:var(--white);color:var(--red);border-radius:999px;padding:6px 28px 4px;font-size:68px;line-height:68px;font-weight:500;text-decoration:none}
+.mail{align-self:flex-start;background:var(--white);color:var(--red);border-radius:999px;padding:6px 28px 4px;font-size:68px;line-height:68px;font-weight:400;text-decoration:none}
 .legal{display:flex;gap:18px}
 .legal a{color:var(--white);text-decoration:none}
 
@@ -152,7 +145,6 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
   .langs{grid-column:1;grid-template-columns:40px 1fr}
   .langs .syn{grid-column:2}
   .t{font-size:44px;line-height:44px}
-  #v-images{grid-template-columns:repeat(3,1fr);padding:0 18px 130px}
   .field,.sendrow{grid-template-columns:1fr}
   .send,.thanks{grid-column:1}
   .field label,.big,.send,.thanks{font-size:40px;line-height:40px}
@@ -192,7 +184,6 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
       <div class="col" id="views" aria-label="Ansicht">
         <a href="#liste" data-view="liste">List</a>
         <a href="#karte" data-view="karte">Map</a>
-        <a href="#bilder" data-view="bilder">Image</a>
       </div>
       <div class="col filters" id="filters" aria-label="Kategorie">
         <button data-cat="All">All</button>
@@ -200,6 +191,7 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
         <button data-cat="Structure">Structure</button>
         <button data-cat="Technique">Technique</button>
         <button data-cat="Tool">Tool</button>
+        <button data-cat="Decoration">Decoration</button>
       </div>
       <div class="legend" id="legend" hidden>
         <span><svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" stroke="currentColor" stroke-width="1.5"/></svg> Synonym</span>
@@ -216,7 +208,6 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
   <main>
     <section id="v-list" aria-label="Begriffe von A bis Z"></section>
     <section id="v-map" hidden aria-label="Karte der Begriffe"><svg id="map" role="group" aria-label="Netz der Begriffe; Schriftgrösse zeigt die Anzahl Verbindungen"></svg></section>
-    <section id="v-images" hidden aria-label="Bilder"></section>
     <section id="v-about" hidden>
       <p class="big">Diese Terminologiedatenbank sammelt die Fachsprache rund um Buch und Buchbinden: Begriffe aus Handwerk, Buchkunst und Restaurierung, auf Deutsch, Englisch und Französisch, jeweils mit Synonymen, verwandten Begriffen und Quellen.</p>
       <p class="big">Sie richtet sich an Buchbinderinnen und Buchbinder, Restauratorinnen, Sammler und Übersetzerinnen. Fehlt ein Begriff? Über «Submit» können Sie ihn vorschlagen.</p>
@@ -278,27 +269,27 @@ const ENTRIES=[
 ["Abschrägung","bevel","Structure","An angled edge cut on a board.","f.","Board"],
 ["Ahle","awl","Tool","A pointed tool for piercing sewing holes through folded sections.","f.","Awl"],
 ["Bradelband","Bradel binding","Technique","A case-style binding with a hollow spine and grooves at the joints.","m.","Paper Board"],
-["Buchblock","textblock","Structure","The sewn or glued pages of a book before covering.","m.","Textblock"],
+["Buchblock","textblock","Structure","All the leaves of the book without the cover.","m.","Textblock"],
 ["Chemise","chemise","Structure","A protective cover: historically a fabric or leather overcover; today a loose folder-like cover, often inside a slipcase.","f.","Flypaper"],
-["Deckel","board","Structure","The stiff panel forming the front or back cover.","m.","Board"],
+["Deckel","board","Structure","One of the stiff covers protecting the text block.","m.","Board"],
 ["Doublüre","doublure","Structure","A decorative lining, often leather, on the inside of a board.","f.","Endpaper"],
 ["Edelpappband","German paper case binding","Technique","A refined paper-covered case binding, typical of German bookbinding.","m.","Paper Board"],
 ["Einband","binding","Technique","The process of joining pages into a book, and the cover that results.","m.","Board"],
 ["Falzbein","bone folder","Tool","A flat, smooth tool for creasing folds and smoothing paper.","n.","Folio"],
-["fliegendes Blatt","flyleaf","Structure","The free leaf of the endpaper, not pasted to the board.","n.","Flypaper"],
-["Folio","folio","Structure","A sheet folded once, making two leaves.","n.","Folio"],
+["fliegendes Blatt","flyleaf","Structure","The part of the endpaper that moves freely between board and text block.","n.","Flypaper"],
+["Folio","folio","Structure","Format from a sheet folded once into two leaves; also a single leaf of a manuscript.","n.","Folio"],
 ["Franzband","French-style leather binding","Technique","A leather binding with the boards laced on before covering.","m.","Goat Leather"],
 ["Ganzfranzband","full French-style leather binding","Technique","A French-style binding with spine and boards covered entirely in leather.","m.","Goat Leather"],
 ["Ganzledereinband","full leather binding","Technique","A binding with spine and boards covered entirely in leather.","m.","Goat Leather"],
-["Goldschnitt","gilt edges","Structure","Book edges covered in gold leaf.","m.","Textblock"],
+["Goldschnitt","gilt edges","Decoration","Book edges gilded with gold leaf, protecting the text block from dust.","m.","Textblock"],
 ["Halblederband","half leather binding","Technique","A binding with leather on the spine and corners, the sides in paper or cloth.","m.","Paper Board"],
 ["Handeinband","hand binding","Technique","Binding done by hand rather than by machine.","m.","Awl"],
 ["Handvergoldung","hand gilding","Technique","Gilding with hand-held heated tools.","f.","Spine"],
-["Heftschnur","cord","Material","A sewing support around which the sections are sewn.","f.","Cord"],
+["Heftschnur","cord","Structure","A cord across the spine onto which the sections are sewn and which attaches the boards.","f.","Cord"],
 ["Heftung","sewing","Technique","Joining the sections of a book with thread.","f.","Cord"],
 ["Hinterklebung","lining","Material","Material glued to the spine to strengthen it.","f.","Spine"],
 ["Intarsie","inlay","Technique","A piece of material set into a space cut from the covering.","f.","Board"],
-["Kalbleder","calfskin","Material","Smooth, fine-grained leather from calf.","n.","Goat Leather"],
+["Kalbleder","calfskin","Material","Smooth leather made from calf hide.","n.","Goat Leather"],
 ["Kalbspergament","vellum","Material","Fine parchment, traditionally from calfskin.","n.","Goat Leather"],
 ["Kaltvergoldung","cold gilding","Technique","Applying gold without heated tools.","f.","Spine"],
 ["Kapital","endband","Structure","A band at the head and tail of the spine, sewn or stuck on.","n.","Cord"],
@@ -307,33 +298,33 @@ const ENTRIES=[
 ["Kleister","paste","Material","An adhesive made from starch and water, used for paper, cloth and leather.","m.","Folio"],
 ["Kleisterpapier","paste paper","Material","Decorated paper made by brushing coloured paste onto a sheet and patterning it.","n.","Endpaper"],
 ["Kleisterpinsel","paste brush","Tool","A broad brush for spreading paste evenly.","m.","Awl"],
-["Kopfgoldschnitt","top edge gilt","Structure","Gold leaf on the top edge only.","m.","Cord"],
+["Kopfgoldschnitt","top edge gilt","Decoration","Gilding on the top edge only.","m.","Cord"],
 ["Künstlerbuch","artist’s book","Structure","A work of art made in book form, often in a small edition.","n.","Folio"],
 ["Lederauflage","onlay","Technique","A thin piece of leather pasted on top of the covering.","f.","Goat Leather"],
-["Lederkapital","leather endband","Structure","An endband made of, or worked over, leather.","n.","Cord"],
+["Lederkapital","leather endband","Material","An endband made from or around a strip of leather instead of thread or woven fabric.","n.","Cord"],
 ["Millimeterband","millimetre binding","Technique","A Bradel variant with a narrow strip of covering showing along the board edges.","m.","Paper Board"],
 ["Oasenziegenleder","Oasis goatskin","Material","A well-known brand of fine goatskin used by binders.","n.","Goat Leather"],
 ["Papierchemise","paper chemise","Structure","A chemise made of paper.","f.","Flypaper"],
-["Pappband","paper boards","Material","A binding with boards covered in paper.","m.","Paper Board"],
+["Pappband","paper boards","Material","A binding of stiff boards covered with decorated or printed paper.","m.","Paper Board"],
 ["Pergament","parchment","Material","Prepared animal skin used for writing and covering.","n.","Goat Leather"],
 ["Prägung","tooling","Technique","Decorating leather with heated tools, in gold or blind.","f.","Spine"],
 ["Reisstärkekleister","rice starch paste","Material","A smooth, reversible paste made from rice starch, favoured in conservation.","m.","Folio"],
-["Rücken","spine","Structure","The back edge of a book, where the sections are joined.","m.","Spine"],
-["Rückeneinlage","spine inlay","Structure","A strip that stiffens or decorates the spine.","f.","Spine"],
-["Rückentitel","spine title","Structure","The title lettered on the spine.","m.","Spine"],
-["Schärfen","paring","Technique","Thinning leather with a knife.","n.","Awl"],
-["Schuber","slipcase","Structure","A box with one open side that holds a book.","m.","Board"],
-["Schweinsleder","pigskin","Material","Tough leather from pigs with a visible follicle pattern.","n.","Goat Leather"],
+["Rücken","spine","Structure","The part of the book where the sections are joined; on the cover it connects the two boards.","m.","Spine"],
+["Rückeneinlage","spine inlay","Structure","A strip of stiff paper or card that stiffens the spine area of a case.","f.","Spine"],
+["Rückentitel","spine title","Decoration","The title stamped or printed on the spine, often shortened or running lengthwise.","m.","Spine"],
+["Schärfen","paring","Tool","Thinning leather at the edges for a neat transition.","n.","Awl"],
+["Schuber","slipcase","Structure","A protective box into which the book slides, leaving the spine visible.","m.","Board"],
+["Schweinsleder","pigskin","Material","Durable leather recognisable by its bristle holes, typical of German Renaissance blind-tooled bindings.","n.","Goat Leather"],
 ["Stab","rod","Structure","A stiffening rod at the joint of a rod binding.","m.","Awl"],
 ["Titelprägung","titling","Technique","Lettering a title onto a binding.","f.","Spine"],
 ["Überzug","covering","Technique","The material, or the process, of covering the boards and spine.","m.","Goat Leather"],
 ["Veloursleder","suede","Material","Leather finished with a napped surface.","n.","Goat Leather"],
 ["Vergoldung","gilding","Technique","Applying gold leaf to a binding or its edges.","f.","Spine"],
-["Vorderdeckel","front board","Structure","The board forming the front cover.","m.","Board"],
+["Vorderdeckel","front board","Structure","The board covering the front of the book.","m.","Board"],
 ["Vorsatzblatt","endleaf","Structure","A single leaf of the endpapers.","n.","Endpaper"],
-["Vorsatzpapier","endpaper","Structure","The folded sheets at the front and back that join the text block to the cover.","n.","Endpaper"],
+["Vorsatzpapier","endpaper","Structure","The folded leaves at front and back that join the text block to the boards.","n.","Endpaper"],
 ["Weizenstärkekleister","wheat starch paste","Material","A strong, reversible paste made from wheat starch.","m.","Folio"],
-["Ziegenleder","goatskin","Material","Durable leather from goats, often called morocco.","n.","Goat Leather"]
+["Ziegenleder","goatskin","Material","Leather from goatskin, valued for its strong grain and ability to take rich colours.","n.","Goat Leather"]
 ].map(([de,en,cat,def,g,icon],i)=>({id:"e"+i,de,en,cat,def,g,icon}));
 const LANDING=[
   {parts:["Kopfgold","schnitt"],def:"Goldschnitt nur am Kopfschnitt."},
@@ -493,12 +484,6 @@ msvg.addEventListener("pointerdown",ev=>{const n=ev.target.__node;if(!n)return;d
 msvg.addEventListener("pointermove",ev=>{if(!dragging)return;moved+=Math.abs(ev.movementX)+Math.abs(ev.movementY);[dragging.fx,dragging.fy]=pt(ev)});
 msvg.addEventListener("pointerup",ev=>{if(!dragging)return;const n=dragging;dragging=null;sim.alphaTarget(0);n.fx=n.fy=null;if(moved<4)openFromMap(n.id);else focusMap(null)});
 
-/* ===== images ===== */
-function renderImages(){
-  $("#v-images").innerHTML=sorted().map(e=>`<button class="tile" data-id="${e.id}" aria-label="${esc(head(e))}"><span class="pic">${ICONS[e.icon]||""}</span><span class="cap">${esc(head(e))}</span></button>`).join("")||`<p class="empty">Kein Begriff gefunden.</p>`;
-}
-$("#v-images").addEventListener("click",e=>{const t=e.target.closest(".tile");if(!t)return;state.open=t.dataset.id;jump=t.dataset.id;location.hash="liste"});
-
 /* ===== header controls ===== */
 $("#filters").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;state.cat=(b.dataset.cat===state.cat&&state.cat!=="All")?"All":b.dataset.cat;update()});
 /* Top Nav collapse: collapses once you scroll, opens again while the pointer or keyboard focus is in it */
@@ -542,21 +527,21 @@ function update(){
   $$("#filters button").forEach(b=>{const on=b.dataset.cat===state.cat;b.classList.toggle("on",on);b.innerHTML=b.dataset.cat+(on&&b.dataset.cat!=="All"?'<span class="x" aria-hidden="true">×</span>':"");b.setAttribute("aria-pressed",on);if(on&&b.dataset.cat!=="All")b.setAttribute("aria-label",b.dataset.cat+", Filter entfernen");else b.removeAttribute("aria-label")});
   $$("[data-lang]").forEach(b=>b.classList.toggle("on",b.dataset.lang===state.lang));
   if(state.view==="liste")renderList();
-  if(state.view==="bilder")renderImages();
   if(state.view==="karte")focusMap(null);
 }
 
 /* ===== routing ===== */
-const VIEWS={liste:"#v-list",karte:"#v-map",bilder:"#v-images",ueber:"#v-about",vorschlag:"#v-submit"};
+const VIEWS={liste:"#v-list",karte:"#v-map",ueber:"#v-about",vorschlag:"#v-submit"};
 function route(){
   if(!veil.hidden)closeSearch(false);
-  const h=location.hash.slice(1),prev=state.view;
+  let h=location.hash.slice(1);const prev=state.view;
+  if(h==="bilder")h="liste"; /* the Image view was removed; old links open the list */
   state.view=VIEWS[h]?h:"start";
   const start=state.view==="start";
   $("#landing").hidden=!start;$("#site").hidden=start;
   if(start){fit(current);return}
   Object.entries(VIEWS).forEach(([k,s])=>$(s).hidden=k!==state.view);
-  const glossary=["liste","karte","bilder"].includes(state.view);
+  const glossary=["liste","karte"].includes(state.view);
   $("#views").style.visibility=glossary?"visible":"hidden";
   $("#searchCol").style.visibility=glossary&&state.view!=="karte"?"visible":"hidden";
   $("#filters").hidden=!glossary||state.view==="karte";

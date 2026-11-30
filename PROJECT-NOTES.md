@@ -16,7 +16,6 @@ Use the Figma connector to read designs. File "Glossary", file key `8cvCWqVFKlRc
 | A–Z list | Desktop / Words | 465:4382 |
 | Entry (closed / hover / open) | Entry component | 488:1627 |
 | Map | Map frame | 582:8874 |
-| Image | Image frame | 604:11888 |
 | About | Desktop / About2 | 582:8548 |
 | Submit | Desktop / Submit 3 | 620:2530 |
 | Search | UI / Search | 554:6491 |
@@ -33,7 +32,7 @@ When Aaron shares a Figma link or says a frame has changed: read that frame, com
 - British English. Interface copy in German with Swiss conventions (no ß, «guillemets»).
 
 ## Design rules (from Figma)
-- Font: Gerstner Programm FSL. Regular for body, list, definitions and Submit labels; Medium for the landing word and title, the Absenden button and the email pill.
+- Font: Gerstner Programm FSL. Regular for everything except the landing word and title, which are Medium (the Submit form, Absenden button and email pill are Regular).
 - Sizes: terms and large copy 68/68px; UI and descriptions 21/22px; language blocks 15px; landing term 265px with 248px line height; landing title and definition 22/22px.
 - Colours: black, white, red #ff5514, grey #989898 (inactive UI), #f5f5f5 (form fields).
 - Grid: 18px gutters. Everything in the right half (List column, category column, form fields, footer text) starts at page centre + 9px.
@@ -43,7 +42,6 @@ When Aaron shares a Figma link or says a frame has changed: read that frame, com
 - **Landing:** term and definition type in together, orange caret; click enters the site.
 - **A–Z list:** hover turns the row red; click opens the entry with icon and En/De/Fr blocks. Floating A–Z pill with eased scrolling.
 - **Map:** live force-directed term web; text size by number of connections (68/45/30/20px); hover highlights neighbours; click opens the entry.
-- **Image:** icon grid; click opens the entry.
 - **Search:** clicking it whitens the page (96% white) and shows live results under the field, matched letters on a red background.
 - **About** follows Figma "Desktop / About2"; **Submit** follows "Desktop / Submit 3".
 - **Footer:** red; the page background turns red once the footer is in view, so overscroll never shows white.
@@ -56,3 +54,6 @@ When Aaron shares a Figma link or says a frame has changed: read that frame, com
 
 ## Decision log
 Add new decisions below with the date.
+- 2026-11-30: Synced the 20 terms in Figma "Desktop / Words" (465:4382) into ENTRIES: new definitions for 19, and Cord → Structure, Leather endband → Material, Paring → Tool, Gilt edges / Spine title / Top edge gilt → new Decoration category (filter added).
+- 2026-11-30: Removed the Image view (icon grid) and its nav link, following the Figma Top Nav. Old #bilder links open the A–Z list. Icons are still shown in open entries.
+- 2026-11-30: Absenden button and footer email pill changed from Medium to Regular, following Figma (Submit form 620:2632, button 620:2660, footer pill in 620:2614).
