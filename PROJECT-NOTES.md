@@ -61,3 +61,8 @@ Add new decisions below with the date.
 - 2026-11-30: Map labels follow the En/De switch (English by default, matching the Figma Map frame). Search stays a live search in the GitHub version, although Figma shows it as a static illustration.
 - 2026-11-30: A–Z pill changed from fixed to sticky so it stops at the end of the list instead of covering the footer; it slides in after the first scroll.
 - 2026-11-30: A–Z pill is red (#ff5514) with white letters, black for the current letter and grey on hover, as in Figma 665:3111.
+- 2026-11-30: Database cut to the 20 terms in Figma "Desktop / A–Z / Words"; list, map and search show only these. Landing words stay as in the Figma homepage frames. Map links rebuilt among the 20 (new links for calfskin, pigskin, folio, slipcase and leather endband are placeholders until checked by a specialist).
+- 2026-11-30: A–Z pill fades out once the footer comes into view.
+- 2026-11-30: Icons randomly assigned to the 20 terms as placeholders (each of the 10 icons used twice). In an open entry the synonym column is grey (#989898), as in Figma Entry / Open (488:1637); synonyms come from the map's synonym pairs (endpaper/endleaf, gilt edges/top edge gilt).
+- 2026-11-30: Footer always sits at the bottom of the window on short pages (e.g. filtering by Decoration). --hdr raised from 146px to 168px because the Decoration filter adds a line to the Top Nav; About and Submit offsets adjusted so they stay where they were.
+- 2026-11-30: Map lines follow Figma Group 4 (582:10615 / 582:10617): 1.25px black, synonyms solid, related terms dotted (round dots ~3px apart); legend matches. On hover the term turns red, neighbours and their lines stay black, everything else turns grey (#989898).
