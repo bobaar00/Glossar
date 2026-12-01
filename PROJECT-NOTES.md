@@ -76,3 +76,6 @@ Add new decisions below with the date.
 - 2026-11-30: Submit pop-up mirrors the landing intro: «Danke» types in at landing size (up to 265px, Medium, blinking red caret) with «Wir prüfen Ihren Vorschlag …» typed alongside in the landing definition style. A click anywhere or Escape untypes both, then closes. Keeps the 96% white backdrop; all copy in German.
 - 2026-11-30: «Submit» in the About text links to the Submit page: underlined, red on hover and keyboard focus.
 - 2026-11-30: About «Submit» underline is 4px with a 10% offset to match the type weight. Page content fades and rises in (0.6s) when switching between List, Map, About and Submit; off for reduced motion.
+- 2026-12-01: A–Z pill letters (Figma 529:1135): current black; others #ff1c02, hover #df1902. Figma multiplies #ff5514 / #df4c13 over the solid #ff5514 pill, so the result is written as plain hex instead of a blend mode. Letters with no terms stay at 40% opacity.
+- 2026-12-01: No gap between term rows (Figma 488:1715): rows sit 72px apart.
+- 2026-12-01: Mobile landing (≤600px, Figma 735:2628): title and definition 18/21px, 27px top and bottom padding, 18px sides; term up to 111px (line height 110) broken over three hyphenated lines (mob parts in LANDING).

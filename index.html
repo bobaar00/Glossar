@@ -81,7 +81,7 @@ button{cursor:pointer}
 
 /* ---------- list ---------- */
 main{padding-top:var(--hdr)}
-#v-list{display:flex;flex-direction:column;gap:18px;padding:0 18px 130px}
+#v-list{display:flex;flex-direction:column;gap:0;padding:0 18px 130px}
 /* rows reveal as they scroll into view; html.reveal is only set when the browser supports it and motion is allowed */
 html.reveal #v-list .entry{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .7s var(--ease)}
 html.reveal #v-list .entry.seen{opacity:1;transform:none}
@@ -116,10 +116,10 @@ html.reveal #v-list .entry.seen{opacity:1;transform:none}
 #az.in,#az:focus-within{transform:none;opacity:1;pointer-events:auto}
 #az.in.out{opacity:0;pointer-events:none;transition:opacity .4s}
 @media (prefers-reduced-motion:reduce){#az{transition:none}}
-#az button{font-size:40px;line-height:40px;color:var(--white)}
-#az button:hover{color:var(--grey)}
+#az button{font-size:40px;line-height:40px;color:#ff1c02} /* #ff5514 multiplied over the red pill */
+#az button:hover{color:#df1902} /* #df4c13 multiplied over the red pill */
 #az button.on{color:var(--black)}
-#az button:disabled{opacity:.35;cursor:default}
+#az button:disabled{opacity:.4;cursor:default}
 
 /* ---------- map ---------- */
 #v-map{height:calc(100vh - var(--hdr));min-height:560px;padding:0 18px}
@@ -198,6 +198,11 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
   #az{max-width:calc(100% - 24px);overflow-x:auto}
   #az button{font-size:28px;line-height:32px}
   #v-map{height:72vh}
+}
+@media (max-width:600px){
+  #landing{padding:27px 18px max(27px,env(safe-area-inset-bottom,0px))}
+  #landing h1,#ldef{font-size:18px;line-height:21px}
+  #term{line-height:calc(110 / 111)}
 }
 @media (prefers-reduced-motion:reduce){.caret.blink{animation:none}}
 </style>
@@ -329,10 +334,10 @@ const ENTRIES=[
 ["Ziegenleder","goatskin","Material","Leather from goatskin, valued for its strong grain and ability to take rich colours.","n.","Awl"]
 ].map(([de,en,cat,def,g,icon],i)=>({id:"e"+i,de,en,cat,def,g,icon}));
 const LANDING=[
-  {parts:["Kopfgold","schnitt"],def:"Goldschnitt nur am Kopfschnitt."},
-  {parts:["Ganzfranz","band"],def:"Franzband, bei dem Rücken und Deckel vollständig mit Leder bezogen sind (im Gegensatz zum Halbfranzband)."},
-  {parts:["Oasen","ziegenleder"],def:"Feinnarbiges, besonders hochwertiges Ziegenleder, häufig für Meistereinbände verwendet."},
-  {parts:["Ganzleder","einband"],def:"Einband, bei dem Rücken und Deckel vollständig mit Leder bezogen sind."}
+  {parts:["Kopfgold","schnitt"],mob:["Kopf","gold","schnitt"],def:"Goldschnitt nur am Kopfschnitt."},
+  {parts:["Ganzfranz","band"],mob:["Ganz","franz","band"],def:"Franzband, bei dem Rücken und Deckel vollständig mit Leder bezogen sind (im Gegensatz zum Halbfranzband)."},
+  {parts:["Oasen","ziegenleder"],mob:["Oasen","ziegen","leder"],def:"Feinnarbiges, besonders hochwertiges Ziegenleder, häufig für Meistereinbände verwendet."},
+  {parts:["Ganzleder","einband"],mob:["Ganz","leder","einband"],def:"Einband, bei dem Rücken und Deckel vollständig mit Leder bezogen sind."}
 ];
 
 /* ===== helpers ===== */
@@ -353,14 +358,16 @@ const byEn=Object.fromEntries(ENTRIES.map(e=>[e.en,e]));
 /* ===== landing typing ===== */
 const termEl=$("#term"),ldefEl=$("#ldef"),ctx=document.createElement("canvas").getContext("2d");
 let current=LANDING[0];
+const mobile=matchMedia("(max-width:600px)");
+const lines=e=>mobile.matches?e.mob:e.parts; /* phones break the word over three lines, as in Figma */
 function fit(e){
-  const lines=[e.parts[0]+"-",e.parts[1]];
+  const ls=lines(e).map((l,i,a)=>i<a.length-1?l+"-":l),max=mobile.matches?111:265,lh=mobile.matches?110/111:248/265;
   ctx.font=`500 100px ${getComputedStyle(document.body).fontFamily}`;
-  const widest=Math.max(...lines.map(l=>ctx.measureText(l).width));
+  const widest=Math.max(...ls.map(l=>ctx.measureText(l).width));
   const r=$("#stage").getBoundingClientRect();
-  termEl.style.fontSize=Math.floor(Math.min(265,(r.width*0.9)/widest*100,(r.height*0.92)/(2*248/265)))+"px";
+  termEl.style.fontSize=Math.floor(Math.min(max,(r.width*0.9)/widest*100,(r.height*0.92)/(ls.length*lh)))+"px";
 }
-function draw(t,blink){termEl.innerHTML=esc(t).replace("\n","<br>")+`<span class="caret${blink?" blink":""}"></span>`}
+function draw(t,blink){termEl.innerHTML=esc(t).replaceAll("\n","<br>")+`<span class="caret${blink?" blink":""}"></span>`}
 async function hold(){while(state.view!=="start")await wait(300)}
 async function typeTerm(seq){for(let i=1;i<=seq.length;i++){await hold();draw(seq.slice(0,i),false);const c=seq[i-1];await wait(c==="-"?rand(260,380):c==="\n"?40:rand(70,150))}}
 async function typeDef(t,step){for(let i=1;i<=t.length;i++){await hold();ldefEl.textContent=t.slice(0,i);await wait(step*rand(.8,1.2))}}
@@ -369,7 +376,7 @@ async function landing(){
   for(let n=0;;n++){
     await hold();
     const e=LANDING[n%LANDING.length];current=e;fit(e);
-    const seq=e.parts[0]+"-\n"+e.parts[1];
+    const seq=lines(e).join("-\n");
     if(reduce){draw(seq,false);ldefEl.textContent=e.def;await wait(4500);continue}
     draw("",true);await wait(700);
     const step=Math.max(12,Math.min(60,(seq.length*110+320)/e.def.length));
