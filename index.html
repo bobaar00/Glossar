@@ -88,17 +88,17 @@ html.reveal #v-list .entry.seen{opacity:1;transform:none}
 .view-in{animation:viewIn .6s var(--ease)}
 @keyframes viewIn{from{opacity:0;transform:translateY(24px)}}
 @media (prefers-reduced-motion:reduce){.view-in{animation:none}}
-.entry{scroll-margin-top:70px;display:grid;grid-template-columns:calc((100% - 18px) / 2) 100px minmax(0,1fr);column-gap:18px}
+.entry{scroll-margin-top:70px;padding:9px 0;display:grid;grid-template-columns:calc((100% - 18px) / 2) 100px minmax(0,1fr);column-gap:18px}
 .row{display:contents}
 .row>span{cursor:pointer}
 .t{font-size:68px;line-height:68px;padding-bottom:4px;overflow-wrap:anywhere}
 .c,.d{font-size:21px;line-height:21px}
 .d{min-height:42px}
 .entry:hover .t,.entry:hover .c,.entry:hover .d,.entry.open .t,.entry.open .c,.entry.open .d{color:var(--red)}
-.detail{grid-column:1/-1;display:grid;grid-template-columns:calc((100% - 18px) / 2) 100px minmax(0,1fr);column-gap:18px;margin-top:6px}
+.detail{grid-column:1/-1;display:grid;grid-template-columns:calc((100% - 18px) / 2) 100px minmax(0,1fr);column-gap:18px}
 .icon{width:210px;height:210px}
 .icon svg{width:100%;height:100%;display:block}
-.langs{grid-column:2/4;display:grid;grid-template-columns:100px 1fr 1fr;column-gap:18px;row-gap:22px;font-size:15px;line-height:15px;margin-top:30px;align-self:start}
+.langs{grid-column:2/4;display:grid;grid-template-columns:100px 1fr 1fr;column-gap:18px;row-gap:22px;font-size:15px;line-height:15px;align-self:start}
 .code{font-weight:700;text-align:right}
 .blk p{margin:0;padding-left:1.1em}
 .blk p.hw{padding-left:0}
@@ -112,14 +112,13 @@ html.reveal #v-list .entry.seen{opacity:1;transform:none}
 .blk.syn{color:var(--grey)}
 .empty{color:var(--grey);padding:40px 0}
 /* A–Z pill (Figma 665:3111): sticks 36px above the window bottom while the list scrolls, then rests at the end of the list instead of covering the footer. It slides in once you start scrolling. The negative top margin tucks it into the list's bottom padding so it adds no extra height. */
-#az{position:sticky;bottom:36px;width:max-content;margin:-89px auto 36px;z-index:15;transform:translateY(calc(100% + 36px));opacity:0;pointer-events:none;transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .3s;display:flex;gap:4px;padding:4px 18px 8px;border-radius:999px;background:var(--red);border:.5px solid var(--white)}
+#az{position:sticky;bottom:36px;width:max-content;margin:-89px auto 36px;z-index:15;transform:translateY(calc(100% + 36px));opacity:0;pointer-events:none;transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .3s;display:flex;gap:4px;padding:7px 18px 6px;border-radius:999px;background:var(--red);border:.5px solid var(--white)}
 #az.in,#az:focus-within{transform:none;opacity:1;pointer-events:auto}
 #az.in.out{opacity:0;pointer-events:none;transition:opacity .4s}
-@media (prefers-reduced-motion:reduce){#az{transition:none}}
-#az button{font-size:40px;line-height:40px;color:#ff1c02} /* #ff5514 multiplied over the red pill */
-#az button:hover{color:#df1902} /* #df4c13 multiplied over the red pill */
+@media (prefers-reduced-motion:reduce){#az,#az button{transition:none}}
+#az button{font-size:40px;line-height:40px;color:#ff1c02;transition:color .3s ease} /* #ff5514 multiplied over the red pill; letters fade between inactive, hover and current */
+#az button:hover{color:#b13d11}
 #az button.on{color:var(--black)}
-#az button:disabled{opacity:.4;cursor:default}
 
 /* ---------- map ---------- */
 #v-map{height:calc(100vh - var(--hdr));min-height:560px;padding:0 18px}
@@ -203,6 +202,18 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
   #landing{padding:27px 18px max(27px,env(safe-area-inset-bottom,0px))}
   #landing h1,#ldef{font-size:18px;line-height:21px}
   #term{line-height:calc(110 / 111)}
+  /* one-row Top Nav, 67px: logo, A–Z / About / Submit, current language */
+  #hdr{align-items:center;padding:18px}
+  #hdr .grp{display:contents}
+  #views,#filters,#legend,#searchCol{display:none!important}
+  .logo{padding:0;width:auto}
+  .logo svg{width:42px}
+  #hdr .col{flex-direction:row;gap:9px;padding:0;width:auto;font-size:20px;line-height:21px}
+  .lang button:not(.on){display:none}
+  /* terms only, centred, 62/62px, 18px apart */
+  .entry{scroll-margin-top:67px}
+  .t{font-size:62px;line-height:62px;padding-bottom:0;text-align:center;hyphens:auto}
+  .c,.d{display:none}
 }
 @media (prefers-reduced-motion:reduce){.caret.blink{animation:none}}
 </style>
@@ -306,32 +317,67 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
 /* ===== data ===== */
 const ICONS={"Awl": "<svg viewBox=\"0 0 210 210\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M104.229 82.6197L113.341 91.7319C114.491 92.8821 114.641 94.6025 113.681 95.5628L95.5675 113.667C94.6073 114.637 92.887 114.487 91.7367 113.337L82.625 104.225\" stroke-width=\"2.94\" stroke-miterlimit=\"10\" stroke=\"black\"/><path d=\"M76.6339 110.216L69.2124 102.795C69.2124 102.795 54.6997 86.4406 32.2154 79.0288C17.0925 74.1577 6.91057 60.0843 7.00059 44.1305V44.1005C7.14062 23.7157 23.7638 7.11172 44.1377 7.00169C60.0907 6.91167 74.1634 17.0941 79.0343 32.2177C86.4457 54.703 102.799 69.2165 102.799 69.2165L110.22 76.6383\" stroke-width=\"14\" stroke-miterlimit=\"10\" stroke=\"black\"/><path d=\"M183.155 185.244L190.766 190.775L185.225 183.134L105.86 103.775L103.77 105.865L183.155 185.244Z\" fill=\"#1D1D1B\"/><path d=\"M190.765 185.544C193.655 185.544 195.996 187.895 195.996 190.775C195.996 193.656 193.655 195.997 190.765 195.997C187.874 195.997 185.544 193.656 185.544 190.775C185.544 187.895 187.884 185.544 190.765 185.544ZM190.765 171.541C180.153 171.541 171.541 180.153 171.541 190.775C171.541 201.398 180.153 210 190.765 210C201.377 210 209.998 201.398 209.998 190.775C209.998 180.153 201.387 171.541 190.765 171.541Z\" fill=\"#FF5514\"/></svg>", "Goat Leather": "<svg viewBox=\"0 0 210 210\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M41.8496 26.88C41.8496 12.86 53.2196 1.5 67.2296 1.5\" stroke-width=\"3\" stroke-miterlimit=\"10\" stroke=\"black\"/><path d=\"M25.6895 26.88C25.6895 12.86 32.1995 1.5 40.2295 1.5\" stroke-width=\"3\" stroke-miterlimit=\"10\" stroke=\"black\"/><path d=\"M68.5692 210H82.8892L86.5092 192.99L81.3992 135.34L67.4492 136.57L72.4492 192.96L68.5692 210Z\" fill=\"#020202\"/><path d=\"M191.34 98.77C191.34 88.47 199.69 80.11 210 80.11\" stroke-width=\"3\" stroke-miterlimit=\"10\" stroke=\"black\"/><path d=\"M183.84 159.9C168.09 154.41 161.56 135.92 161.5 135.76L153.38 131.16C102.45 142.19 76.06 132.56 69.11 129.31L46.91 64.57L40.29 59.84H17.56L28.23 40.35L38.21 40.67C40.08 45.25 43.48 52.59 48.68 60.25C60.13 77.08 74.9 87.42 91.41 90.15C126.75 96.01 150.4 92.1 152.71 91.68C153.41 91.59 159.64 90.77 166.14 91.82C177.49 93.65 179.11 99.29 179.65 101.14C183.05 113 177.75 132.53 174.16 142.72L186.54 149.61C187.71 146.44 189.82 140.35 191.61 133.05C195.21 118.39 195.71 106.36 193.1 97.28C187.44 77.57 163.66 75.8 150.5 77.86L150.3 77.89C150.08 77.93 127.51 81.94 93.7 76.34C80.97 74.23 69.79 66.27 60.46 52.68C53.15 42.02 49.83 31.8 49.8 31.71L43.35 26.82L24.19 26.21L17.69 30.09L0 63.74L6.27 73.85H35.29L56.77 136.47L59.55 140.05C60.72 140.82 88.22 158.2 150.71 146C154.61 153.88 163.41 167.61 179.22 173.12C179.38 173.18 179.56 173.41 179.76 173.82C182.53 179.57 177.68 199.32 174.19 210H188.85C191.86 199.74 197.41 178.21 192.37 167.75C190.53 163.92 187.58 161.21 183.84 159.9Z\" fill=\"#020202\"/><path d=\"M117.94 103.09C112.63 103.09 108.32 107.4 108.32 112.71C108.32 118.02 112.63 122.32 117.94 122.32C123.25 122.32 127.55 118.02 127.55 112.71C127.55 107.4 123.24 103.09 117.94 103.09Z\" fill=\"#FF5514\"/><path d=\"M11.8594 71.76C20.5894 71.76 27.6694 78.84 27.6694 87.57\" stroke-width=\"3\" stroke-miterlimit=\"10\" stroke=\"black\"/></svg>", "Spine": "<svg viewBox=\"0 0 210 210\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M7.75 210V42.52L10.75 37.26L7.75 16.84C43.41 3.74002 82.22 3.74002 117.87 16.84L114.87 37.26L117.87 42.52V210\" stroke-width=\"14\" stroke-miterlimit=\"10\" stroke=\"black\"/><path d=\"M120.29 10.21C101.76 3.4 82.29 0 62.81 0C43.33 0 23.87 3.4 5.34 10.21L0 12.17L2.13 26.7C6.5 24.65 11.11 22.92 15.52 21.51C22.33 19.28 29.26 17.56 36.27 16.32C37.16 16.16 37.66 16.08 37.66 16.08C45.99 14.7 54.4 14.02 62.81 14.02C71.23 14.02 79.64 14.7 87.96 16.09C87.96 16.09 88.47 16.16 89.36 16.32C96.36 17.56 103.29 19.28 110.11 21.5C114.52 22.92 119.13 24.65 123.49 26.7L125.63 12.17L120.29 10.21Z\" fill=\"#FF5514\"/><path d=\"M64.31 210V38.04C64.31 37.21 63.64 36.54 62.81 36.54C61.980000000000004 36.54 61.31 37.21 61.31 38.04V210H64.31Z\" fill=\"#1D1D1B\"/><path d=\"M71.82 210V38.04C71.82 37.21 71.14999999999999 36.54 70.32 36.54C69.49 36.54 68.82 37.21 68.82 38.04V210H71.82Z\" fill=\"#1D1D1B\"/><path d=\"M79.33 210V38.04C79.33 37.21 78.66 36.54 77.83 36.54C77.0 36.54 76.33 37.21 76.33 38.04V210H79.33Z\" fill=\"#1D1D1B\"/><path d=\"M86.84 210V38.04C86.84 37.21 86.17 36.54 85.34 36.54C84.51 36.54 83.84 37.21 83.84 38.04V210H86.84Z\" fill=\"#1D1D1B\"/><path d=\"M101.86 210V38.04C101.86 37.21 101.19 36.54 100.36 36.54C99.53 36.54 98.86 37.21 98.86 38.04V210H101.86Z\" fill=\"#1D1D1B\"/><path d=\"M94.35 210V38.04C94.35 37.21 93.67999999999999 36.54 92.85 36.54C92.02 36.54 91.35 37.21 91.35 38.04V210H94.35Z\" fill=\"#1D1D1B\"/><path d=\"M26.76 210V38.04C26.76 37.21 26.09 36.54 25.26 36.54C24.430000000000003 36.54 23.76 37.21 23.76 38.04V210H26.76Z\" fill=\"#1D1D1B\"/><path d=\"M34.27 210V38.04C34.27 37.21 33.6 36.54 32.77 36.54C31.940000000000005 36.54 31.270000000000003 37.21 31.270000000000003 38.04V210H34.27Z\" fill=\"#1D1D1B\"/><path d=\"M56.8 210V38.04C56.8 37.21 56.129999999999995 36.54 55.3 36.54C54.47 36.54 53.8 37.21 53.8 38.04V210H56.8Z\" fill=\"#1D1D1B\"/><path d=\"M41.78 210V38.04C41.78 37.21 41.11 36.54 40.28 36.54C39.45 36.54 38.78 37.21 38.78 38.04V210H41.78Z\" fill=\"#1D1D1B\"/><path d=\"M49.29 210V38.04C49.29 37.21 48.62 36.54 47.79 36.54C46.96 36.54 46.29 37.21 46.29 38.04V210H49.29Z\" fill=\"#1D1D1B\"/></svg>", "Cord": "<svg viewBox=\"0 0 210 211\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M7.75 210V42.52L10.75 37.26L7.75 16.84C43.41 3.74002 82.22 3.74002 117.87 16.84L114.87 37.26L117.87 42.52V210\" stroke-width=\"14\" stroke-miterlimit=\"10\" stroke=\"black\"/><path d=\"M120.29 10.21C101.76 3.4 82.29 0 62.81 0C43.33 0 23.87 3.4 5.34 10.21L0 12.17L2.13 26.7C6.5 24.65 11.11 22.92 15.52 21.51C22.33 19.28 29.26 17.56 36.27 16.32C37.16 16.16 37.66 16.08 37.66 16.08C45.99 14.7 54.4 14.02 62.81 14.02C71.23 14.02 79.64 14.7 87.96 16.09C87.96 16.09 88.47 16.16 89.36 16.32C96.36 17.56 103.29 19.28 110.11 21.5C114.52 22.92 119.13 24.65 123.49 26.7L125.63 12.17L120.29 10.21Z\" fill=\"black\"/><path d=\"M64.31 210V42.31C64.31 41.48 63.64 40.8 62.81 40.8C61.980000000000004 40.8 61.31 41.48 61.31 42.31V210H64.31Z\" fill=\"#1D1D1B\"/><path d=\"M71.82 210V42.31C71.82 41.48 71.14999999999999 40.8 70.32 40.8C69.49 40.8 68.82 41.48 68.82 42.31V210H71.82Z\" fill=\"#1D1D1B\"/><path d=\"M79.33 210V42.31C79.33 41.48 78.66 40.8 77.83 40.8C77.0 40.8 76.33 41.48 76.33 42.31V210H79.33Z\" fill=\"#1D1D1B\"/><path d=\"M86.84 210V42.31C86.84 41.48 86.17 40.8 85.34 40.8C84.51 40.8 83.84 41.48 83.84 42.31V210H86.84Z\" fill=\"#1D1D1B\"/><path d=\"M101.86 210V42.31C101.86 41.48 101.19 40.8 100.36 40.8C99.53 40.8 98.86 41.48 98.86 42.31V210H101.86Z\" fill=\"#1D1D1B\"/><path d=\"M94.35 210V42.31C94.35 41.48 93.67999999999999 40.8 92.85 40.8C92.02 40.8 91.35 41.48 91.35 42.31V210H94.35Z\" fill=\"#1D1D1B\"/><path d=\"M26.76 210V42.31C26.76 41.48 26.09 40.8 25.26 40.8C24.430000000000003 40.8 23.76 41.48 23.76 42.31V210H26.76Z\" fill=\"#1D1D1B\"/><path d=\"M34.27 210V42.31C34.27 41.48 33.6 40.8 32.77 40.8C31.940000000000005 40.8 31.270000000000003 41.48 31.270000000000003 42.31V210H34.27Z\" fill=\"#1D1D1B\"/><path d=\"M56.8 210V42.31C56.8 41.48 56.129999999999995 40.8 55.3 40.8C54.47 40.8 53.8 41.48 53.8 42.31V210H56.8Z\" fill=\"#1D1D1B\"/><path d=\"M41.78 210V42.31C41.78 41.48 41.11 40.8 40.28 40.8C39.45 40.8 38.78 41.48 38.78 42.31V210H41.78Z\" fill=\"#1D1D1B\"/><path d=\"M49.29 210V42.31C49.29 41.48 48.62 40.8 47.79 40.8C46.96 40.8 46.29 41.48 46.29 42.31V210H49.29Z\" fill=\"#1D1D1B\"/><path d=\"M23.7598 29.35H101.87\" stroke-width=\"14.28\" stroke-miterlimit=\"10\" stroke=\"#FF5514\"/></svg>", "Flypaper": "<svg viewBox=\"0 0 210 210\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M144.49 34.97H14V209.99H144.49V34.97Z\" fill=\"white\"/><path d=\"M141.49 38.04V206.93H17V38.04H141.49ZM144.49 34.97H14V209.99H144.49V34.97Z\" fill=\"#1D1D1B\"/><path d=\"M0.480469 31.46L100.34 1.46997V9.38997\" stroke-width=\"3.07\" stroke-linejoin=\"bevel\" stroke=\"#1D1D1B\"/><path d=\"M4.46094 33.14L112.861 6.56V14.74\" stroke-width=\"3.07\" stroke-linejoin=\"bevel\" stroke=\"#1D1D1B\"/><path d=\"M9.60938 34.32L124.169 12.75V21.99\" stroke-width=\"3.07\" stroke-linejoin=\"bevel\" stroke=\"#1D1D1B\"/><path d=\"M3 202.88V34.23L14 38.16V34.97L0 29.97V204.99L14 209.99V206.81L3 202.88Z\" fill=\"#1D1D1B\"/><path d=\"M133.24 19.23L36.7599 31.97L15.4199 34.79V34.97H37.3899L130.83 22.64L131.91 22.5V30.04V31.97V34.97H134.98V31.97V28.62V20.75L133.24 19.23Z\" fill=\"#FF5514\"/><path d=\"M14.4095 36.63C15.2213 36.63 15.8795 35.9719 15.8795 35.16C15.8795 34.3481 15.2213 33.69 14.4095 33.69C13.5976 33.69 12.9395 34.3481 12.9395 35.16C12.9395 35.9719 13.5976 36.63 14.4095 36.63Z\" fill=\"#1D1D1B\"/><path d=\"M209.999 29.29H164.109\" stroke-width=\"12.42\" stroke-miterlimit=\"10\" stroke=\"#FF5514\"/><path d=\"M179.66 52.01L156.93 29.29L179.66 6.56\" stroke-width=\"10.59\" stroke-miterlimit=\"10\" stroke=\"#FF5514\"/></svg>", "Folio": "<svg viewBox=\"0 0 210 210\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M39.8594 208.52L167.009 185.52L166.999 17.13L39.8594 40.13V208.52Z\" stroke-width=\"3\" stroke-linejoin=\"bevel\" stroke=\"#1D1D1B\"/><path d=\"M135.378 22.85V1.40002L40.1484 40.05\" stroke-width=\"3\" stroke-linejoin=\"bevel\" stroke=\"#1D1D1B\"/><path d=\"M45.58 144.89C33.41 144.89 21.96 140.15 13.35 131.54C4.74 122.93 0 111.48 0 99.31C0 87.14 4.74 75.69 13.35 67.08L23.25 76.98C17.29 82.94 14 90.87 14 99.31C14 107.75 17.29 115.68 23.25 121.64C29.22 127.61 37.15 130.89 45.58 130.89C54.01 130.89 61.95 127.61 67.91 121.64L86.75 102.81L96.65 112.71L77.81 131.54C69.2 140.15 57.76 144.89 45.58 144.89Z\" fill=\"#FF5514\"/><path d=\"M102.25 134.58H91.6703V107.74H64.8203V97.15H102.25V134.58Z\" fill=\"#FF5514\"/></svg>", "Board": "<svg viewBox=\"0 0 210 210\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M0 0V141.44H210V28L182 0H0Z\" fill=\"black\"/><path d=\"M196 14H115V127.44H196V14Z\" fill=\"white\"/><path d=\"M95 14H14V127.44H95V14Z\" fill=\"white\"/><path d=\"M112 14H98V127.44H112V14Z\" fill=\"white\"/><path d=\"M210 28L182 0V28H210Z\" fill=\"black\"/><path d=\"M54.5006 61.11C49.1906 61.11 44.8906 65.41 44.8906 70.72C44.8906 76.03 49.1906 80.33 54.5006 80.33C59.8106 80.33 64.1106 76.03 64.1106 70.72C64.1106 65.41 59.8106 61.11 54.5006 61.11Z\" fill=\"#FF5514\"/><path d=\"M155.501 61.11C150.191 61.11 145.891 65.41 145.891 70.72C145.891 76.03 150.191 80.33 155.501 80.33C160.811 80.33 165.111 76.03 165.111 70.72C165.111 65.41 160.811 61.11 155.501 61.11Z\" fill=\"#FF5514\"/><path d=\"M182 0H179V28V31H182H210V28H182V0Z\" fill=\"white\"/><path d=\"M186.24 0H182L210 28V23.76L186.24 0Z\" fill=\"white\"/></svg>", "Endpaper": "<svg viewBox=\"0 0 210 210\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M144.49 34.24H14V209.26H144.49V34.24Z\" fill=\"white\"/><path d=\"M141.49 37.31V206.2H17V37.31H141.49ZM144.49 34.24H14V209.26H144.49V34.24Z\" fill=\"#1D1D1B\"/><path d=\"M0.480469 30.73L100.34 0.73999V8.65999\" stroke-width=\"3.07\" stroke-linejoin=\"bevel\" stroke=\"#1D1D1B\"/><path d=\"M4.46094 32.41L112.861 5.83002V14.01\" stroke-width=\"3.07\" stroke-linejoin=\"bevel\" stroke=\"#1D1D1B\"/><path d=\"M9.28906 33.85L124.169 12.02V21.26\" stroke-width=\"3.07\" stroke-linejoin=\"bevel\" stroke=\"#1D1D1B\"/><path d=\"M3 202.15V33.5L14 37.43V34.24L0 29.24V204.26L14 209.26V206.08L3 202.15Z\" fill=\"#1D1D1B\"/><path d=\"M143 31.24H134.98V20.02L133.24 18.5L36.7599 31.24L15.4199 34.06V34.24H144.49V32.55L143 31.24ZM131.91 31.24H60.1899L131.91 21.77V31.24Z\" fill=\"#FF5514\"/><path d=\"M79.2402 105.805V59.9128\" stroke-width=\"12.42\" stroke-miterlimit=\"10\" stroke=\"#FF5514\"/><path d=\"M56.5195 75.4636L79.2395 52.7325L101.97 75.4636\" stroke-width=\"10.59\" stroke-miterlimit=\"10\" stroke=\"#FF5514\"/></svg>", "Textblock": "<svg viewBox=\"0 0 210 210\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M144.68 11.345L14.44 37.555L3.69 28.575L128.08 3.535L133.48 2.445L130.41 0.00500488L129.27 0.235005L127.02 0.685005L0.01 26.245V199.585H0L12.49 209.995L20.58 208.375L144.68 183.405V11.355V11.345ZM12.49 206.095L3 198.185V31.915L12.5 39.845V206.095H12.49ZM141.68 180.945L15.49 206.345V40.405L141.69 15.005V180.945H141.68Z\" fill=\"#0C0908\"/><path d=\"M139.85 7.505L14.4296 32.835C13.6096 32.995 13.0896 33.785 13.2496 34.595C13.3996 35.315 14.0196 35.805 14.7196 35.805C14.8196 35.805 14.9196 35.795 15.0196 35.775L142.92 9.94501L139.85 7.505Z\" fill=\"#0C0908\"/><path d=\"M135.109 3.73499L10.1295 28.975C9.3195 29.145 8.7895 29.935 8.9595 30.745C9.0995 31.455 9.7295 31.945 10.4295 31.945C10.5295 31.945 10.6295 31.935 10.7295 31.915L138.179 6.17498L135.109 3.73499Z\" fill=\"#0C0908\"/><path d=\"M78.5905 101.055C73.2805 101.055 68.9805 105.365 68.9805 110.675C68.9805 115.985 73.2805 120.285 78.5905 120.285C83.9005 120.285 88.2005 115.985 88.2005 110.675C88.2005 105.365 83.9005 101.055 78.5905 101.055Z\" fill=\"#FF5514\"/></svg>", "Paper Board": "<svg viewBox=\"0 0 210 210\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M0 0V141.44H210V28L182 0H0Z\" fill=\"black\"/><path d=\"M196 14H115V127.44H196V14Z\" fill=\"white\"/><path d=\"M95 14H14V127.44H95V14Z\" fill=\"white\"/><path d=\"M112 14H98V127.44H112V14Z\" fill=\"white\"/><path d=\"M210 28L182 0V28H210Z\" fill=\"#FF5514\"/></svg>"};
 const FULL={
+"chemise":[
+["En",`<p class="hw"><b>chemise</b> <i>n., pl.</i> chemises</p><p>Used mainly in fine and design binding, often as ‘slipcase and ~’.</p><p>[from French <i>chemise</i>, ‘shirt’]</p><p><span class="src">Etherington &amp; Roberts (1982)</span> ↗</p>`,`<p class="hw"><b>dust jacket</b> <i>n., pl.</i> dust jackets</p><p>Standard in publishing and collecting; condition strongly affects value.</p><p><span class="src">Etherington &amp; Roberts (1982)</span> ↗</p>`],
+["De",`<p class="hw"><b>Chemise</b> <i>f., Pl.</i> Chemisen</p><p>Schutzhülle: historisch ein Überzug aus Stoff oder Leder; heute eine lose, mappenartige Hülle, oft in einem Schuber.</p><p>Vor allem bei Meister- und Designeinbänden, häufig als «Schuber und ~».</p><p>[aus dem Französischen <i>chemise</i>, «Hemd»]</p><p><span class="src">Etherington/Roberts (1982)</span> ↗</p>`,`<p class="hw"><b>Schutzumschlag</b> <i>m., Pl.</i> Schutzumschläge</p><p>Standard im Verlagswesen und bei Sammlern; der Zustand beeinflusst den Wert erheblich.</p><p><span class="src">Etherington/Roberts (1982)</span> ↗</p>`],
+["Fr",`<p class="hw"><b>chemise</b> <i>n. f., pl.</i> chemises</p><p>Enveloppe de protection : autrefois une couvrure de tissu ou de cuir ; aujourd’hui une couverture souple à la manière d’un dossier, souvent placée dans un étui.</p><p>Surtout en reliure d’art et de création, souvent dans l’expression « étui et ~ ».</p><p>[du latin <i>camisia</i>, « chemise »]</p><p><span class="src">Etherington &amp; Roberts (1982)</span> ↗</p>`,`<p class="hw"><b>jaquette</b> <i>n. f., pl.</i> jaquettes</p><p>Courante dans l’édition et chez les collectionneurs ; son état influe fortement sur la valeur.</p><p><span class="src">Etherington &amp; Roberts (1982)</span> ↗</p>`]],
 "endpaper":[
 ["En",`<p class="hw"><b>endpaper</b> <i>n., pl.</i> endpapers</p><p>Often decorated, for example with marbled or paste paper.</p><p><span class="src">Etherington &amp; Roberts (1982)</span> ↗</p>`,""],
 ["De",`<p class="hw"><b>Vorsatz</b> <i>n., Pl.</i> Vorsätze</p><p>Gefalzte Bogen vorne und hinten im Buch, die den Buchblock mit der Decke verbinden.</p><p>Oft verziert, etwa mit Marmor- oder Kleisterpapier.</p><p>[von <i>vorsetzen</i>, «vorne einsetzen»]</p><p><span class="src">Wiese, Der Bucheinband</span> ↗</p>`,""],
 ["Fr",`<p class="hw"><b>garde</b> <i>n. f., pl.</i> gardes</p><p>Feuillets pliés au début et à la fin du livre, qui relient le corps d’ouvrage à la couverture.</p><p>Souvent décorées, par exemple de papier marbré ou de papier à la colle.</p><p>[de <i>garder</i>, « protéger »]</p><p><span class="src">Etherington &amp; Roberts (1982)</span> ↗</p>`,""]]};
 /* icons are random placeholders for now (2026-11-30) */
 const ENTRIES=[
+["Abschrägung","bevel","Structure","Lorem ipsum dolor sit amet, consectetur adipiscing elit.","f.","Textblock"],
+["Bradelband","Bradel binding","Technique","Lorem ipsum dolor sit amet; ut enim ad minim veniam, quis nostrud exercitation.","m.","Textblock"],
 ["Buchblock","textblock","Structure","All the leaves of the book without the cover.","m.","Textblock"],
+["Chemise","chemise","Technique","A protective cover: historically a fabric or leather overcover; today a loose folder-like cover, often inside a slipcase.","f.","Awl"],
 ["Deckel","board","Structure","One of the stiff covers protecting the text block.","m.","Goat Leather"],
+["Doublüre","doublure","Structure","Lorem ipsum dolor sit amet, consectetur adipiscing elit.","f.","Textblock"],
+["Einband","binding","Technique","Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.","m.","Textblock"],
 ["fliegendes Blatt","flyleaf","Structure","The part of the endpaper that moves freely between board and text block.","n.","Paper Board"],
 ["Folio","folio","Structure","Format from a sheet folded once into two leaves; also a single leaf of a manuscript.","n.","Paper Board"],
+["Franzband","French-style leather binding","Technique","Lorem ipsum dolor sit amet, consectetur adipiscing elit.","m.","Spine"],
+["Ganzfranzband","full French-style leather binding","Technique","Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.","m.","Cord"],
+["Ganzledereinband","full leather binding","Technique","Lorem ipsum dolor sit amet; ut enim ad minim veniam, quis nostrud exercitation.","m.","Cord"],
 ["Goldschnitt","gilt edges","Decoration","Book edges gilded with gold leaf, protecting the text block from dust.","m.","Cord"],
+["Halblederband","half leather binding","Technique","Lorem ipsum dolor sit amet, consectetur adipiscing elit.","m.","Textblock"],
+["Handeinband","hand binding","Technique","Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.","m.","Flypaper"],
+["Handvergoldung","hand gilding","Decoration","Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.","f.","Awl"],
 ["Heftschnur","cord","Structure","A cord across the spine onto which the sections are sewn and which attaches the boards.","f.","Textblock"],
+["Heftung","sewing","Technique","Lorem ipsum dolor sit amet, consectetur adipiscing elit.","f.","Folio"],
+["Hinterklebung","lining","Material","Lorem ipsum dolor sit amet; ut enim ad minim veniam, quis nostrud exercitation.","f.","Paper Board"],
+["Intarsie","inlay","Decoration","Lorem ipsum dolor sit amet; ut enim ad minim veniam, quis nostrud exercitation.","f.","Textblock"],
 ["Kalbleder","calfskin","Material","Smooth leather made from calf hide.","n.","Flypaper"],
+["Kalbspergament","vellum","Material","Lorem ipsum dolor sit amet, consectetur adipiscing elit.","n.","Flypaper"],
+["Kaltvergoldung","cold gilding","Decoration","Lorem ipsum dolor sit amet; ut enim ad minim veniam, quis nostrud exercitation.","f.","Awl"],
+["Kapital","endband","Structure","Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.","n.","Folio"],
+["Klappe","flap","Structure","Lorem ipsum dolor sit amet; ut enim ad minim veniam, quis nostrud exercitation.","f.","Board"],
+["Kodex","codex","Structure","Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.","m.","Endpaper"],
 ["Kopfgoldschnitt","top edge gilt","Decoration","Gilding on the top edge only.","m.","Endpaper"],
+["Künstlerbuch","artist’s book","Structure","Lorem ipsum dolor sit amet, consectetur adipiscing elit.","n.","Cord"],
+["Lederauflage","onlay","Decoration","Lorem ipsum dolor sit amet, consectetur adipiscing elit.","f.","Flypaper"],
 ["Lederkapital","leather endband","Material","An endband made from or around a strip of leather instead of thread or woven fabric.","n.","Endpaper"],
+["Millimeterband","millimetre binding","Technique","Lorem ipsum dolor sit amet; ut enim ad minim veniam, quis nostrud exercitation.","m.","Board"],
+["Oasenziegenleder","Oasis goatskin","Material","Lorem ipsum dolor sit amet, consectetur adipiscing elit.","n.","Spine"],
+["Papierchemise","paper chemise","Structure","Lorem ipsum dolor sit amet, consectetur adipiscing elit.","f.","Flypaper"],
 ["Pappband","paper boards","Material","A binding of stiff boards covered with decorated or printed paper.","m.","Cord"],
+["Pergament","parchment","Material","Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.","n.","Folio"],
+["Prägung","tooling","Decoration","Lorem ipsum dolor sit amet; ut enim ad minim veniam, quis nostrud exercitation.","f.","Endpaper"],
 ["Rücken","spine","Structure","The part of the book where the sections are joined; on the cover it connects the two boards.","m.","Spine"],
 ["Rückeneinlage","spine inlay","Structure","A strip of stiff paper or card that stiffens the spine area of a case.","f.","Spine"],
 ["Rückentitel","spine title","Decoration","The title stamped or printed on the spine, often shortened or running lengthwise.","m.","Flypaper"],
-["Schärfen","paring","Tool","Thinning leather at the edges for a neat transition.","n.","Goat Leather"],
 ["Schuber","slipcase","Structure","A protective box into which the book slides, leaving the spine visible.","m.","Board"],
 ["Schweinsleder","pigskin","Material","Durable leather recognisable by its bristle holes, typical of German Renaissance blind-tooled bindings.","n.","Awl"],
+["Schärfen","paring","Tool","Thinning leather at the edges for a neat transition.","n.","Goat Leather"],
+["Stab","rod","Structure","Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.","m.","Board"],
+["Titelprägung","titling","Decoration","Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.","f.","Awl"],
+["Veloursleder","suede","Material","Lorem ipsum dolor sit amet; ut enim ad minim veniam, quis nostrud exercitation.","n.","Paper Board"],
+["Vergoldung","gilding","Decoration","Lorem ipsum dolor sit amet, consectetur adipiscing elit.","f.","Goat Leather"],
 ["Vorderdeckel","front board","Structure","The board covering the front of the book.","m.","Board"],
 ["Vorsatzblatt","endleaf","Structure","A single leaf of the endpapers.","n.","Folio"],
 ["Vorsatzpapier","endpaper","Structure","The folded leaves at front and back that join the text block to the boards.","n.","Folio"],
-["Ziegenleder","goatskin","Material","Leather from goatskin, valued for its strong grain and ability to take rich colours.","n.","Awl"]
+["Ziegenleder","goatskin","Material","Leather from goatskin, valued for its strong grain and ability to take rich colours.","n.","Awl"],
+["Überzug","covering","Technique","Lorem ipsum dolor sit amet; ut enim ad minim veniam, quis nostrud exercitation.","m.","Textblock"]
 ].map(([de,en,cat,def,g,icon],i)=>({id:"e"+i,de,en,cat,def,g,icon}));
 const LANDING=[
   {parts:["Kopfgold","schnitt"],mob:["Kopf","gold","schnitt"],def:"Goldschnitt nur am Kopfschnitt."},
@@ -357,7 +403,7 @@ const byEn=Object.fromEntries(ENTRIES.map(e=>[e.en,e]));
 
 /* ===== landing typing ===== */
 const termEl=$("#term"),ldefEl=$("#ldef"),ctx=document.createElement("canvas").getContext("2d");
-let current=LANDING[0];
+let current=LANDING[0],drawn="";
 const mobile=matchMedia("(max-width:600px)");
 const lines=e=>mobile.matches?e.mob:e.parts; /* phones break the word over three lines, as in Figma */
 function fit(e){
@@ -367,11 +413,11 @@ function fit(e){
   const r=$("#stage").getBoundingClientRect();
   termEl.style.fontSize=Math.floor(Math.min(max,(r.width*0.9)/widest*100,(r.height*0.92)/(ls.length*lh)))+"px";
 }
-function draw(t,blink){termEl.innerHTML=esc(t).replaceAll("\n","<br>")+`<span class="caret${blink?" blink":""}"></span>`}
-async function hold(){while(state.view!=="start")await wait(300)}
+function draw(t,blink){drawn=t;termEl.innerHTML=esc(t).replaceAll("\n","<br>")+`<span class="caret${blink?" blink":""}"></span>`}
+async function hold(){while(state.view!=="start"||leaving)await wait(300)}
 async function typeTerm(seq){for(let i=1;i<=seq.length;i++){await hold();draw(seq.slice(0,i),false);const c=seq[i-1];await wait(c==="-"?rand(260,380):c==="\n"?40:rand(70,150))}}
 async function typeDef(t,step){for(let i=1;i<=t.length;i++){await hold();ldefEl.textContent=t.slice(0,i);await wait(step*rand(.8,1.2))}}
-async function erase(seq,t){for(let i=t.length;i>=0;i-=3){ldefEl.textContent=t.slice(0,Math.max(0,i));await wait(10)}for(let i=seq.length-1;i>=0;i--){draw(seq.slice(0,i),false);await wait(rand(28,48))}}
+async function erase(seq,t){for(let i=t.length;i>=0;i-=3){await hold();ldefEl.textContent=t.slice(0,Math.max(0,i));await wait(10)}for(let i=seq.length-1;i>=0;i--){await hold();draw(seq.slice(0,i),false);await wait(rand(28,48))}}
 async function landing(){
   for(let n=0;;n++){
     await hold();
@@ -385,17 +431,47 @@ async function landing(){
     await erase(seq,e.def);
   }
 }
-const enter=()=>{location.hash="liste"};
-$("#landing").addEventListener("click",enter);
+/* leaving the landing (Figma «Desktop / A–Z / Words»): landing and list move up together like one page.
+   progress runs 0 → 1; the big word untypes over the first 60%. Scroll or swipe drives it, a click or key glides it. */
+const landEl=$("#landing"),siteEl=$("#site");
+let leaving=false,progress=0,base="",tween=0,settle=0,touchY=null;
+function setProgress(v){
+  progress=Math.max(0,Math.min(1,v));
+  if(progress>0&&!leaving){leaving=true;base=drawn;location.hash="liste"}
+  if(!leaving)return;
+  landEl.style.transform=`translateY(${-progress*100}vh)`;siteEl.style.transform=`translateY(${(1-progress)*100}vh)`;
+  draw(base.slice(0,Math.round(base.length*Math.max(0,1-progress/.6))),false);
+  if(progress===1||progress===0)settleLanding();
+}
+function settleLanding(){ /* at 1 the list is in place; back at 0 the landing carries on typing */
+  leaving=false;landEl.style.transform=siteEl.style.transform="";
+  if(progress===1){landEl.hidden=true;progress=0}
+  else{draw(base,false);history.replaceState(null,"","#start");route()}
+}
+function glideTo(to){
+  cancelAnimationFrame(tween);
+  if(reduce){setProgress(to);return}
+  const from=progress,t0=performance.now(),dur=300+1200*Math.abs(to-from);
+  const step=now=>{const k=Math.min(1,(now-t0)/dur);setProgress(from+(to-from)*(k<.5?4*k**3:1-(2-2*k)**3/2)); /* ease in and out, like a scroll */if(k<1)tween=requestAnimationFrame(step)};
+  tween=requestAnimationFrame(step);
+}
+const onLanding=()=>state.view==="start"||leaving;
+const nudge=d=>{cancelAnimationFrame(tween);setProgress(progress+d/innerHeight)};
+const enter=()=>glideTo(1);
+landEl.addEventListener("click",enter);
 addEventListener("keydown",e=>{if(state.view==="start"&&(e.key==="Enter"||e.key===" "||e.key==="ArrowDown")){e.preventDefault();enter()}});
-addEventListener("wheel",e=>{if(state.view==="start"&&e.deltaY>20)enter()},{passive:true});
+addEventListener("wheel",e=>{if(!onLanding())return;e.preventDefault();nudge(e.deltaY);clearTimeout(settle);settle=setTimeout(()=>glideTo(progress>.25?1:0),160)},{passive:false});
+addEventListener("touchstart",e=>{touchY=onLanding()?e.touches[0].clientY:null},{passive:true});
+addEventListener("touchmove",e=>{if(touchY===null)return;e.preventDefault();const y=e.touches[0].clientY;nudge(touchY-y);touchY=y},{passive:false});
+addEventListener("touchend",()=>{if(touchY===null)return;touchY=null;if(progress>0)glideTo(progress>.25?1:0)});
 
 /* ===== list ===== */
 /* synonym = the other term in a synonym pair on the map (S) */
 const synOf=e=>{const p=S.find(x=>x.includes(e.en));return p?byEn[p[0]===e.en?p[1]:p[0]]:null};
+const LOREM_SYN={en:"lorem ipsum",de:"Lorem ipsum",g:"n."}; /* placeholder synonym for terms whose copy is still lorem ipsum */
 function blocks(e){
   const full=FULL[e.en];
-  const sy=synOf(e),synBlk=lang=>sy&&lang!=="Fr"?`<p class="hw"><b>${esc(lang==="De"?sy.de:sy.en)}</b> <i>${lang==="De"?sy.g:"n."}</i></p><p><span class="src">${lang==="De"?"Etherington/Roberts":"Etherington &amp; Roberts"} (1982)</span> ↗</p>`:"";
+  const sy=synOf(e)||(e.def.startsWith("Lorem")?LOREM_SYN:null),synBlk=lang=>sy&&lang!=="Fr"?`<p class="hw"><b>${esc(lang==="De"?sy.de:sy.en)}</b> <i>${lang==="De"?sy.g:"n."}</i></p><p><span class="src">${lang==="De"?"Etherington/Roberts":"Etherington &amp; Roberts"} (1982)</span> ↗</p>`:"";
   if(full)return full.map(([c,a,b])=>`<div class="code">${c}</div><div class="blk">${a}</div><div class="blk syn">${b||synBlk(c)}</div>`).join("");
   return `<div class="code">En</div><div class="blk"><p class="hw"><b>${esc(e.en)}</b> <i>n.</i></p><p><span class="src">Etherington &amp; Roberts (1982)</span> ↗</p></div><div class="blk syn">${synBlk("En")}</div>
   <div class="code">De</div><div class="blk"><p class="hw"><b>${esc(e.de)}</b> <i>${e.g}</i></p><p><span class="src">Etherington/Roberts (1982)</span> ↗</p></div><div class="blk syn">${synBlk("De")}</div>`;
@@ -412,22 +488,45 @@ function renderList(){
     const open=state.open===e.id;
     return `<article class="entry${open?" open":""}" id="${e.id}" data-letter="${letter(e)}">
       <div class="row" role="button" tabindex="0" aria-expanded="${open}" data-id="${e.id}"><span class="t">${esc(head(e))}</span><span class="c">${e.cat}</span><span class="d">${esc(e.def)}</span></div>
-      ${open?`<div class="detail"><div class="icon">${ICONS[e.icon]||""}</div><div class="langs">${blocks(e)}</div></div>`:""}
+      ${open?detailHTML(e):""}
     </article>`}).join(""):`<p class="empty">Kein Begriff gefunden.</p>`;
-  /* turn each «source ↗» into a link; real source URLs are still to come, so the link is a placeholder for now */
-  $$("#v-list .blk p").forEach(p=>{p.innerHTML=p.innerHTML.replace(/<span class="src">([^<]*)<\/span> ↗/g,'<a class="ext" href="#" data-placeholder title="Quelle (Link folgt)"><span class="src">$1</span> <span class="arr" aria-hidden="true">↗</span></a>')});
+  linkSources($("#v-list"));
   revealRows();
   renderAZ(list);
 }
-function toggle(id){state.open=state.open===id?null:id;renderList();if(state.open)$("#"+id).scrollIntoView({block:"start",behavior:reduce?"auto":"smooth"})}
+const detailHTML=e=>`<div class="detail"><div class="icon">${ICONS[e.icon]||""}</div><div class="langs">${blocks(e)}</div></div>`;
+/* turn each «source ↗» into a link; real source URLs are still to come, so the link is a placeholder for now */
+function linkSources(root){root.querySelectorAll(".blk p").forEach(p=>{p.innerHTML=p.innerHTML.replace(/<span class="src">([^<]*)<\/span> ↗/g,'<a class="ext" href="#" data-placeholder title="Quelle (Link folgt)"><span class="src">$1</span> <span class="arr" aria-hidden="true">↗</span></a>')})}
+/* the accordion opens and closes in place: the detail eases its height, fades and rises like the row reveal, while the page glides to the entry */
+const EASE="cubic-bezier(.2,.7,.2,1)";
+function slide(d,frames,ms,done){
+  if(reduce){done&&done();return}
+  d.style.overflow="hidden";
+  d.animate(frames,{duration:ms,easing:EASE}).onfinish=()=>{d.style.overflow="";done&&done()};
+}
+function setOpen(art,open){art.classList.toggle("open",open);art.querySelector(".row").setAttribute("aria-expanded",open)}
+function toggle(id){
+  const prev=state.open&&$("#"+state.open),pd=prev&&prev.querySelector(".detail"),ph=pd?pd.offsetHeight:0;
+  state.open=state.open===id?null:id;
+  if(prev){setOpen(prev,false);slide(pd,[{height:ph+"px",opacity:1},{height:"0px",opacity:0}],450,()=>pd.remove())}
+  if(!state.open)return;
+  const art=$("#"+id),e=ENTRIES.find(x=>x.id===id);
+  art.insertAdjacentHTML("beforeend",detailHTML(e));linkSources(art);setOpen(art,true);
+  const d=art.querySelector(".detail");
+  slide(d,[{height:"0px",opacity:0,transform:"translateY(24px)"},{height:d.offsetHeight+"px",opacity:1,transform:"none"}],600);
+  /* where the entry will sit once the entry above (if any) has closed */
+  const above=prev&&prev.compareDocumentPosition(art)&Node.DOCUMENT_POSITION_FOLLOWING?ph:0;
+  const cs=getComputedStyle(art),reveal=new DOMMatrix(cs.transform).m42; /* rows not yet revealed still sit 24px low */
+  glide(art.getBoundingClientRect().top-reveal+scrollY-above-parseFloat(cs.scrollMarginTop));
+}
 $("#v-list").addEventListener("click",e=>{if(e.target.closest("a[data-placeholder]")){e.preventDefault();return}const r=e.target.closest(".row");if(r)toggle(r.dataset.id)});
 $("#v-list").addEventListener("keydown",e=>{const r=e.target.closest(".row");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();toggle(r.dataset.id)}});
 function renderAZ(list){
   const have=new Set(list.map(letter));
-  $("#az").innerHTML="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(l=>`<button data-l="${l}"${have.has(l)?"":" disabled"}>${l}</button>`).join("");
+  $("#az").innerHTML="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").filter(l=>have.has(l)).map(l=>`<button data-l="${l}">${l}</button>`).join(""); /* letters with no terms are left out */
   spy();
 }
-$("#az").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const t=$(`#v-list [data-letter="${b.dataset.l}"]`);if(t)glide(t.getBoundingClientRect().top+scrollY-70)});
+$("#az").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const t=$(`#v-list [data-letter="${b.dataset.l}"]`);if(t)glide(t.getBoundingClientRect().top+scrollY-70)});
 let glideId=0;
 function glide(to){
   to=Math.max(0,Math.min(to,document.documentElement.scrollHeight-innerHeight));
@@ -457,8 +556,8 @@ addEventListener("resize",overscrollColour);
 
 /* ===== map (live force layout, same behaviour as the term web page) ===== */
 const NS="http://www.w3.org/2000/svg";
-const S=[["endpaper","endleaf"],["gilt edges","top edge gilt"]];
-const R=[["board","paper boards"],["board","front board"],["board","spine"],["board","endpaper"],["endpaper","flyleaf"],["endleaf","flyleaf"],["spine","spine title"],["spine","spine inlay"],["spine","cord"],["spine","textblock"],["spine","leather endband"],["spine","slipcase"],["textblock","folio"],["textblock","gilt edges"],["goatskin","calfskin"],["goatskin","pigskin"],["calfskin","pigskin"],["goatskin","leather endband"],["paring","goatskin"],["paring","calfskin"]];
+const S=[["endpaper","endleaf"],["parchment","vellum"],["titling","spine title"],["endband","leather endband"],["gilt edges","top edge gilt"]];
+const R=[["binding","hand binding"],["binding","Bradel binding"],["binding","French-style leather binding"],["binding","full leather binding"],["binding","half leather binding"],["binding","millimetre binding"],["binding","artist’s book"],["binding","covering"],["binding","sewing"],["French-style leather binding","full French-style leather binding"],["full French-style leather binding","full leather binding"],["full leather binding","half leather binding"],["full leather binding","rod"],["Bradel binding","millimetre binding"],["Bradel binding","paper boards"],["paper boards","board"],["board","front board"],["board","bevel"],["board","doublure"],["endpaper","flyleaf"],["endleaf","flyleaf"],["endpaper","doublure"],["doublure","lining"],["lining","spine"],["spine","spine title"],["spine","spine inlay"],["spine","cord"],["spine","endband"],["spine","textblock"],["endband","sewing"],["sewing","cord"],["sewing","textblock"],["textblock","codex"],["codex","folio"],["codex","artist’s book"],["gilding","hand gilding"],["gilding","cold gilding"],["gilding","gilt edges"],["gilding","tooling"],["hand gilding","tooling"],["tooling","titling"],["inlay","onlay"],["inlay","spine inlay"],["covering","calfskin"],["covering","goatskin"],["covering","pigskin"],["covering","suede"],["covering","vellum"],["covering","parchment"],["goatskin","Oasis goatskin"],["paring","covering"],["paring","goatskin"],["chemise","paper chemise"],["chemise","slipcase"],["chemise","flap"],["flap","paper chemise"]];
 const LINKS=[...S.map(([s,t])=>({source:s,target:t,syn:true})),...R.map(([s,t])=>({source:s,target:t,syn:false}))];
 const DEG={},NB={};
 LINKS.forEach(({source:a,target:b})=>{DEG[a]=(DEG[a]||0)+1;DEG[b]=(DEG[b]||0)+1;(NB[a]=NB[a]||new Set).add(b);(NB[b]=NB[b]||new Set).add(a)});
@@ -518,13 +617,13 @@ msvg.addEventListener("pointerup",ev=>{if(!dragging)return;const n=dragging;drag
 $("#filters").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;state.cat=(b.dataset.cat===state.cat&&state.cat!=="All")?"All":b.dataset.cat;update()});
 /* Top Nav collapse: collapses once you scroll, opens again while the pointer or keyboard focus is in it */
 const hdr=$("#hdr");let overHdr=false;
-function setCollapse(){hdr.classList.toggle("collapsed",scrollY>40&&!overHdr&&!hdr.querySelector(":focus-visible")&&!(document.activeElement===qEl&&!veil.hidden))}
+function setCollapse(){hdr.classList.toggle("collapsed",!mobile.matches&&scrollY>40&&!overHdr&&!hdr.querySelector(":focus-visible")&&!(document.activeElement===qEl&&!veil.hidden))}
 addEventListener("scroll",setCollapse,{passive:true});
 hdr.addEventListener("mouseenter",()=>{overHdr=true;setCollapse()});
 hdr.addEventListener("mouseleave",()=>{overHdr=false;setCollapse()});
 hdr.addEventListener("focusin",setCollapse);
 hdr.addEventListener("focusout",()=>setTimeout(setCollapse,0));
-$$("[data-lang]").forEach(b=>b.addEventListener("click",()=>{state.lang=b.dataset.lang;document.documentElement.lang=state.lang;mapLabels();update()}));
+$$("[data-lang]").forEach(b=>b.addEventListener("click",()=>{state.lang=mobile.matches&&b.dataset.lang===state.lang?(state.lang==="en"?"de":"en"):b.dataset.lang; /* phones show one language button that switches */document.documentElement.lang=state.lang;mapLabels();update()}));
 /* ===== live search (UI / Search) ===== */
 const qEl=$("#q"),resEl=$("#results"),veil=$("#veil");
 let sel=-1,hits=[];
@@ -602,7 +701,7 @@ function route(){
   if(h==="bilder")h="liste"; /* the Image view was removed; old links open the list */
   state.view=VIEWS[h]?h:"start";
   const start=state.view==="start";
-  $("#landing").hidden=!start;$("#site").hidden=start;
+  $("#landing").hidden=!start&&!leaving;$("#site").hidden=start;
   if(start){fit(current);return}
   Object.entries(VIEWS).forEach(([k,s])=>$(s).hidden=k!==state.view);
   if(prev!==state.view){const v=$(VIEWS[state.view]);v.classList.remove("view-in");void v.offsetWidth;v.classList.add("view-in")} /* restart the page fade-in */
