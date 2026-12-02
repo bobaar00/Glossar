@@ -249,15 +249,16 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
   #az button,#az button:hover{position:relative;width:16px;font-size:12px;line-height:13px;font-weight:500;color:var(--black)}
   #az button.on{color:var(--red)}
   .no-medium #az button{-webkit-text-stroke:.02em currentColor}
-  /* category filter pill (Figma 746:2835): slides up once you scroll; tap it to grow the category list upwards */
-  #fpill{display:block;position:fixed;left:18px;right:18px;bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:15;background:rgba(222,222,222,.96);border-radius:23px;padding:4px 18px 6px;transform:translateY(calc(100% + 36px));transition:transform .5s var(--ease),opacity .3s}
+  /* category filter pill (Figma 754:3904): hugs its text, centred; slides up once you scroll; tap it to grow the category list upwards */
+  #fpill{display:block;position:fixed;left:0;right:0;width:max-content;max-width:calc(100% - 36px);margin:0 auto;bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:15;background:rgba(222,222,222,.96);border-radius:23px;padding:4px 18px 6px;transform:translateY(calc(100% + 36px));transition:transform .5s var(--ease),opacity .3s}
   #fpill.in{transform:none}
   #fpill.in.out{opacity:0;pointer-events:none}
   #fpill button{font-size:36px;line-height:36px;text-align:left}
-  .frow{display:flex;justify-content:space-between}
+  .frow{display:flex;justify-content:space-between;gap:18px}
   .fopts{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease)}
   #fpill.open .fopts{grid-template-rows:1fr}
-  #fopts{overflow:hidden;display:flex;flex-direction:column;align-items:flex-start}
+  #fopts{overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;max-width:0;transition:max-width 0s .4s} /* closed: the hidden list adds no width, so the pill hugs «Filter» */
+  #fpill.open #fopts{max-width:100vw;transition:none}
   #fopts button{color:var(--grey)}
   #fopts button.on{color:var(--black)}
   #fopts button:last-child{margin-bottom:18px}
