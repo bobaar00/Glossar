@@ -116,6 +116,7 @@ html.reveal #v-list .entry.seen{opacity:1;transform:none}
 .ext:hover .arr,.ext:focus-visible .arr{transform:translate(2px,-3px)}
 @media (prefers-reduced-motion:reduce){.ext .arr{transition:none}}
 .blk.syn{color:var(--grey)}
+.sum,.more,#fpill,#mtitle,#menuBtn,#menu{display:none}
 .empty{color:var(--grey);padding:40px 0}
 /* A–Z pill (Figma 665:3111): sticks 36px above the window bottom while the list scrolls, then rests at the end of the list instead of covering the footer. It slides in once you start scrolling. The negative top margin tucks it into the list's bottom padding so it adds no extra height. */
 #az{position:sticky;bottom:36px;width:max-content;margin:-89px auto 36px;z-index:15;transform:translateY(calc(100% + 36px));opacity:0;pointer-events:none;transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .3s;display:flex;gap:4px;padding:7px 18px 6px;border-radius:999px;background:var(--red);border:.5px solid var(--white)}
@@ -208,21 +209,73 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
   #landing{padding:27px 18px max(27px,env(safe-area-inset-bottom,0px))}
   #landing h1,#ldef{font-size:18px;line-height:21px}
   #term{line-height:calc(110 / 111)}
-  /* one-row Top Nav, 67px: logo, A–Z / About / Submit, current language */
-  #hdr{align-items:center;padding:18px}
+  /* Top Nav, 67px (Figma 754:3904): logo, the current page, menu */
+  #hdr{align-items:center;height:67px;padding:0 18px}
   #hdr .grp{display:contents}
-  #filters,#legend,#searchCol{display:none!important}
+  #hdr .col,#legend,#searchCol{display:none!important}
   .logo{padding:0;width:auto}
-  .logo svg{width:42px}
-  #hdr .col{flex-direction:row;gap:9px;padding:0;width:auto;font-size:20px;line-height:21px}
-  .lang button:not(.on){display:none}
-  /* terms only, centred, 62/62px, 18px apart */
-  .entry{scroll-margin-top:67px}
-  .t{font-size:62px;line-height:62px;padding-bottom:0;text-align:center;hyphens:auto}
+  .logo svg{width:34px}
+  #mtitle{display:block;font-size:18px;line-height:18px}
+  #menuBtn{display:block;width:33px;height:24px}
+  #menuBtn svg{display:block;width:100%;height:100%}
+  /* menu: whitens the page like search and lists the pages and languages at 36px, current black */
+  #menu{display:flex;flex-direction:column;align-items:flex-start;position:fixed;inset:67px 0 0;z-index:19;padding:0 18px;background:rgba(255,255,255,.96);font-size:36px;line-height:36px;opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s}
+  #menu.on{opacity:1;visibility:visible;transition:opacity .6s ease}
+  #menu a,#menu button{color:var(--grey);text-decoration:none}
+  #menu .on{color:var(--black)}
+  .mlang{display:flex;gap:18px;margin-top:36px}
+  @media (prefers-reduced-motion:reduce){#menu,#menu.on{transition:none}}
+  /* terms only, left-aligned, 62/62px, no gap between rows */
+  .entry{scroll-margin-top:67px;padding:0}
+  .t{font-size:62px;line-height:62px;padding-bottom:0;hyphens:auto}
   .c,.d{display:none}
-  /* map: as wide as the phone and taller than the screen (height set in sizeMap); a vertical swipe scrolls the page */
+  /* open entry (Figma 756:5265): red term, category tag and definition, picture, then synonyms and sources on request; other terms fade back */
+  .detail{display:flex;flex-direction:column;padding:20px 0 18px}
+  .sum{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+  .tag{background:var(--black);color:var(--white);font-size:12px;line-height:13px;letter-spacing:.02em;padding:1px 3px 2px 6px;border-radius:999px 0 0 999px}
+  .sum p{margin:0;font-size:20px;line-height:20px}
+  .icon{width:100%;height:auto;aspect-ratio:1;margin:18px 0 20px}
+  .more{display:block;align-self:flex-start;font-size:20px;line-height:20px;text-align:left}
+  .more span{display:inline-block;transition:transform .3s var(--ease)}
+  .more-on .more span{transform:rotate(180deg)}
+  .detail:not(.more-on) .langs{display:none}
+  .langs{margin-top:18px;padding-right:6px} /* clears the A–Z letters */
+  #v-list .t{transition:opacity .45s ease}
+  #v-list.has-open .entry:not(.open) .t{opacity:.12}
+  /* A–Z index down the right edge, like iOS: tap a letter, or hold and slide to scroll through the list */
+  #az,#az.in{position:fixed;right:0;top:50%;bottom:auto;margin:0;width:auto;max-width:none;overflow:visible;flex-direction:column;gap:2px;padding:6px 2px;background:none;border-color:var(--white);transform:translateY(-50%);opacity:1;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+  #az.out{opacity:0;pointer-events:none}
+  #az::before{content:"";position:absolute;inset:0 0 0 -24px} /* wider target for the thumb */
+  #az button,#az button:hover{position:relative;width:16px;font-size:12px;line-height:13px;font-weight:500;color:var(--black)}
+  #az button.on{color:var(--red)}
+  .no-medium #az button{-webkit-text-stroke:.02em currentColor}
+  /* category filter pill (Figma 746:2835): slides up once you scroll; tap it to grow the category list upwards */
+  #fpill{display:block;position:fixed;left:18px;right:18px;bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:15;background:rgba(222,222,222,.96);border-radius:23px;padding:4px 18px 6px;transform:translateY(calc(100% + 36px));transition:transform .5s var(--ease),opacity .3s}
+  #fpill.in{transform:none}
+  #fpill.in.out{opacity:0;pointer-events:none}
+  #fpill button{font-size:36px;line-height:36px;text-align:left}
+  .frow{display:flex;justify-content:space-between}
+  .fopts{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease)}
+  #fpill.open .fopts{grid-template-rows:1fr}
+  #fopts{overflow:hidden;display:flex;flex-direction:column;align-items:flex-start}
+  #fopts button{color:var(--grey)}
+  #fopts button.on{color:var(--black)}
+  #fopts button:last-child{margin-bottom:18px}
+  @media (prefers-reduced-motion:reduce){#fpill,.fopts{transition:none}}
+  /* map (Figma 756:8550): the whole web fits the screen below the Top Nav */
   #v-map{height:auto;min-height:0}
-  #map{touch-action:pan-y}
+  #map{height:calc(100svh - 67px);touch-action:pan-y}
+  /* About and Submit (Figma 756:5432, 756:6387): 36/36px, straight under the Top Nav */
+  .big{font-size:36px;line-height:36px}
+  #v-about .big+.big{margin-top:36px}
+  #v-about a{text-decoration-thickness:2px}
+  #v-submit .big{margin-bottom:36px}
+  .form{gap:18px}
+  .field{row-gap:9px}
+  .field label,.send{font-size:36px;line-height:36px}
+  .field input{height:46px}
+  .sendrow{margin-top:0}
+  .send{padding:2px 18px 5px;justify-self:start}
 }
 @media (prefers-reduced-motion:reduce){.caret.blink{animation:none}}
 </style>
@@ -271,17 +324,26 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
         <button data-lang="de">De</button>
       </div>
     </div>
+    <span id="mtitle" aria-hidden="true"></span>
+    <button type="button" id="menuBtn" aria-label="Menü" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 33 23.75" fill="none" aria-hidden="true"><path d="M0 .875h33M0 4.542h33M0 8.208h33M0 11.875h33M0 15.542h33M0 19.208h33M0 22.875h33" stroke="currentColor" stroke-width="1.75"/></svg></button>
   </header>
+  <nav id="menu" aria-label="Menü">
+    <a href="#liste" data-v="liste">A–Z</a>
+    <a href="#karte" data-v="karte">Map</a>
+    <a href="#ueber" data-v="ueber">About</a>
+    <a href="#vorschlag" data-v="vorschlag">Submit</a>
+    <div class="mlang" aria-label="Sprache"><button data-lang="en">En</button><button data-lang="de">De</button></div>
+  </nav>
 
   <main>
     <section id="v-list" aria-label="Begriffe von A bis Z"></section>
     <section id="v-map" hidden aria-label="Karte der Begriffe"><svg id="map" role="group" aria-label="Netz der Begriffe; Schriftgrösse zeigt die Anzahl Verbindungen"></svg></section>
-    <section id="v-about" hidden>
-      <p class="big">Diese Terminologiedatenbank sammelt die Fachsprache rund um Buch und Buchbinden: Begriffe aus Handwerk, Buchkunst und Restaurierung, auf Deutsch, Englisch und Französisch, jeweils mit Synonymen, verwandten Begriffen und Quellen.</p>
+    <section id="v-about" lang="de" hidden>
+      <p class="big">Diese Terminologie&shy;datenbank sammelt die Fachsprache rund um Buch und Buchbinden: Begriffe aus Handwerk, Buchkunst und Restaurierung, auf Deutsch, Englisch und Französisch, jeweils mit Synonymen, verwandten Begriffen und Quellen.</p>
       <p class="big">Sie richtet sich an Buchbinderinnen und Buchbinder, Restauratorinnen, Sammler und Übersetzerinnen. Fehlt ein Begriff? Über «<a href="#vorschlag">Submit</a>» können Sie ihn vorschlagen.</p>
     </section>
-    <section id="v-submit" hidden>
-      <p class="big">Vermissen Sie einen Begriff oder haben Sie einen Änderungsvorschlag? Gerne können Sie Ihren Begriff vorschlagen und wir prüfen ihn! Ihr Beitrag hilft, unsere Termbank aktuell und vollständig zu halten.</p>
+    <section id="v-submit" lang="de" hidden>
+      <p class="big">Vermissen Sie einen Begriff oder haben Sie einen Änderungs&shy;vorschlag? Gerne können Sie Ihren Begriff vorschlagen und wir prüfen ihn! Ihr Beitrag hilft, unsere Termbank aktuell und vollständig zu halten.</p>
       <form class="form" id="form" novalidate>
         <div class="field"><label for="f1">Vorschlag Deutsch</label><input id="f1" name="de" ></div>
         <div class="field"><label for="f2">Vorschlag Englisch</label><input id="f2" name="en" ></div>
@@ -293,6 +355,7 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
       </form>
     </section>
     <nav id="az" aria-label="Alphabet"></nav>
+    <div id="fpill" hidden><div class="fopts"><div id="fopts" role="group" aria-label="Kategorie"></div></div><div class="frow"><button type="button" id="fbtn" aria-expanded="false" aria-controls="fopts">Filter</button><button type="button" id="fclear" aria-label="Filter entfernen" hidden>×</button></div></div>
   </main>
   <dialog id="done" aria-labelledby="doneTitle">
     <p id="doneTitle" aria-label="Danke"></p>
@@ -499,11 +562,19 @@ function renderList(){
       <div class="row" role="button" tabindex="0" aria-expanded="${open}" data-id="${e.id}"><span class="t">${esc(head(e))}</span><span class="c">${e.cat}</span><span class="d">${esc(e.def)}</span></div>
       ${open?detailHTML(e):""}
     </article>`}).join(""):`<p class="empty">Kein Begriff gefunden.</p>`;
+  $("#v-list").classList.toggle("has-open",!!state.open);
   linkSources($("#v-list"));
   revealRows();
   renderAZ(list);
 }
-const detailHTML=e=>`<div class="detail"><div class="icon">${ICONS[e.icon]||""}</div><div class="langs">${blocks(e)}</div></div>`;
+const detailHTML=e=>`<div class="detail"><div class="sum"><span class="tag">${e.cat}</span><p>${esc(e.def)}</p></div><div class="icon">${ICONS[e.icon]||""}</div><button class="more" type="button" aria-expanded="false">See synonyms and sources <span aria-hidden="true">↓</span></button><div class="langs">${blocks(e)}</div></div>`;
+/* phones: the language blocks open below the picture on request */
+function more(btn){
+  const d=btn.closest(".detail"),l=d.querySelector(".langs"),on=!d.classList.contains("more-on");
+  btn.setAttribute("aria-expanded",on);
+  if(on){d.classList.add("more-on");slide(l,[{height:"0px",opacity:0},{height:l.offsetHeight+"px",opacity:1}],600)}
+  else slide(l,[{height:l.offsetHeight+"px",opacity:1},{height:"0px",opacity:0}],450,()=>d.classList.remove("more-on"));
+}
 /* turn each «source ↗» into a link; real source URLs are still to come, so the link is a placeholder for now */
 function linkSources(root){root.querySelectorAll(".blk p").forEach(p=>{p.innerHTML=p.innerHTML.replace(/<span class="src">([^<]*)<\/span> ↗/g,'<a class="ext" href="#" data-placeholder title="Quelle (Link folgt)"><span class="src">$1</span> <span class="arr" aria-hidden="true">↗</span></a>')})}
 /* the accordion opens and closes in place: the detail eases its height, fades and rises like the row reveal, while the page glides to the entry */
@@ -513,7 +584,7 @@ function slide(d,frames,ms,done){
   d.style.overflow="hidden";
   d.animate(frames,{duration:ms,easing:EASE}).onfinish=()=>{d.style.overflow="";done&&done()};
 }
-function setOpen(art,open){art.classList.toggle("open",open);art.querySelector(".row").setAttribute("aria-expanded",open)}
+function setOpen(art,open){art.classList.toggle("open",open);art.querySelector(".row").setAttribute("aria-expanded",open);$("#v-list").classList.toggle("has-open",!!state.open)} /* phones fade the other terms back */
 function toggle(id){
   const prev=state.open&&$("#"+state.open),pd=prev&&prev.querySelector(".detail"),ph=pd?pd.offsetHeight:0;
   state.open=state.open===id?null:id;
@@ -532,14 +603,14 @@ function entryTop(art){
   return art.getBoundingClientRect().top-shift(art)-shift(art.parentElement)+scrollY-parseFloat(cs.scrollMarginTop);
 }
 function glideToEntry(art,above=0){glide(entryTop(art)-above)}
-$("#v-list").addEventListener("click",e=>{if(e.target.closest("a[data-placeholder]")){e.preventDefault();return}const r=e.target.closest(".row");if(r)toggle(r.dataset.id)});
+$("#v-list").addEventListener("click",e=>{if(e.target.closest("a[data-placeholder]")){e.preventDefault();return}const m=e.target.closest(".more");if(m){more(m);return}const r=e.target.closest(".row");if(r)toggle(r.dataset.id)});
 $("#v-list").addEventListener("keydown",e=>{const r=e.target.closest(".row");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();toggle(r.dataset.id)}});
 function renderAZ(list){
   const have=new Set(list.map(letter));
   $("#az").innerHTML="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").filter(l=>have.has(l)).map(l=>`<button data-l="${l}">${l}</button>`).join(""); /* letters with no terms are left out */
   spy();
 }
-$("#az").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const t=$(`#v-list [data-letter="${b.dataset.l}"]`);if(t)glide(t.getBoundingClientRect().top+scrollY-70)});
+$("#az").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||mobile.matches&&e.detail)return; /* phones: pointer taps are handled by the slide below */const t=$(`#v-list [data-letter="${b.dataset.l}"]`);if(t)glide(t.getBoundingClientRect().top+scrollY-70)});
 let glideId=0;
 function glide(to){
   to=Math.max(0,Math.min(to,document.documentElement.scrollHeight-innerHeight));
@@ -558,8 +629,21 @@ function spy(){
 }
 addEventListener("scroll",spy,{passive:true});
 /* the pill slides in after the first scroll and fades out again once the footer comes into view */
-const azEl=$("#az");function azIn(){azEl.classList.toggle("in",scrollY>40);azEl.classList.toggle("out",footEl.getBoundingClientRect().top<innerHeight)}
+const azEl=$("#az");function azIn(){
+  const atFoot=footEl.getBoundingClientRect().top<innerHeight;
+  azEl.classList.toggle("in",scrollY>40);azEl.classList.toggle("out",atFoot);
+  fpill.classList.toggle("in",scrollY>40||state.cat!=="All"||fpill.classList.contains("open"));fpill.classList.toggle("out",atFoot);
+}
 addEventListener("scroll",azIn,{passive:true});
+let scrubL=null;
+function scrub(y){
+  const r=azEl.getBoundingClientRect(),b=document.elementFromPoint(r.left+r.width/2,Math.max(r.top+7,Math.min(r.bottom-7,y)))?.closest("#az button");
+  if(!b||b.dataset.l===scrubL)return;
+  scrubL=b.dataset.l;const t=$(`#v-list [data-letter="${scrubL}"]`);
+  if(t){glideId++;scrollTo(0,entryTop(t))}
+}
+azEl.addEventListener("pointerdown",e=>{if(!mobile.matches)return;e.preventDefault();azEl.setPointerCapture(e.pointerId);scrubL=null;scrub(e.clientY)});
+azEl.addEventListener("pointermove",e=>{if(azEl.hasPointerCapture(e.pointerId))scrub(e.clientY)});
 const footEl=document.querySelector("footer");
 function overscrollColour(){const f=footEl.getBoundingClientRect();document.documentElement.classList.toggle("at-end",state.view!=="start"&&f.top<innerHeight);
   /* footer parallax: content starts 56px low and settles as the footer comes fully into view */
@@ -592,29 +676,30 @@ const sim=d3.forceSimulation(NODES)
   .force("charge",d3.forceManyBody())
   .force("collide",d3.forceCollide().iterations(3))
   .stop();
-/* phones: labels are wide for the narrow column, so any two labels that overlap are pushed apart vertically */
+/* phones: the web is dense on a narrow screen, so any two labels that overlap are pushed apart the shorter way, sideways or up and down */
 function noOverlap(){
   for(let i=0;i<NODES.length;i++)for(let j=i+1;j<NODES.length;j++){
-    const a=NODES[i],b=NODES[j],dy=b.y-a.y,oy=(a.h+b.h)/2-Math.abs(dy);
-    if(oy>0&&(a.w+b.w)/2>Math.abs(b.x-a.x)){const s=(dy<0?-1:1)*oy/2;a.y-=s;b.y+=s}
+    const a=NODES[i],b=NODES[j],dx=b.x-a.x,dy=b.y-a.y,ox=(a.w+b.w)/2-Math.abs(dx),oy=(a.h+b.h)/2-Math.abs(dy);
+    if(ox<=0||oy<=0)continue;
+    if(ox<oy){const s=(dx<0?-1:1)*ox/2;a.x-=s;b.x+=s}else{const s=(dy<0?-1:1)*oy/2;a.y-=s;b.y+=s}
   }
 }
 function sizeMap(){
-  /* phones: type at 70% (68px terms → 48px, smallest 14px), canvas height grown to give the web the same room per term as the desktop */
-  msvg.style.height=mobile.matches?Math.round(1440*730*.7*.7/msvg.clientWidth)+"px":"";
   const r=msvg.getBoundingClientRect();if(!r.width||!r.height)return;
   MW=r.width;MH=r.height;msvg.setAttribute("viewBox",`0 0 ${MW} ${MH}`);
   K=mobile.matches?.7:Math.max(0.55,Math.min(1.25,Math.sqrt((MW*MH)/(1440*730))));
   NODES.forEach(n=>{n.el.setAttribute("font-size",fsz(n));const b=n.el.getBBox();n.w=b.width+6;n.h=b.height});
   sim.force("link").distance(l=>(l.syn?90:140)*K);
-  sim.force("charge").strength(-950*K*K);
+  sim.force("charge").strength(-950*K*K*(mobile.matches?.5:1)); /* phones: terms repel less so the web fits one screen */
   sim.force("collide").radius(d=>Math.max(fsz(d)*1.2,mapLabel(d).length*fsz(d)*0.29));
   const wide=MW>=MH; /* pull harder along the short side */
-  sim.force("x",d3.forceX(MW/2).strength(wide?0.03:0.08)).force("y",d3.forceY(MH/2).strength(wide?0.08:0.03)).force("center",d3.forceCenter(MW/2,MH/2));
+  sim.force("x",d3.forceX(MW/2).strength(wide?0.03:0.08)).force("y",d3.forceY(MH/2).strength(wide?0.08:0.06)).force("center",d3.forceCenter(MW/2,MH/2));
   sim.alpha(0.8).restart();
 }
 sim.on("tick",()=>{
-  const keepIn=d=>{const f=fsz(d),p=Math.min(MW/2,mapLabel(d).length*f*0.3+16);d.x=Math.max(p,Math.min(MW-p,d.x));d.y=Math.max(f+8,Math.min(MH-f-8,d.y))};
+  const keepIn=mobile.matches /* phones: keep each label just inside the edges, using its measured size */
+    ?d=>{const p=Math.min(MW/2,d.w/2);d.x=Math.max(p,Math.min(MW-p,d.x));d.y=Math.max(d.h/2,Math.min(MH-d.h/2,d.y))}
+    :d=>{const f=fsz(d),p=Math.min(MW/2,mapLabel(d).length*f*0.3+16);d.x=Math.max(p,Math.min(MW-p,d.x));d.y=Math.max(f+8,Math.min(MH-f-8,d.y))};
   if(mobile.matches)for(let k=0;k<6;k++){noOverlap();NODES.forEach(keepIn)} /* labels pushed against an edge push their neighbours away instead */
   NODES.forEach(keepIn);
   LINKS.forEach((l,i)=>{const e=lineEls[i];e.setAttribute("x1",l.source.x);e.setAttribute("y1",l.source.y);e.setAttribute("x2",l.target.x);e.setAttribute("y2",l.target.y)});
@@ -641,6 +726,26 @@ msvg.addEventListener("pointerup",ev=>{
   if(touch(ev)){const n=ev.target.__node;if(!n)focusMap(null);else if(hovered===n.id)openFromMap(n.id);else focusMap(n.id);return}
   if(!dragging)return;const n=dragging;dragging=null;sim.alphaTarget(0);n.fx=n.fy=null;if(moved<4)openFromMap(n.id);else focusMap(null)});
 
+/* ===== phones: menu (opens from the Top Nav; a link, a tap on empty space or Escape closes it) ===== */
+const menuEl=$("#menu"),menuBtn=$("#menuBtn");
+function setMenu(open){menuEl.classList.toggle("on",open);menuBtn.setAttribute("aria-expanded",open)}
+menuBtn.addEventListener("click",()=>setMenu(!menuEl.classList.contains("on")));
+menuEl.addEventListener("click",e=>{if(e.target===menuEl||e.target.closest("a"))setMenu(false)});
+addEventListener("keydown",e=>{if(e.key==="Escape")setMenu(false)});
+
+/* ===== phones: category filter pill ===== */
+const fpill=$("#fpill"),fbtn=$("#fbtn");
+$("#fopts").innerHTML=$$("#filters button").map(b=>`<button type="button" data-cat="${b.dataset.cat}">${b.dataset.cat}</button>`).join("");
+function setFilterOpen(open){fpill.classList.toggle("open",open);fbtn.setAttribute("aria-expanded",open);azIn()}
+fbtn.addEventListener("click",()=>setFilterOpen(!fpill.classList.contains("open")));
+$("#fopts").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;state.cat=b.dataset.cat;setFilterOpen(false);update();glide(0)});
+$("#fclear").addEventListener("click",()=>{state.cat="All";update()});
+addEventListener("click",e=>{if(fpill.classList.contains("open")&&!fpill.contains(e.target))setFilterOpen(false)}); /* a tap elsewhere closes the list */
+function filterPill(){
+  fbtn.textContent=state.cat==="All"?"Filter":state.cat;$("#fclear").hidden=state.cat==="All";
+  $$("#fopts button").forEach(b=>{const on=b.dataset.cat===state.cat;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+}
+
 /* ===== header controls ===== */
 $("#filters").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;state.cat=(b.dataset.cat===state.cat&&state.cat!=="All")?"All":b.dataset.cat;update()});
 /* Top Nav collapse: collapses once you scroll, opens again while the pointer or keyboard focus is in it */
@@ -651,7 +756,7 @@ hdr.addEventListener("mouseenter",()=>{overHdr=true;setCollapse()});
 hdr.addEventListener("mouseleave",()=>{overHdr=false;setCollapse()});
 hdr.addEventListener("focusin",setCollapse);
 hdr.addEventListener("focusout",()=>setTimeout(setCollapse,0));
-$$("[data-lang]").forEach(b=>b.addEventListener("click",()=>{state.lang=mobile.matches&&b.dataset.lang===state.lang?(state.lang==="en"?"de":"en"):b.dataset.lang; /* phones show one language button that switches */document.documentElement.lang=state.lang;mapLabels();update()}));
+$$("[data-lang]").forEach(b=>b.addEventListener("click",()=>{state.lang=b.dataset.lang;document.documentElement.lang=state.lang;mapLabels();update()}));
 /* ===== live search (UI / Search) ===== */
 const qEl=$("#q"),resEl=$("#results"),veil=$("#veil"),searching=()=>veil.classList.contains("on");
 let sel=-1,hits=[];
@@ -723,6 +828,7 @@ $("#done").addEventListener("cancel",e=>{e.preventDefault();closeThanks()});
 function update(){
   $$("#filters button").forEach(b=>{const on=b.dataset.cat===state.cat;b.classList.toggle("on",on);b.innerHTML=b.dataset.cat+(on&&b.dataset.cat!=="All"?'<span class="x" aria-hidden="true">×</span>':"");b.setAttribute("aria-pressed",on);if(on&&b.dataset.cat!=="All")b.setAttribute("aria-label",b.dataset.cat+", Filter entfernen");else b.removeAttribute("aria-label")});
   $$("[data-lang]").forEach(b=>b.classList.toggle("on",b.dataset.lang===state.lang));
+  filterPill();
   if(state.view==="liste")renderList();
   if(state.view==="karte")focusMap(null);
   overscrollColour();azIn(); /* page height changes when filtering, so recheck footer state */
@@ -745,9 +851,11 @@ function route(){
   $("#searchCol").style.visibility=glossary&&state.view!=="karte"?"visible":"hidden";
   $("#filters").hidden=!glossary||state.view==="karte";
   $("#legend").hidden=state.view!=="karte";
-  $("#az").hidden=state.view!=="liste";
+  $("#az").hidden=$("#fpill").hidden=state.view!=="liste";
   $$("#views a").forEach(a=>a.classList.toggle("on",a.dataset.view===state.view));
   $$("nav.col a").forEach(a=>a.classList.toggle("on",a.dataset.sec===(glossary?"liste":state.view)));
+  $("#mtitle").textContent={liste:"A–Z",karte:"Map",ueber:"About",vorschlag:"Submit"}[state.view];
+  $$("#menu a").forEach(a=>a.classList.toggle("on",a.dataset.v===state.view));setMenu(false);
   update();
   if(state.view==="karte")requestAnimationFrame(sizeMap);
   if(jump){const el=$("#"+jump);jump=null;if(el)scrollTo(0,entryTop(el))}
