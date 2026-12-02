@@ -69,7 +69,10 @@ button{cursor:pointer}
 .search input::placeholder{color:var(--grey);opacity:1}
 .search:hover input::placeholder,.search input:focus::placeholder{color:var(--black)}
 #q:focus-visible{outline:none}
-#veil{position:fixed;inset:0;z-index:19;background:rgba(255,255,255,.96)}
+/* search whitens the page gently: fades in over 0.6s like the page and row fades, out over 0.4s like the A–Z pill */
+#veil{position:fixed;inset:0;z-index:19;background:rgba(255,255,255,.96);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .4s ease,visibility 0s .4s}
+#veil.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .6s ease}
+@media (prefers-reduced-motion:reduce){#veil,#veil.on{transition:none}}
 #results{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;max-height:calc(100vh - 80px);overflow:auto}
 #results li{line-height:21px;cursor:pointer;white-space:nowrap}
 #results li[aria-selected=true],#results li:hover{text-decoration:underline;text-underline-offset:3px}
@@ -229,7 +232,7 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
 </section>
 
 <div id="site" hidden>
-  <div id="veil" hidden></div>
+  <div id="veil"></div>
   <header id="hdr">
     <div class="grp">
       <a class="logo" href="#start" aria-label="Zur Startseite"><svg viewBox="0 0 244 182" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M213.943 26.9509V149.747L121.696 164.268L29.45 149.747H29.4184V26.9193M121.696 164.268V21.4157M121.696 21.4157L29.4184 6.86572V26.9193M121.696 21.4157V21.386L213.943 6.86572V26.9509M29.4184 26.9193H5.86819V175.866H237.524V26.9509H213.943" stroke-width="11.7361" stroke-miterlimit="10" stroke="currentColor"/></svg></a>
@@ -617,7 +620,7 @@ msvg.addEventListener("pointerup",ev=>{if(!dragging)return;const n=dragging;drag
 $("#filters").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;state.cat=(b.dataset.cat===state.cat&&state.cat!=="All")?"All":b.dataset.cat;update()});
 /* Top Nav collapse: collapses once you scroll, opens again while the pointer or keyboard focus is in it */
 const hdr=$("#hdr");let overHdr=false;
-function setCollapse(){hdr.classList.toggle("collapsed",!mobile.matches&&scrollY>40&&!overHdr&&!hdr.querySelector(":focus-visible")&&!(document.activeElement===qEl&&!veil.hidden))}
+function setCollapse(){hdr.classList.toggle("collapsed",!mobile.matches&&scrollY>40&&!overHdr&&!hdr.querySelector(":focus-visible")&&!(document.activeElement===qEl&&searching()))}
 addEventListener("scroll",setCollapse,{passive:true});
 hdr.addEventListener("mouseenter",()=>{overHdr=true;setCollapse()});
 hdr.addEventListener("mouseleave",()=>{overHdr=false;setCollapse()});
@@ -625,11 +628,11 @@ hdr.addEventListener("focusin",setCollapse);
 hdr.addEventListener("focusout",()=>setTimeout(setCollapse,0));
 $$("[data-lang]").forEach(b=>b.addEventListener("click",()=>{state.lang=mobile.matches&&b.dataset.lang===state.lang?(state.lang==="en"?"de":"en"):b.dataset.lang; /* phones show one language button that switches */document.documentElement.lang=state.lang;mapLabels();update()}));
 /* ===== live search (UI / Search) ===== */
-const qEl=$("#q"),resEl=$("#results"),veil=$("#veil");
+const qEl=$("#q"),resEl=$("#results"),veil=$("#veil"),searching=()=>veil.classList.contains("on");
 let sel=-1,hits=[];
 function hl(text,q){const i=fold(text).indexOf(fold(q));if(i<0)return esc(text);return esc(text.slice(0,i))+"<mark>"+esc(text.slice(i,i+q.length))+"</mark>"+esc(text.slice(i+q.length))}
-function openSearch(){veil.hidden=false;qEl.setAttribute("aria-expanded","true");runSearch()}
-function closeSearch(clear){veil.hidden=true;resEl.innerHTML="";qEl.setAttribute("aria-expanded","false");sel=-1;if(clear)qEl.value="";qEl.blur()}
+function openSearch(){veil.classList.add("on");qEl.setAttribute("aria-expanded","true");runSearch()}
+function closeSearch(clear){veil.classList.remove("on");resEl.innerHTML="";qEl.setAttribute("aria-expanded","false");sel=-1;if(clear)qEl.value="";qEl.blur()}
 function runSearch(){
   const q=qEl.value.trim();sel=-1;
   if(!q){resEl.innerHTML="";hits=[];return}
@@ -696,7 +699,7 @@ function update(){
 /* ===== routing ===== */
 const VIEWS={liste:"#v-list",karte:"#v-map",ueber:"#v-about",vorschlag:"#v-submit"};
 function route(){
-  if(!veil.hidden)closeSearch(false);
+  if(searching())closeSearch(false);
   let h=location.hash.slice(1);const prev=state.view;
   if(h==="bilder")h="liste"; /* the Image view was removed; old links open the list */
   state.view=VIEWS[h]?h:"start";
