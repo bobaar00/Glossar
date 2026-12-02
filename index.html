@@ -76,6 +76,9 @@ button{cursor:pointer}
 #results{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;max-height:calc(100vh - 80px);overflow:auto}
 #results li{line-height:21px;cursor:pointer;white-space:nowrap}
 #results li[aria-selected=true],#results li:hover{text-decoration:underline;text-underline-offset:3px}
+#results li[data-i]::after{content:"→";display:inline-block;margin-left:.3em;opacity:0;transform:translateX(-4px);transition:opacity .2s ease,transform .2s ease}
+#results li[data-i]:hover::after,#results li[aria-selected=true]::after{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){#results li[data-i]::after{transition:none}}
 #results mark{background:var(--red);color:var(--black)}
 #results .alt{color:var(--grey)}
 #results .none{color:var(--grey);cursor:default}
@@ -518,7 +521,9 @@ function toggle(id){
   const d=art.querySelector(".detail");
   slide(d,[{height:"0px",opacity:0,transform:"translateY(24px)"},{height:d.offsetHeight+"px",opacity:1,transform:"none"}],600);
   /* where the entry will sit once the entry above (if any) has closed */
-  const above=prev&&prev.compareDocumentPosition(art)&Node.DOCUMENT_POSITION_FOLLOWING?ph:0;
+  glideToEntry(art,prev&&prev.compareDocumentPosition(art)&Node.DOCUMENT_POSITION_FOLLOWING?ph:0);
+}
+function glideToEntry(art,above=0){
   const cs=getComputedStyle(art),reveal=new DOMMatrix(cs.transform).m42; /* rows not yet revealed still sit 24px low */
   glide(art.getBoundingClientRect().top-reveal+scrollY-above-parseFloat(cs.scrollMarginTop));
 }
@@ -642,7 +647,14 @@ function runSearch(){
     .sort((a,b)=>a.rank-b.rank||a.txt.localeCompare(b.txt,state.lang)).slice(0,14);
   resEl.innerHTML=hits.length?hits.map((h,i)=>`<li role="option" id="r${i}" data-i="${i}">${h.alt?esc(h.txt)+` <span class="alt">${hl(h.alt,q)}</span>`:hl(h.txt,q)}</li>`).join(""):`<li class="none">Kein Treffer</li>`;
 }
-function pick(i){const h=hits[i];if(!h)return;closeSearch(true);state.cat="All";state.open=h.e.id;jump=h.e.id;if(location.hash==="#liste")route();else location.hash="liste"}
+function pick(i){
+  const h=hits[i];if(!h)return;
+  const id=h.e.id;closeSearch(true);
+  if(state.view!=="liste"){state.cat="All";state.open=id;jump=id;location.hash="liste";return}
+  overHdr=false; /* the pointer may still be over the suggestions: let the Top Nav collapse as the page moves */
+  if(state.cat!=="All"){state.cat="All";update()}
+  if(state.open===id)glideToEntry($("#"+id));else toggle(id);
+}
 qEl.addEventListener("focus",openSearch);
 qEl.addEventListener("input",runSearch);
 qEl.addEventListener("keydown",e=>{
