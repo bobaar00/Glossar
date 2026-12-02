@@ -211,7 +211,7 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
   /* one-row Top Nav, 67px: logo, A–Z / About / Submit, current language */
   #hdr{align-items:center;padding:18px}
   #hdr .grp{display:contents}
-  #views,#filters,#legend,#searchCol{display:none!important}
+  #filters,#legend,#searchCol{display:none!important}
   .logo{padding:0;width:auto}
   .logo svg{width:42px}
   #hdr .col{flex-direction:row;gap:9px;padding:0;width:auto;font-size:20px;line-height:21px}
@@ -220,6 +220,9 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
   .entry{scroll-margin-top:67px}
   .t{font-size:62px;line-height:62px;padding-bottom:0;text-align:center;hyphens:auto}
   .c,.d{display:none}
+  /* map: as wide as the phone and taller than the screen (height set in sizeMap); a vertical swipe scrolls the page */
+  #v-map{height:auto;min-height:0}
+  #map{touch-action:pan-y}
 }
 @media (prefers-reduced-motion:reduce){.caret.blink{animation:none}}
 </style>
@@ -523,10 +526,12 @@ function toggle(id){
   /* where the entry will sit once the entry above (if any) has closed */
   glideToEntry(art,prev&&prev.compareDocumentPosition(art)&Node.DOCUMENT_POSITION_FOLLOWING?ph:0);
 }
-function glideToEntry(art,above=0){
-  const cs=getComputedStyle(art),reveal=new DOMMatrix(cs.transform).m42; /* rows not yet revealed still sit 24px low */
-  glide(art.getBoundingClientRect().top-reveal+scrollY-above-parseFloat(cs.scrollMarginTop));
+/* page position of an entry, ignoring the 24px rise of rows not yet revealed and of a list still fading in */
+function entryTop(art){
+  const cs=getComputedStyle(art),shift=el=>new DOMMatrix(getComputedStyle(el).transform).m42;
+  return art.getBoundingClientRect().top-shift(art)-shift(art.parentElement)+scrollY-parseFloat(cs.scrollMarginTop);
 }
+function glideToEntry(art,above=0){glide(entryTop(art)-above)}
 $("#v-list").addEventListener("click",e=>{if(e.target.closest("a[data-placeholder]")){e.preventDefault();return}const r=e.target.closest(".row");if(r)toggle(r.dataset.id)});
 $("#v-list").addEventListener("keydown",e=>{const r=e.target.closest(".row");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();toggle(r.dataset.id)}});
 function renderAZ(list){
@@ -587,19 +592,31 @@ const sim=d3.forceSimulation(NODES)
   .force("charge",d3.forceManyBody())
   .force("collide",d3.forceCollide().iterations(3))
   .stop();
+/* phones: labels are wide for the narrow column, so any two labels that overlap are pushed apart vertically */
+function noOverlap(){
+  for(let i=0;i<NODES.length;i++)for(let j=i+1;j<NODES.length;j++){
+    const a=NODES[i],b=NODES[j],dy=b.y-a.y,oy=(a.h+b.h)/2-Math.abs(dy);
+    if(oy>0&&(a.w+b.w)/2>Math.abs(b.x-a.x)){const s=(dy<0?-1:1)*oy/2;a.y-=s;b.y+=s}
+  }
+}
 function sizeMap(){
+  /* phones: type at 70% (68px terms → 48px, smallest 14px), canvas height grown to give the web the same room per term as the desktop */
+  msvg.style.height=mobile.matches?Math.round(1440*730*.7*.7/msvg.clientWidth)+"px":"";
   const r=msvg.getBoundingClientRect();if(!r.width||!r.height)return;
   MW=r.width;MH=r.height;msvg.setAttribute("viewBox",`0 0 ${MW} ${MH}`);
-  K=Math.max(0.55,Math.min(1.25,Math.sqrt((MW*MH)/(1440*730))));
-  NODES.forEach(n=>n.el.setAttribute("font-size",fsz(n)));
+  K=mobile.matches?.7:Math.max(0.55,Math.min(1.25,Math.sqrt((MW*MH)/(1440*730))));
+  NODES.forEach(n=>{n.el.setAttribute("font-size",fsz(n));const b=n.el.getBBox();n.w=b.width+6;n.h=b.height});
   sim.force("link").distance(l=>(l.syn?90:140)*K);
   sim.force("charge").strength(-950*K*K);
   sim.force("collide").radius(d=>Math.max(fsz(d)*1.2,mapLabel(d).length*fsz(d)*0.29));
-  sim.force("x",d3.forceX(MW/2).strength(0.03)).force("y",d3.forceY(MH/2).strength(0.08)).force("center",d3.forceCenter(MW/2,MH/2));
+  const wide=MW>=MH; /* pull harder along the short side */
+  sim.force("x",d3.forceX(MW/2).strength(wide?0.03:0.08)).force("y",d3.forceY(MH/2).strength(wide?0.08:0.03)).force("center",d3.forceCenter(MW/2,MH/2));
   sim.alpha(0.8).restart();
 }
 sim.on("tick",()=>{
-  NODES.forEach(d=>{const f=fsz(d),p=Math.min(MW/2,mapLabel(d).length*f*0.3+16);d.x=Math.max(p,Math.min(MW-p,d.x));d.y=Math.max(f+8,Math.min(MH-f-8,d.y))});
+  const keepIn=d=>{const f=fsz(d),p=Math.min(MW/2,mapLabel(d).length*f*0.3+16);d.x=Math.max(p,Math.min(MW-p,d.x));d.y=Math.max(f+8,Math.min(MH-f-8,d.y))};
+  if(mobile.matches)for(let k=0;k<6;k++){noOverlap();NODES.forEach(keepIn)} /* labels pushed against an edge push their neighbours away instead */
+  NODES.forEach(keepIn);
   LINKS.forEach((l,i)=>{const e=lineEls[i];e.setAttribute("x1",l.source.x);e.setAttribute("y1",l.source.y);e.setAttribute("x2",l.target.x);e.setAttribute("y2",l.target.y)});
   NODES.forEach(n=>{n.el.setAttribute("x",n.x);n.el.setAttribute("y",n.y)});
 });
@@ -613,13 +630,16 @@ function focusMap(en){
 }
 function openFromMap(en){const e=byEn[en];if(!e)return;state.cat="All";state.open=e.id;jump=e.id;location.hash="liste"}
 const pt=ev=>{const r=msvg.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top]};
-msvg.addEventListener("pointerover",ev=>{const n=ev.target.__node;if(n&&!dragging)focusMap(n.id)});
-msvg.addEventListener("pointerout",ev=>{if(ev.target.__node&&!dragging)focusMap(null)});
+const touch=ev=>ev.pointerType==="touch";
+msvg.addEventListener("pointerover",ev=>{const n=ev.target.__node;if(n&&!dragging&&!touch(ev))focusMap(n.id)});
+msvg.addEventListener("pointerout",ev=>{if(ev.target.__node&&!dragging&&!touch(ev))focusMap(null)});
 msvg.addEventListener("focusin",ev=>{const n=ev.target.__node;if(n)focusMap(n.id)});
 msvg.addEventListener("keydown",ev=>{const n=ev.target.__node;if(n&&ev.key==="Enter")openFromMap(n.id)});
-msvg.addEventListener("pointerdown",ev=>{const n=ev.target.__node;if(!n)return;dragging=n;moved=0;msvg.setPointerCapture(ev.pointerId);sim.alphaTarget(0.3).restart();[n.fx,n.fy]=[n.x,n.y];focusMap(n.id)});
+msvg.addEventListener("pointerdown",ev=>{const n=ev.target.__node;if(!n||touch(ev))return;dragging=n;moved=0;msvg.setPointerCapture(ev.pointerId);sim.alphaTarget(0.3).restart();[n.fx,n.fy]=[n.x,n.y];focusMap(n.id)});
 msvg.addEventListener("pointermove",ev=>{if(!dragging)return;moved+=Math.abs(ev.movementX)+Math.abs(ev.movementY);[dragging.fx,dragging.fy]=pt(ev)});
-msvg.addEventListener("pointerup",ev=>{if(!dragging)return;const n=dragging;dragging=null;sim.alphaTarget(0);n.fx=n.fy=null;if(moved<4)openFromMap(n.id);else focusMap(null)});
+msvg.addEventListener("pointerup",ev=>{
+  if(touch(ev)){const n=ev.target.__node;if(!n)focusMap(null);else if(hovered===n.id)openFromMap(n.id);else focusMap(n.id);return}
+  if(!dragging)return;const n=dragging;dragging=null;sim.alphaTarget(0);n.fx=n.fy=null;if(moved<4)openFromMap(n.id);else focusMap(null)});
 
 /* ===== header controls ===== */
 $("#filters").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;state.cat=(b.dataset.cat===state.cat&&state.cat!=="All")?"All":b.dataset.cat;update()});
@@ -730,7 +750,7 @@ function route(){
   $$("nav.col a").forEach(a=>a.classList.toggle("on",a.dataset.sec===(glossary?"liste":state.view)));
   update();
   if(state.view==="karte")requestAnimationFrame(sizeMap);
-  if(jump){const el=$("#"+jump);jump=null;if(el)el.scrollIntoView({block:"start"})}
+  if(jump){const el=$("#"+jump);jump=null;if(el)scrollTo(0,entryTop(el))}
   else if(prev!==state.view)scrollTo(0,0);
   setCollapse();
   overscrollColour();azIn();
