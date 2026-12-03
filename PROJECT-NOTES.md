@@ -21,6 +21,14 @@ Use the Figma connector to read designs. File "Glossary", file key `8cvCWqVFKlRc
 | Search | UI / Search | 554:6491 |
 | Top nav | Top Nav component | (look up by name) |
 | Icons | Icon variants (Awl, Goat Leather, Spine, Cord, Flypaper, Folio, Board, Endpaper, Textblock, Paper Board) | 665:3326–665:3336 |
+| Mobile landing | Mobile / Homepage | 735:2628 |
+| Mobile A–Z list (closed, with Filter pill) | Mobile / A–Z / Words2 | 754:3904 |
+| Mobile open entry | Mobile / A–Z / Words2 / open4 | 756:5265 |
+| Mobile map | Mobile / Threads | 756:8550 |
+| Mobile About | Mobile / About2 | 756:5432 |
+| Mobile Submit | Mobile / About1 (holds the Submit form) | 756:6387 |
+
+Mobile frames are 402×874 (the phone breakpoint is ≤600px).
 
 When Aaron shares a Figma link or says a frame has changed: read that frame, compare it with index.html, list the differences, then make the edits. Figma uses "Lay Grotesk – Trial" in a few places; substitute Gerstner Programm FSL Medium unless told otherwise.
 
@@ -30,13 +38,16 @@ When Aaron shares a Figma link or says a frame has changed: read that frame, com
 - After a change, open the page and check it works with no console errors.
 - After each finished change (checked in the browser, no console errors), commit with a short, plain message and push to main. Hold the push only if Aaron says "don't push yet".
 - British English. Interface copy in German with Swiss conventions (no ß, «guillemets»).
+- Pushing uses the GitHub CLI (`gh`, signed in as bobaar00, git set up with `gh auth setup-git`). Claude's permission to commit and push is in `.claude/settings.local.json`, which stays out of commits.
+- GitHub Pages caches pages for up to 10 minutes. If the live site looks old after a push, wait a minute and hard-refresh (Option+Cmd+R in Safari, Cmd+Shift+R in Chrome).
+- When testing in the browser, add a query like `?v=2` to the URL so it doesn't load an old cached copy.
 
 ## Design rules (from Figma)
 - Font: Gerstner Programm FSL. Regular for everything except the landing word and title, which are Medium (the Submit form, Absenden button and email pill are Regular).
 - Sizes: terms and large copy 68/68px; UI and descriptions 21/22px; language blocks 15px; landing term 265px with 248px line height; landing title and definition 22/22px.
 - Colours: black, white, red #ff5514, grey #989898 (inactive UI), #f5f5f5 (form fields).
 - Grid: 18px gutters. Everything in the right half (List column, category column, form fields, footer text) starts at page centre + 9px.
-- Top nav collapses to one row of active items on scroll and expands on hover. Active filter shows as "Material ×".
+- Desktop Top Nav collapses to one row of active items on scroll and expands on hover. Active filter shows as "Material ×".
 
 ## Views
 - **Landing:** term and definition type in together, orange caret; click enters the site.
@@ -45,6 +56,7 @@ When Aaron shares a Figma link or says a frame has changed: read that frame, com
 - **Search:** clicking it whitens the page (96% white) and shows live results under the field, matched letters on a red background.
 - **About** follows Figma "Desktop / About2"; **Submit** follows "Desktop / Submit 3".
 - **Footer:** red; the page background turns red once the footer is in view, so overscroll never shows white.
+- **Phones (≤600px):** 67px Top Nav (logo, page name, menu icon) with a menu for pages and languages. List terms left-aligned at 62px; the open entry has a category tag, definition, picture and «See synonyms and sources ↓». A–Z runs down the right edge (tap or hold and slide), and a Filter pill slides up from the bottom. The map fits one screen (tap to highlight, tap again to open). About and Submit are at 36px. Search and the map legend are hidden on phones until there are mobile designs.
 
 ## Entry style (for new copy)
 - Headword bold; grammar labels italic (n., f., m., pl./Pl.); plural roman.
@@ -94,3 +106,4 @@ Add new decisions below with the date.
 - 2026-12-02: Mobile Top Nav and list follow Figma «Mobile / A–Z / Words2» (754:3904) and «open4» (756:5265): nav is 67px with a 34px logo, the current page name centred (A–Z / Map / About / Submit, 18px) and a seven-line menu icon. List terms are left-aligned whether or not an entry is open (replaces the centred list from 746:2835). The menu icon opens a menu over the page (96% white, fades like search): A–Z, Map, About, Submit and En / De at 36px, current black, others grey; a link, a tap on empty space or Escape closes it. The open menu is not in Figma yet. The List/Map switch and single language button in the phone nav are gone (now in the menu).
 - 2026-12-02: Mobile filter pill hugs its text and sits centred, 113×46px for «Filter» (Figma 754:3904, frame 756:8833), instead of spanning the screen. It widens only while the category list is open, or to fit «Material ×» when a filter is on.
 - 2026-12-03: Claude now commits and pushes to main after each finished change (CLAUDE.md, permission rules in .claude/settings.local.json, GitHub CLI signed in as bobaar00). GitHub Desktop is no longer needed for pushing.
+- 2026-12-03: GitHub CLI installed from the official .pkg on github.com/cli/cli/releases (unsigned, so macOS needs Privacy & Security → Open Anyway; checksum checked against GitHub's list). Project notes now list the mobile Figma frames, a phone summary under Views, and caching tips.
