@@ -27,6 +27,8 @@ Use the Figma connector to read designs. File "Glossary", file key `8cvCWqVFKlRc
 | Mobile map | Mobile / Threads | 756:8550 |
 | Mobile About | Mobile / About2 | 756:5432 |
 | Mobile Submit | Mobile / About1 (holds the Submit form) | 756:6387 |
+| Mobile Top Nav (glass) | Mobile / UI / TopNavigation | 770:11279 |
+| Mobile Filter and Search pills (glass) | Frame 297 | 756:8846 |
 
 Mobile frames are 402×874 (the phone breakpoint is ≤600px).
 
@@ -56,7 +58,7 @@ When Aaron shares a Figma link or says a frame has changed: read that frame, com
 - **Search:** clicking it whitens the page (96% white) and shows live results under the field, matched letters on a red background.
 - **About** follows Figma "Desktop / About2"; **Submit** follows "Desktop / Submit 3".
 - **Footer:** red; the page background turns red once the footer is in view, so overscroll never shows white.
-- **Phones (≤600px):** 67px Top Nav (logo, page name, menu icon) with a menu for pages and languages. List terms left-aligned at 62px; the open entry has a category tag, definition, picture and «See synonyms and sources ↓». A–Z runs down the right edge (tap or hold and slide), and a Filter pill slides up from the bottom. The map fits one screen (tap to highlight, tap again to open). About and Submit are at 36px. Search and the map legend are hidden on phones until there are mobile designs.
+- **Phones (≤600px):** 61px frosted-glass Top Nav (logo, page name, menu icon) with a menu for pages and languages. List terms left-aligned at 62px; the open entry has a category tag, definition, picture and «See synonyms and sources ↓». A–Z runs down the right edge (tap or hold and slide), and glass Filter and Search pills slide up from the bottom. The map fits one screen (tap to highlight, tap again to open). About and Submit are at 36px. The open search, open menu and open filter list have no Figma design yet; the map legend is hidden on phones.
 
 ## Entry style (for new copy)
 - Headword bold; grammar labels italic (n., f., m., pl./Pl.); plural roman.
@@ -109,3 +111,4 @@ Add new decisions below with the date.
 - 2026-12-03: GitHub CLI installed from the official .pkg on github.com/cli/cli/releases (unsigned, so macOS needs Privacy & Security → Open Anyway; checksum checked against GitHub's list). Project notes now list the mobile Figma frames, a phone summary under Views, and caching tips.
 - 2026-12-03: Mobile A–Z slide no longer runs into the footer. Like iOS, the list bottoms out at its last term: letters near the end (e.g. T, V), which can't reach the top of the screen, stop just short of the footer, so the index stays visible under the thumb. The letter under the thumb stays red while sliding and after letting go. Scrolling on past the list still fades the index and Filter pill out at the footer.
 - 2026-12-03: A–Z rows reveal as soon as any part of them is on screen (was: once 6% above the bottom edge), so on first load the list bleeds off the bottom of the window and invites a scroll instead of looking finished. Rows further down still fade and rise in one by one as you scroll.
+- 2026-12-03: Mobile glass style from Figma. **Top Nav** (770:11279): 61px high (was 67), 16px side padding, 2px white edge, white highlight from the top left, 12.5px backdrop blur and 65% white, so terms blur as they pass under it. **Filter and Search pills** (756:8846): the same glass with 45% white, side by side 9px apart, centred, 36px above the bottom (was 18); Filter 117×50, Search 65×50 with the Figma magnifier. Figma's grain texture (a 271 KB image at 8% overlay) is redrawn as a tiny generated noise so index.html stays light. The Search pill opens the live search under the Top Nav at 36px (field and results), as a stand-in until there is a Figma design for it; picking a result opens the entry as on desktop.

@@ -116,7 +116,7 @@ html.reveal #v-list .entry.seen{opacity:1;transform:none}
 .ext:hover .arr,.ext:focus-visible .arr{transform:translate(2px,-3px)}
 @media (prefers-reduced-motion:reduce){.ext .arr{transition:none}}
 .blk.syn{color:var(--grey)}
-.sum,.more,#fpill,#mtitle,#menuBtn,#menu{display:none}
+.sum,.more,#pills,#mtitle,#menuBtn,#menu{display:none}
 .empty{color:var(--grey);padding:40px 0}
 /* A–Z pill (Figma 665:3111): sticks 36px above the window bottom while the list scrolls, then rests at the end of the list instead of covering the footer. It slides in once you start scrolling. The negative top margin tucks it into the list's bottom padding so it adds no extra height. */
 #az{position:sticky;bottom:36px;width:max-content;margin:-89px auto 36px;z-index:15;transform:translateY(calc(100% + 36px));opacity:0;pointer-events:none;transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .3s;display:flex;gap:4px;padding:7px 18px 6px;border-radius:999px;background:var(--red);border:.5px solid var(--white)}
@@ -209,24 +209,36 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
   #landing{padding:27px 18px max(27px,env(safe-area-inset-bottom,0px))}
   #landing h1,#ldef{font-size:18px;line-height:21px}
   #term{line-height:calc(110 / 111)}
-  /* Top Nav, 67px (Figma 754:3904): logo, the current page, menu */
-  #hdr{align-items:center;height:67px;padding:0 18px}
+  /* frosted glass (Figma «Mobile / UI / TopNavigation» 770:11279, Filter and Search pills 756:8846): white 2px edge, a soft white highlight from the
+     top left, 12.5px backdrop blur, white wash (65% nav, 45% pills) and a faint grain (Figma's texture redrawn as a small generated noise, overlay 8%) */
+  :root{--mnav:61px;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  #hdr,#fpill,#sbtn{border:2px solid var(--white);-webkit-backdrop-filter:blur(12.5px);backdrop-filter:blur(12.5px)}
+  #hdr::after,#fpill::after,#sbtn::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--grain);mix-blend-mode:overlay;opacity:.08;pointer-events:none}
+  #fpill,#sbtn{position:relative;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)),radial-gradient(115px 92px at 18px 10px,rgba(255,255,255,.98),rgba(255,255,255,.22) 77%,rgba(255,255,255,0))}
+  /* Top Nav, 61px (Figma 770:11279): logo, the current page, menu */
+  #hdr{align-items:center;height:var(--mnav);padding:0 16px;background:linear-gradient(rgba(255,255,255,.65),rgba(255,255,255,.65)),radial-gradient(366px 223px at 61px 13px,rgba(255,255,255,.98),rgba(255,255,255,.22) 77%,rgba(255,255,255,0))}
   #hdr .grp{display:contents}
   #hdr .col,#legend,#searchCol{display:none!important}
+  /* search (no open-state design in Figma yet): the Search pill opens the live search under the Top Nav at the menu's 36px size */
+  .msearch #searchCol{display:block!important;position:fixed;top:var(--mnav);left:16px;right:16px;padding:18px 0}
+  .msearch .search input{font-size:36px;line-height:36px}
+  .msearch #results{max-height:calc(100svh - var(--mnav) - 110px)}
+  .msearch #results li{font-size:36px;line-height:36px;white-space:normal}
+  .msearch #pills{opacity:0;pointer-events:none}
   .logo{padding:0;width:auto}
   .logo svg{width:34px}
   #mtitle{display:block;font-size:18px;line-height:18px}
   #menuBtn{display:block;width:33px;height:24px}
   #menuBtn svg{display:block;width:100%;height:100%}
   /* menu: whitens the page like search and lists the pages and languages at 36px, current black */
-  #menu{display:flex;flex-direction:column;align-items:flex-start;position:fixed;inset:67px 0 0;z-index:19;padding:0 18px;background:rgba(255,255,255,.96);font-size:36px;line-height:36px;opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s}
+  #menu{display:flex;flex-direction:column;align-items:flex-start;position:fixed;inset:var(--mnav) 0 0;z-index:19;padding:0 18px;background:rgba(255,255,255,.96);font-size:36px;line-height:36px;opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s}
   #menu.on{opacity:1;visibility:visible;transition:opacity .6s ease}
   #menu a,#menu button{color:var(--grey);text-decoration:none}
   #menu .on{color:var(--black)}
   .mlang{display:flex;gap:18px;margin-top:36px}
   @media (prefers-reduced-motion:reduce){#menu,#menu.on{transition:none}}
   /* terms only, left-aligned, 62/62px, no gap between rows */
-  .entry{scroll-margin-top:67px;padding:0}
+  .entry{scroll-margin-top:var(--mnav);padding:0}
   .t{font-size:62px;line-height:62px;padding-bottom:0;hyphens:auto}
   .c,.d{display:none}
   /* open entry (Figma 756:5265): red term, category tag and definition, picture, then synonyms and sources on request; other terms fade back */
@@ -249,11 +261,15 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
   #az button,#az button:hover{position:relative;width:16px;font-size:12px;line-height:13px;font-weight:500;color:var(--black)}
   #az button.on{color:var(--red)}
   .no-medium #az button{-webkit-text-stroke:.02em currentColor}
-  /* category filter pill (Figma 754:3904): hugs its text, centred; slides up once you scroll; tap it to grow the category list upwards */
-  #fpill{display:block;position:fixed;left:0;right:0;width:max-content;max-width:calc(100% - 36px);margin:0 auto;bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:15;background:rgba(222,222,222,.96);border-radius:23px;padding:4px 18px 6px;transform:translateY(calc(100% + 36px));transition:transform .5s var(--ease),opacity .3s}
-  #fpill.in{transform:none}
-  #fpill.in.out{opacity:0;pointer-events:none}
+  /* Filter and Search pills (Figma 756:8846): side by side 9px apart, centred, 36px above the bottom; they slide up once you scroll.
+     Filter (117×50) hugs its text and grows upwards into the category list when tapped; Search is 65×50 */
+  #pills{display:flex;align-items:flex-end;gap:9px;position:fixed;left:0;right:0;width:max-content;max-width:calc(100% - 36px);margin:0 auto;bottom:max(36px,env(safe-area-inset-bottom,0px));z-index:15;transform:translateY(calc(100% + 72px));transition:transform .5s var(--ease),opacity .3s}
+  #pills.in{transform:none}
+  #pills.in.out{opacity:0;pointer-events:none}
+  #fpill{display:block;min-width:0;border-radius:25px;padding:4px 18px 6px}
   #fpill button{font-size:36px;line-height:36px;text-align:left}
+  #sbtn{display:flex;align-items:center;justify-content:center;flex:none;width:65px;height:50px;padding:0;border-radius:999px}
+  #sbtn svg{display:block}
   .frow{display:flex;justify-content:space-between;gap:18px}
   .fopts{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease)}
   #fpill.open .fopts{grid-template-rows:1fr}
@@ -262,10 +278,10 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
   #fopts button{color:var(--grey)}
   #fopts button.on{color:var(--black)}
   #fopts button:last-child{margin-bottom:18px}
-  @media (prefers-reduced-motion:reduce){#fpill,.fopts{transition:none}}
+  @media (prefers-reduced-motion:reduce){#pills,.fopts{transition:none}}
   /* map (Figma 756:8550): the whole web fits the screen below the Top Nav */
   #v-map{height:auto;min-height:0}
-  #map{height:calc(100svh - 67px);touch-action:pan-y}
+  #map{height:calc(100svh - var(--mnav));touch-action:pan-y}
   /* About and Submit (Figma 756:5432, 756:6387): 36/36px, straight under the Top Nav */
   .big{font-size:36px;line-height:36px}
   #v-about .big+.big{margin-top:36px}
@@ -356,7 +372,7 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
       </form>
     </section>
     <nav id="az" aria-label="Alphabet"></nav>
-    <div id="fpill" hidden><div class="fopts"><div id="fopts" role="group" aria-label="Kategorie"></div></div><div class="frow"><button type="button" id="fbtn" aria-expanded="false" aria-controls="fopts">Filter</button><button type="button" id="fclear" aria-label="Filter entfernen" hidden>×</button></div></div>
+    <div id="pills" hidden><div id="fpill"><div class="fopts"><div id="fopts" role="group" aria-label="Kategorie"></div></div><div class="frow"><button type="button" id="fbtn" aria-expanded="false" aria-controls="fopts">Filter</button><button type="button" id="fclear" aria-label="Filter entfernen" hidden>×</button></div></div><button type="button" id="sbtn" aria-label="Suche"><svg width="28.3453" height="28.3471" viewBox="0 0 28.3453 28.3471" fill="none" aria-hidden="true"><path d="M2.2093 15.9435C2.74721 17.2092 3.52914 18.3565 4.51046 19.32C5.49178 20.2836 6.65327 21.0443 7.9286 21.559C9.20394 22.0736 10.5682 22.332 11.9434 22.3194C13.3185 22.3068 14.6778 22.0234 15.9435 21.4855C17.2092 20.9476 18.3565 20.1657 19.32 19.1844C20.2835 18.203 21.0443 17.0415 21.5589 15.7662C22.0736 14.4909 22.3319 13.1267 22.3193 11.7515C22.3067 10.3763 22.0234 9.01701 21.4855 7.75132C20.9476 6.48562 20.1656 5.33827 19.1843 4.37476C18.203 3.41126 17.0415 2.65048 15.7662 2.13585C14.4908 1.62123 13.1266 1.36284 11.7514 1.37544C10.3762 1.38804 9.01698 1.67138 7.75129 2.20929C6.48559 2.7472 5.33824 3.52913 4.37474 4.51046C3.41124 5.49178 2.65046 6.65327 2.13584 7.92861C1.62122 9.20395 1.36284 10.5682 1.37544 11.9434C1.38804 13.3186 1.67139 14.6778 2.2093 15.9435Z" stroke-width="2.75" stroke-linejoin="round" stroke="currentColor"/><path d="M19.2509 19.2517L27.373 27.3749" stroke-width="2.75" stroke-linejoin="round" stroke="currentColor"/></svg></button></div>
   </main>
   <dialog id="done" aria-labelledby="doneTitle">
     <p id="doneTitle" aria-label="Danke"></p>
@@ -634,7 +650,7 @@ addEventListener("scroll",spy,{passive:true});
 const azEl=$("#az");function azIn(){
   const atFoot=footEl.getBoundingClientRect().top<innerHeight;
   azEl.classList.toggle("in",scrollY>40);azEl.classList.toggle("out",atFoot);
-  fpill.classList.toggle("in",scrollY>40||state.cat!=="All"||fpill.classList.contains("open"));fpill.classList.toggle("out",atFoot);
+  pillsEl.classList.toggle("in",scrollY>40||state.cat!=="All"||fpill.classList.contains("open"));pillsEl.classList.toggle("out",atFoot);
 }
 addEventListener("scroll",azIn,{passive:true});
 /* phones: like iOS, the list bottoms out at its last term. Letters near the end can't reach the top of the screen, so they stop just short of
@@ -740,7 +756,7 @@ menuEl.addEventListener("click",e=>{if(e.target===menuEl||e.target.closest("a"))
 addEventListener("keydown",e=>{if(e.key==="Escape")setMenu(false)});
 
 /* ===== phones: category filter pill ===== */
-const fpill=$("#fpill"),fbtn=$("#fbtn");
+const fpill=$("#fpill"),fbtn=$("#fbtn"),pillsEl=$("#pills");
 $("#fopts").innerHTML=$$("#filters button").map(b=>`<button type="button" data-cat="${b.dataset.cat}">${b.dataset.cat}</button>`).join("");
 function setFilterOpen(open){fpill.classList.toggle("open",open);fbtn.setAttribute("aria-expanded",open);azIn()}
 fbtn.addEventListener("click",()=>setFilterOpen(!fpill.classList.contains("open")));
@@ -768,7 +784,7 @@ const qEl=$("#q"),resEl=$("#results"),veil=$("#veil"),searching=()=>veil.classLi
 let sel=-1,hits=[];
 function hl(text,q){const i=fold(text).indexOf(fold(q));if(i<0)return esc(text);return esc(text.slice(0,i))+"<mark>"+esc(text.slice(i,i+q.length))+"</mark>"+esc(text.slice(i+q.length))}
 function openSearch(){veil.classList.add("on");qEl.setAttribute("aria-expanded","true");runSearch()}
-function closeSearch(clear){veil.classList.remove("on");resEl.innerHTML="";qEl.setAttribute("aria-expanded","false");sel=-1;if(clear)qEl.value="";qEl.blur()}
+function closeSearch(clear){veil.classList.remove("on");document.documentElement.classList.remove("msearch");resEl.innerHTML="";qEl.setAttribute("aria-expanded","false");sel=-1;if(clear)qEl.value="";qEl.blur()}
 function runSearch(){
   const q=qEl.value.trim();sel=-1;
   if(!q){resEl.innerHTML="";hits=[];return}
@@ -787,6 +803,8 @@ function pick(i){
   if(state.open===id)glideToEntry($("#"+id));else toggle(id);
 }
 qEl.addEventListener("focus",openSearch);
+/* phones: the Search pill shows the field under the Top Nav and focuses it (which opens search as above) */
+$("#sbtn").addEventListener("click",()=>{setFilterOpen(false);document.documentElement.classList.add("msearch");qEl.focus()});
 qEl.addEventListener("input",runSearch);
 qEl.addEventListener("keydown",e=>{
   if(e.key==="Escape"){closeSearch(true);return}
@@ -857,7 +875,7 @@ function route(){
   $("#searchCol").style.visibility=glossary&&state.view!=="karte"?"visible":"hidden";
   $("#filters").hidden=!glossary||state.view==="karte";
   $("#legend").hidden=state.view!=="karte";
-  $("#az").hidden=$("#fpill").hidden=state.view!=="liste";
+  $("#az").hidden=$("#pills").hidden=state.view!=="liste";
   $$("#views a").forEach(a=>a.classList.toggle("on",a.dataset.view===state.view));
   $$("nav.col a").forEach(a=>a.classList.toggle("on",a.dataset.sec===(glossary?"liste":state.view)));
   $("#mtitle").textContent={liste:"A–Z",karte:"Map",ueber:"About",vorschlag:"Submit"}[state.view];
