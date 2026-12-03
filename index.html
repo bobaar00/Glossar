@@ -210,11 +210,11 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
   #landing h1,#ldef{font-size:18px;line-height:21px}
   #term{line-height:calc(110 / 111)}
   /* frosted glass (Figma «Mobile / UI / TopNavigation» 770:11279, Filter and Search pills 756:8846): white 2px edge, a soft white highlight from the
-     top left, 12.5px backdrop blur, white wash (65% nav, 45% pills) and a faint grain (Figma's texture redrawn as a small generated noise, overlay 8%) */
+     top left, 12.5px backdrop blur, a wash (65% white on the nav; 4% black on the pills so they show on a white page) and a faint grain (Figma's texture redrawn as a small generated noise, overlay 8%) */
   :root{--mnav:61px;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
   #hdr,#fpill,#sbtn{border:2px solid var(--white);-webkit-backdrop-filter:blur(12.5px);backdrop-filter:blur(12.5px)}
   #hdr::after,#fpill::after,#sbtn::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--grain);mix-blend-mode:overlay;opacity:.08;pointer-events:none}
-  #fpill,#sbtn{position:relative;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)),radial-gradient(115px 92px at 18px 10px,rgba(255,255,255,.98),rgba(255,255,255,.22) 77%,rgba(255,255,255,0))}
+  #fpill,#sbtn{position:relative;background:linear-gradient(rgba(0,0,0,.04),rgba(0,0,0,.04)),radial-gradient(115px 92px at 18px 10px,rgba(255,255,255,.98),rgba(255,255,255,.22) 77%,rgba(255,255,255,0))}
   /* Top Nav, 61px (Figma 770:11279): logo, the current page, menu */
   #hdr{align-items:center;height:var(--mnav);padding:0 16px;background:linear-gradient(rgba(255,255,255,.65),rgba(255,255,255,.65)),radial-gradient(366px 223px at 61px 13px,rgba(255,255,255,.98),rgba(255,255,255,.22) 77%,rgba(255,255,255,0))}
   #hdr .grp{display:contents}
