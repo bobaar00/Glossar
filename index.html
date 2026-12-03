@@ -362,12 +362,11 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
         <button data-cat="Tool">Tool</button>
       </div>
       <div class="col legend" id="legend" hidden aria-label="Verbindungen">
-        <button type="button" data-rel="gen" title="is a type of"><svg width="28" height="8" aria-hidden="true"><path/></svg>Generic</button>
-        <button type="button" data-rel="part" title="is a part of"><svg width="28" height="8" aria-hidden="true"><path/></svg>Partitive</button>
-        <button type="button" data-rel="assoc" title="tool, material, step"><svg width="28" height="8" aria-hidden="true"><path/></svg>Associative</button>
-        <button type="button" data-rel="syn" title="same concept"><svg width="28" height="8" aria-hidden="true"><path/></svg>Synonym</button>
-        <button type="button" data-rel="var" title="abbreviation, spelling"><svg width="28" height="8" aria-hidden="true"><path/></svg>Variant</button>
-        <button type="button" data-rel="equiv" title="other language"><svg width="28" height="8" aria-hidden="true"><path/></svg>Equivalent</button>
+        <button type="button" data-rel="gen" title="is a type of"><svg width="40" height="10" aria-hidden="true"><path/></svg>Generic</button>
+        <button type="button" data-rel="part" title="is a part of"><svg width="40" height="10" aria-hidden="true"><path/></svg>Partitive</button>
+        <button type="button" data-rel="assoc" title="tool, material, step"><svg width="40" height="10" aria-hidden="true"><path/></svg>Associative</button>
+        <button type="button" data-rel="syn" title="same concept"><svg width="40" height="10" aria-hidden="true"><path/></svg>Synonym</button>
+        <button type="button" data-rel="var" title="abbreviation, spelling"><svg width="40" height="10" aria-hidden="true"><path/></svg>Variant</button>
       </div>
       <div class="search" id="searchCol"><label class="sr" for="q">Suche</label><input id="q" type="text" placeholder="Search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="results"><ul id="results" role="listbox" aria-label="Treffer"></ul></div>
       <div class="col lang" aria-label="Sprache">
@@ -724,7 +723,7 @@ const T=[
   ["artist’s book","binding","assoc"],["covering","binding","assoc"],["sewing","binding","assoc"],["full leather binding","half leather binding","assoc"],["rod","full leather binding","assoc"],["paper boards","Bradel binding","assoc"],["paper boards","board","assoc"],["doublure","endpaper","assoc"],["doublure","lining","assoc"],["endband","sewing","assoc"],["cord","sewing","assoc"],["sewing","textblock","assoc"],["tooling","gilding","assoc"],["hand gilding","tooling","assoc"],["inlay","onlay","assoc"],["calfskin","covering","assoc"],["goatskin","covering","assoc"],["pigskin","covering","assoc"],["suede","covering","assoc"],["vellum","covering","assoc"],["parchment","covering","assoc"],["paring","covering","assoc"],["paring","goatskin","assoc"],["slipcase","chemise","assoc"],
   ["calfskin","full leather binding","assoc"],["goatskin","half leather binding","assoc"],["paper boards","half leather binding","assoc"],["paper boards","millimetre binding","assoc"],["covering","board","assoc"],["onlay","tooling","assoc"],["onlay","paring","assoc"],["goatskin","onlay","assoc"],["gilt edges","textblock","assoc"],["spine title","gilding","assoc"],["cold gilding","titling","assoc"],["slipcase","board","assoc"],["hand binding","sewing","assoc"],["leather endband","goatskin","assoc"]
 ];
-/* variants (spelling, abbreviation) in the language shown, keyed by the English term; shown with the other-language equivalent when a term is highlighted. Placeholders */
+/* variants (spelling, abbreviation) in the language shown, keyed by the English term; shown beside a term when it is highlighted. Placeholders */
 const VAR={en:{"artist’s book":["artists’ book"],"millimetre binding":["millimeter binding"],"textblock":["text block"],"gilt edges":["g.e."],"top edge gilt":["t.e.g."],"folio":["fol."]},
   de:{"half leather binding":["Hldr."],"full leather binding":["Ldr."],"paper boards":["Pp."],"codex":["Codex"],"calfskin":["Kalbsleder"],"doublure":["Doublure"],"folio":["Fol."]}};
 const LINKS=[...S.map(([s,t])=>({source:s,target:t,type:"syn"})),...T.map(([s,t,type])=>({source:s,target:t,type}))];
@@ -740,15 +739,14 @@ function mapLabels(){NODES.forEach(n=>n.el.textContent=mapLabel(n));if(mapSel){f
 const baseSize=d=>d.d>=10?62:d.d>=7?41:d.d>=4?27:18;
 const PAD={62:[22,0,6],41:[13,1,4],27:[10,1,4],18:[10,3,4]}; /* side, top, bottom padding */
 /* one line style per relation; all black, red when lit */
-const STY={gen:{w:1.25,kind:"chev"},part:{w:1.5,dash:"8 5"},assoc:{w:2,dash:"0.1 3.99",cap:"round"},syn:{w:1.5},var:{w:1.5,dash:"5 3 0.1 3",cap:"round"},equiv:{w:1.25,kind:"ring"}};
+const STY={gen:{w:2,kind:"chev"},part:{w:2.5,dash:"14 7"},assoc:{w:3,dash:"0.1 6",cap:"round"},syn:{w:2.5},var:{w:2,dash:"9 5 0.1 5",cap:"round"}}; /* chevrons, long dash, round dots, solid, dash-dot */
 const f1=v=>Math.round(v*10)/10;
-/* chevrons and rings are drawn along the line as one path, so they turn red or grey with it */
+/* chevrons are drawn along the line as one path, so they turn red or grey with it */
 function linkD(x1,y1,x2,y2,kind){
   if(!kind)return`M${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}`;
   const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;let d="";
-  if(kind==="chev"){const st=10,a=3;for(let s=st/2;s<L-2;s+=st){const cx=x1+ux*s,cy=y1+uy*s;
+  {const st=14,a=4.5;for(let s=st/2;s<L-2;s+=st){const cx=x1+ux*s,cy=y1+uy*s;
     d+=`M${f1(cx-ux*a-uy*a)} ${f1(cy-uy*a+ux*a)}L${f1(cx)} ${f1(cy)}L${f1(cx-ux*a+uy*a)} ${f1(cy-uy*a-ux*a)}`}}
-  else{const st=9,r=2;for(let s=st/2;s<L-2;s+=st){const cx=x1+ux*s,cy=y1+uy*s;d+=`M${f1(cx+r)} ${f1(cy)}a${r} ${r} 0 1 0 ${-2*r} 0a${r} ${r} 0 1 0 ${2*r} 0`}}
   return d;
 }
 function styleLine(e,type){const t=STY[type];e.setAttribute("fill","none");e.setAttribute("stroke","#000");e.setAttribute("stroke-width",t.w);
@@ -760,11 +758,11 @@ function pill(n,cls){const g=document.createElementNS(NS,"g"),r=document.createE
 /* pills are measured once at full size, then scaled by K, so they can shrink smoothly when the map squashes */
 function measure(n){const f=baseSize(n);n.el.setAttribute("font-size",f);const b=n.el.getBBox(),[px,pt,pb]=PAD[f]||PAD[18];
   n.u={w:b.width+2*px,h:b.height+pt+pb,y:b.y-pt};apply(n)}
-function apply(n){const w=n.u.w*K,h=n.u.h*K;n.el.setAttribute("font-size",f1(baseSize(n)*K));
-  Object.entries({x:f1(-w/2),y:f1(n.u.y*K),width:f1(w),height:f1(h),rx:f1(h/2)}).forEach(([k,v])=>n.bg.setAttribute(k,v));n.w=w+4;n.h=h+4}
+function apply(n){const k=K*(n.s||1),w=n.u.w*k,h=n.u.h*k;n.el.setAttribute("font-size",f1(baseSize(n)*k));
+  Object.entries({x:f1(-w/2),y:f1(n.u.y*k),width:f1(w),height:f1(h),rx:f1(h/2)}).forEach(([k,v])=>n.bg.setAttribute(k,v));n.w=w+4;n.h=h+4}
 NODES.forEach(n=>{const g=pill(n,"node");Object.entries({tabindex:0,role:"button"}).forEach(([k,v])=>g.setAttribute(k,v));
-  n.el.textContent=mapLabel(n);g.__node=n.bg.__node=n;msvg.appendChild(g)});
-const satG=document.createElementNS(NS,"g");satG.id="sat";msvg.appendChild(satG); /* equivalent and variants of the lit term */
+  n.el.textContent=mapLabel(n);n.s=n.st=1;g.__node=n.bg.__node=n;msvg.appendChild(g)});
+const satG=document.createElementNS(NS,"g");satG.id="sat";msvg.appendChild(satG); /* variants of the lit term */
 let sats=[];
 const sim=d3.forceSimulation(NODES)
   .force("link",d3.forceLink(LINKS).id(d=>d.id))
@@ -790,12 +788,13 @@ function sizeMap(alpha=0.8){
   NODES.forEach(measure);
   sim.force("link").distance(l=>DIST[l.type]*Kt).strength(l=>PULL[l.type]);
   sim.force("charge").strength(-760*Kt*Kt*(mobile.matches?.6:1)); /* phones: terms repel less so the web fits one screen */
-  sim.force("collide").radius(d=>Math.max((d.u.h*Kt+4)*.8,(d.u.w*Kt+4)*.36));
+  sim.force("collide").radius(collR);
   const wide=MW>=MH; /* pull harder along the short side */
   sim.force("x",d3.forceX(MW/2).strength(wide?0.03:0.08)).force("y",d3.forceY(MH/2).strength(wide?0.08:0.06)).force("center",d3.forceCenter(MW/2,MH/2));
   sim.alpha(alpha).restart();
   if(hovered)focusMap(hovered);
 }
+const collR=d=>Math.max((d.u.h*Kt*d.st+4)*.8,(d.u.w*Kt*d.st+4)*.36); /* grows with a hovered pill, so it nudges its neighbours */
 /* distance from a pill's centre to its edge in direction (ux,uy) */
 const edge=(n,ux,uy)=>Math.min(Math.abs(ux)>1e-6?n.w/2/Math.abs(ux):1e9,Math.abs(uy)>1e-6?n.h/2/Math.abs(uy):1e9);
 /* satellites fan out on the side away from the term's neighbours */
@@ -811,7 +810,10 @@ function placeSats(){
     s.g.setAttribute("transform",`translate(${f1(s.x)} ${f1(s.y)})`)});
 }
 sim.on("tick",()=>{
-  if(K!==Kt){K+=(Kt-K)*.12;if(Math.abs(Kt-K)<.003)K=Kt;NODES.forEach(apply)} /* pills ease to their new size */
+  let grow=false; /* pills ease to their new size: map squashed, or term hovered */
+  if(K!==Kt){K+=(Kt-K)*.12;if(Math.abs(Kt-K)<.003)K=Kt;grow=true}
+  NODES.forEach(n=>{if(n.s!==n.st){n.s+=(n.st-n.s)*.2;if(Math.abs(n.st-n.s)<.004)n.s=n.st;grow=true}});
+  if(grow)NODES.forEach(apply);
   const keepIn=mobile.matches /* phones: keep each label just inside the edges, using its measured size */
     ?d=>{const p=Math.min(MW/2,d.w/2);d.x=Math.max(p,Math.min(MW-p,d.x));d.y=Math.max(d.h/2,Math.min(MH-d.h/2,d.y))}
     :d=>{const p=Math.min(MW/2,d.w/2+8);d.x=Math.max(p,Math.min(MW-p,d.x));d.y=Math.max(d.h/2+8,Math.min(MH-d.h/2-8,d.y))};
@@ -829,8 +831,7 @@ function paint(termOn,linkOn,red){
 }
 function setSats(en){
   satG.replaceChildren();sats=[];const e=en&&byEn[en];if(!e)return;
-  const eq=state.lang==="de"?e.en:e.de; /* no equivalent pill when both languages share the word (e.g. Chemise) */
-  const items=[...(fold(eq)!==fold(mapLabel({id:en}))?[{label:eq,type:"equiv"}]:[]),...((VAR[state.lang]||{})[en]||[]).map(v=>({label:v,type:"var"}))];
+  const items=((VAR[state.lang]||{})[en]||[]).map(v=>({label:v,type:"var"}));
   items.forEach(it=>{const s={id:en,d:0,type:it.type};const g=pill(s,"satp");s.el.textContent=it.label;
     s.line=styleLine(document.createElementNS(NS,"path"),it.type);s.line.setAttribute("stroke","#ff5514");
     satG.append(s.line,g);measure(s);sats.push(s)});
@@ -840,19 +841,28 @@ function focusMap(en){
   if(!en&&mapSel)en=mapSel; /* leaving a hovered term goes back to the selected one */
   hovered=en;relOn=null;legendMark();
   paint(n=>!en||n.id===en||NB[en]?.has(n.id),l=>!en?1:l.source.id===en||l.target.id===en?2:0,n=>n.id===en);
+  scaleTo(n=>!en?1:n.id===en?1.25:NB[en]?.has(n.id)?1.12:1);
   setSats(en);
 }
+/* the lit term grows a quarter and its neighbours a little; the layout wakes gently so they push other pills aside */
+function scaleTo(f){
+  let ch=false;NODES.forEach(n=>{const t=f(n);if(n.st!==t){n.st=t;ch=true;if(reduce){n.s=t;apply(n)}}});
+  if(ch&&MW){sim.force("collide").radius(collR);if(sim.alpha()<.25)sim.alpha(.25);sim.restart()}
+}
+/* a hovered term holds still under the pointer while its neighbours move */
+let pinned=null;
+function pin(n){if(pinned&&pinned!==dragging)pinned.fx=pinned.fy=null;pinned=n;if(n){n.fx=n.x;n.fy=n.y}}
 /* legend: hovering a relation lights every connection of that kind */
 let relOn=null;
 const legendMark=()=>$$("#legend [data-rel]").forEach(b=>b.classList.toggle("on",b.dataset.rel===relOn));
 function focusRel(type){
   if(!type){focusMap(null);return}
-  hovered=null;setSats(null);relOn=type;legendMark();
+  hovered=null;setSats(null);scaleTo(()=>1);relOn=type;legendMark();
   const ends=new Set();LINKS.forEach(l=>{if(l.type===type){ends.add(l.source.id);ends.add(l.target.id)}});
   paint(n=>ends.has(n.id),l=>l.type===type?2:0,()=>false);
 }
 $$("#legend [data-rel]").forEach(b=>{const t=STY[b.dataset.rel],p=b.querySelector("path");
-  p.setAttribute("d",linkD(1,4,27,4,t.kind));styleLine(p,b.dataset.rel);p.setAttribute("stroke","currentColor");
+  p.setAttribute("d",linkD(2,5,38,5,t.kind));styleLine(p,b.dataset.rel);p.setAttribute("stroke","currentColor");
   b.addEventListener("pointerenter",ev=>{if(!touch(ev))focusRel(b.dataset.rel)});
   b.addEventListener("pointerleave",ev=>{if(!touch(ev))focusRel(null)});
   b.addEventListener("focus",()=>focusRel(b.dataset.rel));
@@ -883,8 +893,8 @@ entryEl.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest(".ro
 addEventListener("keydown",e=>{if(e.key==="Escape"&&mapSel&&state.view==="karte")closeEntry()});
 const pt=ev=>{const r=msvg.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top]};
 const touch=ev=>ev.pointerType==="touch";
-msvg.addEventListener("pointerover",ev=>{const n=ev.target.__node;if(n&&!dragging&&!touch(ev))focusMap(n.id)});
-msvg.addEventListener("pointerout",ev=>{if(ev.target.__node&&!dragging&&!touch(ev))focusMap(null)});
+msvg.addEventListener("pointerover",ev=>{const n=ev.target.__node;if(n&&!dragging&&!touch(ev)){pin(n);focusMap(n.id)}});
+msvg.addEventListener("pointerout",ev=>{if(ev.target.__node&&!dragging&&!touch(ev)){pin(null);focusMap(null)}});
 msvg.addEventListener("focusin",ev=>{const n=ev.target.__node;if(n)focusMap(n.id)});
 msvg.addEventListener("keydown",ev=>{const n=ev.target.__node;if(n&&ev.key==="Enter")openFromMap(n.id)});
 msvg.addEventListener("pointerdown",ev=>{const n=ev.target.__node;if(!n||touch(ev))return;dragging=n;moved=0;msvg.setPointerCapture(ev.pointerId);sim.alphaTarget(0.3).restart();[n.fx,n.fy]=[n.x,n.y];focusMap(n.id)});
