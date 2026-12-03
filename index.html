@@ -82,7 +82,10 @@ button{cursor:pointer}
 #results .alt{color:var(--grey)}
 #results .none{color:var(--grey);cursor:default}
 .lang{width:41px;align-items:flex-end}
-.legend{width:278px;padding:18px 0;display:flex;gap:12px;color:var(--black)}
+.legend{width:278px}
+.legend button{display:flex;align-items:center;gap:8px;color:var(--black)}
+.legend svg{flex:none;overflow:visible}
+.legend .on{color:var(--red)}
 
 /* ---------- list ---------- */
 main{padding-top:var(--hdr)}
@@ -129,7 +132,15 @@ html.reveal #v-list .entry.seen{opacity:1;transform:none}
 #v-map{height:calc(100vh - var(--hdr));min-height:560px;padding:0 18px}
 #map{width:100%;height:100%;display:block}
 #map{touch-action:none}
-#map text{cursor:grab;font-family:var(--font);user-select:none}
+#map .node{cursor:grab;outline:none}
+#map text{font-family:var(--font);user-select:none;-webkit-user-select:none;pointer-events:none}
+#map .node rect{fill:var(--mist)}
+#map .node:focus-visible rect{stroke:var(--red);stroke-width:2}
+#sat{pointer-events:none}
+#sat>*{animation:satIn .25s ease both}
+#sat .satp rect{fill:var(--white);stroke:var(--red);stroke-width:1}
+@keyframes satIn{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){#sat>*{animation:none}}
 
 /* ---------- about & submit ---------- */
 .big{font-size:68px;line-height:68px;margin:0 0 72px}
@@ -183,6 +194,7 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
    only on devices that really hover (mouse, trackpad): on touch screens a tap would leave the hover colour stuck on */
 @media (hover:hover){
   .col button:hover,.col a:hover{color:var(--black)}
+  .legend button:hover{color:var(--red)}
   .search:hover input::placeholder{color:var(--black)}
   #results li:hover{text-decoration:underline;text-underline-offset:3px}
   #results li[data-i]:hover::after{opacity:1;transform:none}
@@ -345,9 +357,13 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
         <button data-cat="Technique">Technique</button>
         <button data-cat="Tool">Tool</button>
       </div>
-      <div class="legend" id="legend" hidden>
-        <span><svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" stroke="currentColor" stroke-width="1.5"/></svg> Synonym</span>
-        <span><svg width="28" height="8" aria-hidden="true"><line x1="1" y1="4" x2="27" y2="4" stroke="currentColor" stroke-width="2" stroke-dasharray="0.1 3.99" stroke-linecap="round"/></svg> Related</span>
+      <div class="col legend" id="legend" hidden aria-label="Verbindungen">
+        <button type="button" data-rel="gen" title="is a type of"><svg width="28" height="8" aria-hidden="true"><path/></svg>Generic</button>
+        <button type="button" data-rel="part" title="is a part of"><svg width="28" height="8" aria-hidden="true"><path/></svg>Partitive</button>
+        <button type="button" data-rel="assoc" title="tool, material, step"><svg width="28" height="8" aria-hidden="true"><path/></svg>Associative</button>
+        <button type="button" data-rel="syn" title="same concept"><svg width="28" height="8" aria-hidden="true"><path/></svg>Synonym</button>
+        <button type="button" data-rel="var" title="abbreviation, spelling"><svg width="28" height="8" aria-hidden="true"><path/></svg>Variant</button>
+        <button type="button" data-rel="equiv" title="other language"><svg width="28" height="8" aria-hidden="true"><path/></svg>Equivalent</button>
       </div>
       <div class="search" id="searchCol"><label class="sr" for="q">Suche</label><input id="q" type="text" placeholder="Search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="results"><ul id="results" role="listbox" aria-label="Treffer"></ul></div>
       <div class="col lang" aria-label="Sprache">
@@ -697,8 +713,17 @@ addEventListener("resize",overscrollColour);
 /* ===== map (live force layout, same behaviour as the term web page) ===== */
 const NS="http://www.w3.org/2000/svg";
 const S=[["endpaper","endleaf"],["parchment","vellum"],["titling","spine title"],["endband","leather endband"],["gilt edges","top edge gilt"]];
-const R=[["binding","hand binding"],["binding","Bradel binding"],["binding","French-style leather binding"],["binding","full leather binding"],["binding","half leather binding"],["binding","millimetre binding"],["binding","artist’s book"],["binding","covering"],["binding","sewing"],["French-style leather binding","full French-style leather binding"],["full French-style leather binding","full leather binding"],["full leather binding","half leather binding"],["full leather binding","rod"],["Bradel binding","millimetre binding"],["Bradel binding","paper boards"],["paper boards","board"],["board","front board"],["board","bevel"],["board","doublure"],["endpaper","flyleaf"],["endleaf","flyleaf"],["endpaper","doublure"],["doublure","lining"],["lining","spine"],["spine","spine title"],["spine","spine inlay"],["spine","cord"],["spine","endband"],["spine","textblock"],["endband","sewing"],["sewing","cord"],["sewing","textblock"],["textblock","codex"],["codex","folio"],["codex","artist’s book"],["gilding","hand gilding"],["gilding","cold gilding"],["gilding","gilt edges"],["gilding","tooling"],["hand gilding","tooling"],["tooling","titling"],["inlay","onlay"],["inlay","spine inlay"],["covering","calfskin"],["covering","goatskin"],["covering","pigskin"],["covering","suede"],["covering","vellum"],["covering","parchment"],["goatskin","Oasis goatskin"],["paring","covering"],["paring","goatskin"],["chemise","paper chemise"],["chemise","slipcase"],["chemise","flap"],["flap","paper chemise"]];
-const LINKS=[...S.map(([s,t])=>({source:s,target:t,syn:true})),...R.map(([s,t])=>({source:s,target:t,syn:false}))];
+/* typed relations, [a, b, type]: gen = a is a type of b (chevrons point to b), part = a is part of b, assoc = tool, material or step. Placeholders until checked by a specialist */
+const T=[
+  ["hand binding","binding","gen"],["Bradel binding","binding","gen"],["French-style leather binding","binding","gen"],["full leather binding","binding","gen"],["half leather binding","binding","gen"],["paper boards","binding","gen"],["millimetre binding","Bradel binding","gen"],["full French-style leather binding","French-style leather binding","gen"],["full French-style leather binding","full leather binding","gen"],["front board","board","gen"],["artist’s book","codex","gen"],["hand gilding","gilding","gen"],["cold gilding","gilding","gen"],["gilt edges","gilding","gen"],["titling","tooling","gen"],["spine inlay","inlay","gen"],["Oasis goatskin","goatskin","gen"],["paper chemise","chemise","gen"],
+  ["bevel","board","part"],["doublure","board","part"],["board","binding","part"],["spine","binding","part"],["endpaper","binding","part"],["flyleaf","endpaper","part"],["flyleaf","endleaf","part"],["lining","spine","part"],["spine title","spine","part"],["spine inlay","spine","part"],["cord","spine","part"],["endband","spine","part"],["spine","textblock","part"],["textblock","codex","part"],["folio","codex","part"],["folio","textblock","part"],["flap","chemise","part"],["flap","paper chemise","part"],
+  ["artist’s book","binding","assoc"],["covering","binding","assoc"],["sewing","binding","assoc"],["full leather binding","half leather binding","assoc"],["rod","full leather binding","assoc"],["paper boards","Bradel binding","assoc"],["paper boards","board","assoc"],["doublure","endpaper","assoc"],["doublure","lining","assoc"],["endband","sewing","assoc"],["cord","sewing","assoc"],["sewing","textblock","assoc"],["tooling","gilding","assoc"],["hand gilding","tooling","assoc"],["inlay","onlay","assoc"],["calfskin","covering","assoc"],["goatskin","covering","assoc"],["pigskin","covering","assoc"],["suede","covering","assoc"],["vellum","covering","assoc"],["parchment","covering","assoc"],["paring","covering","assoc"],["paring","goatskin","assoc"],["slipcase","chemise","assoc"],
+  ["calfskin","full leather binding","assoc"],["goatskin","half leather binding","assoc"],["paper boards","half leather binding","assoc"],["paper boards","millimetre binding","assoc"],["covering","board","assoc"],["onlay","tooling","assoc"],["onlay","paring","assoc"],["goatskin","onlay","assoc"],["gilt edges","textblock","assoc"],["spine title","gilding","assoc"],["cold gilding","titling","assoc"],["slipcase","board","assoc"],["hand binding","sewing","assoc"],["leather endband","goatskin","assoc"]
+];
+/* variants (spelling, abbreviation) in the language shown, keyed by the English term; shown with the other-language equivalent when a term is highlighted. Placeholders */
+const VAR={en:{"artist’s book":["artists’ book"],"millimetre binding":["millimeter binding"],"textblock":["text block"],"gilt edges":["g.e."],"top edge gilt":["t.e.g."],"folio":["fol."]},
+  de:{"half leather binding":["Hldr."],"full leather binding":["Ldr."],"paper boards":["Pp."],"codex":["Codex"],"calfskin":["Kalbsleder"],"doublure":["Doublure"],"folio":["Fol."]}};
+const LINKS=[...S.map(([s,t])=>({source:s,target:t,type:"syn"})),...T.map(([s,t,type])=>({source:s,target:t,type}))];
 const DEG={},NB={};
 LINKS.forEach(({source:a,target:b})=>{DEG[a]=(DEG[a]||0)+1;DEG[b]=(DEG[b]||0)+1;(NB[a]=NB[a]||new Set).add(b);(NB[b]=NB[b]||new Set).add(a)});
 const NODES=Object.keys(DEG).map(id=>({id,d:DEG[id]}));
@@ -707,19 +732,42 @@ let MW=0,MH=0,K=1,hovered=null,dragging=null,moved=0;
 /* map labels follow the En/De switch; node ids stay English */
 const mapLabel=n=>state.lang==="de"&&byEn[n.id]?byEn[n.id].de:n.id;
 function mapLabels(){NODES.forEach(n=>n.el.textContent=mapLabel(n));if(MW)sizeMap()}
-const baseSize=d=>d.d>=7?68:d.d>=5?45:d.d>=3?30:20;
+/* term pills (Figma Word map v2, 761:8909): #f4f4f4 pill, #111 text; four sizes by number of connections */
+const baseSize=d=>d.d>=10?62:d.d>=7?41:d.d>=4?27:18;
+const PAD={62:[22,0,6],41:[13,1,4],27:[10,1,4],18:[10,3,4]}; /* side, top, bottom padding */
 const fsz=d=>Math.round(baseSize(d)*K);
-/* lines as in Figma Group 4 (582:10615): black; synonyms solid 1.5px, related terms 2px round dots about 4px apart */
-const lineEls=LINKS.map(l=>{const e=document.createElementNS(NS,"line");e.setAttribute("stroke","#000");e.setAttribute("stroke-width",l.syn?1.5:2);if(!l.syn){e.setAttribute("stroke-dasharray","0.1 3.99");e.setAttribute("stroke-linecap","round")}msvg.appendChild(e);return e});
-NODES.forEach(n=>{const t=document.createElementNS(NS,"text");
-  Object.entries({"text-anchor":"middle","dominant-baseline":"central",fill:"#000",stroke:"#fff","stroke-width":4,"paint-order":"stroke",tabindex:0,role:"button"}).forEach(([k,v])=>t.setAttribute(k,v));
-  t.textContent=mapLabel(n);n.el=t;t.__node=n;msvg.appendChild(t)});
+/* one line style per relation; all black, red when lit */
+const STY={gen:{w:1.25,kind:"chev"},part:{w:1.5,dash:"8 5"},assoc:{w:2,dash:"0.1 3.99",cap:"round"},syn:{w:1.5},var:{w:1.5,dash:"5 3 0.1 3",cap:"round"},equiv:{w:1.25,kind:"ring"}};
+const f1=v=>Math.round(v*10)/10;
+/* chevrons and rings are drawn along the line as one path, so they turn red or grey with it */
+function linkD(x1,y1,x2,y2,kind){
+  if(!kind)return`M${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}`;
+  const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;let d="";
+  if(kind==="chev"){const st=10,a=3;for(let s=st/2;s<L-2;s+=st){const cx=x1+ux*s,cy=y1+uy*s;
+    d+=`M${f1(cx-ux*a-uy*a)} ${f1(cy-uy*a+ux*a)}L${f1(cx)} ${f1(cy)}L${f1(cx-ux*a+uy*a)} ${f1(cy-uy*a-ux*a)}`}}
+  else{const st=9,r=2;for(let s=st/2;s<L-2;s+=st){const cx=x1+ux*s,cy=y1+uy*s;d+=`M${f1(cx+r)} ${f1(cy)}a${r} ${r} 0 1 0 ${-2*r} 0a${r} ${r} 0 1 0 ${2*r} 0`}}
+  return d;
+}
+function styleLine(e,type){const t=STY[type];e.setAttribute("fill","none");e.setAttribute("stroke","#000");e.setAttribute("stroke-width",t.w);
+  if(t.dash)e.setAttribute("stroke-dasharray",t.dash);if(t.cap)e.setAttribute("stroke-linecap",t.cap);if(t.kind)e.setAttribute("stroke-linejoin","round");return e}
+const lineEls=LINKS.map(l=>{const e=styleLine(document.createElementNS(NS,"path"),l.type);msvg.appendChild(e);return e});
+function pill(n,cls){const g=document.createElementNS(NS,"g"),r=document.createElementNS(NS,"rect"),t=document.createElementNS(NS,"text");
+  g.setAttribute("class",cls);Object.entries({"text-anchor":"middle","dominant-baseline":"central",fill:"#111"}).forEach(([k,v])=>t.setAttribute(k,v));
+  g.append(r,t);n.g=g;n.bg=r;n.el=t;return g}
+function measure(n,size){n.el.setAttribute("font-size",size);const b=n.el.getBBox(),[px,pt,pb]=(PAD[baseSize(n)]||PAD[18]).map(v=>v*K);
+  const w=b.width+2*px,h=b.height+pt+pb;Object.entries({x:-w/2,y:b.y-pt,width:w,height:h,rx:h/2}).forEach(([k,v])=>n.bg.setAttribute(k,v));n.w=w+4;n.h=h+4}
+NODES.forEach(n=>{const g=pill(n,"node");Object.entries({tabindex:0,role:"button"}).forEach(([k,v])=>g.setAttribute(k,v));
+  n.el.textContent=mapLabel(n);g.__node=n.bg.__node=n;msvg.appendChild(g)});
+const satG=document.createElementNS(NS,"g");satG.id="sat";msvg.appendChild(satG); /* equivalent and variants of the lit term */
+let sats=[];
 const sim=d3.forceSimulation(NODES)
-  .force("link",d3.forceLink(LINKS).id(d=>d.id).strength(0.7))
+  .force("link",d3.forceLink(LINKS).id(d=>d.id))
   .force("charge",d3.forceManyBody())
   .force("collide",d3.forceCollide().iterations(3))
   .stop();
-/* phones: the web is dense on a narrow screen, so any two labels that overlap are pushed apart the shorter way, sideways or up and down */
+/* connections decide position: synonyms sit closest, then types and parts, associations furthest and loosest */
+const DIST={syn:70,gen:95,part:100,assoc:135},PULL={syn:.9,gen:.7,part:.7,assoc:.35};
+/* any two pills that overlap are pushed apart the shorter way, sideways or up and down */
 function noOverlap(){
   for(let i=0;i<NODES.length;i++)for(let j=i+1;j<NODES.length;j++){
     const a=NODES[i],b=NODES[j],dx=b.x-a.x,dy=b.y-a.y,ox=(a.w+b.w)/2-Math.abs(dx),oy=(a.h+b.h)/2-Math.abs(dy);
@@ -731,31 +779,74 @@ function sizeMap(){
   const r=msvg.getBoundingClientRect();if(!r.width||!r.height)return;
   MW=r.width;MH=r.height;msvg.setAttribute("viewBox",`0 0 ${MW} ${MH}`);
   K=mobile.matches?.7:Math.max(0.55,Math.min(1.25,Math.sqrt((MW*MH)/(1440*730))));
-  NODES.forEach(n=>{n.el.setAttribute("font-size",fsz(n));const b=n.el.getBBox();n.w=b.width+6;n.h=b.height});
-  sim.force("link").distance(l=>(l.syn?90:140)*K);
-  sim.force("charge").strength(-950*K*K*(mobile.matches?.5:1)); /* phones: terms repel less so the web fits one screen */
-  sim.force("collide").radius(d=>Math.max(fsz(d)*1.2,mapLabel(d).length*fsz(d)*0.29));
+  NODES.forEach(n=>measure(n,fsz(n)));
+  sim.force("link").distance(l=>DIST[l.type]*K).strength(l=>PULL[l.type]);
+  sim.force("charge").strength(-760*K*K*(mobile.matches?.6:1)); /* phones: terms repel less so the web fits one screen */
+  sim.force("collide").radius(d=>Math.max(d.h*.8,d.w*.36));
   const wide=MW>=MH; /* pull harder along the short side */
   sim.force("x",d3.forceX(MW/2).strength(wide?0.03:0.08)).force("y",d3.forceY(MH/2).strength(wide?0.08:0.06)).force("center",d3.forceCenter(MW/2,MH/2));
   sim.alpha(0.8).restart();
+  if(hovered)focusMap(hovered);
+}
+/* distance from a pill's centre to its edge in direction (ux,uy) */
+const edge=(n,ux,uy)=>Math.min(Math.abs(ux)>1e-6?n.w/2/Math.abs(ux):1e9,Math.abs(uy)>1e-6?n.h/2/Math.abs(uy):1e9);
+/* satellites fan out on the side away from the term's neighbours */
+function placeSats(){
+  if(!sats.length)return;const n=NODES.find(x=>x.id===hovered);if(!n)return;
+  const nb=[...(NB[n.id]||[])].map(id=>NODES.find(x=>x.id===id)).filter(Boolean);
+  const cx=nb.length?nb.reduce((s,m)=>s+m.x,0)/nb.length:MW/2,cy=nb.length?nb.reduce((s,m)=>s+m.y,0)/nb.length:MH/2;
+  let base=Math.atan2(n.y-cy,n.x-cx);if(Math.hypot(n.y-cy,n.x-cx)<1)base=-Math.PI/2;
+  sats.forEach((s,i)=>{const a=base+(i-(sats.length-1)/2)*0.75,ux=Math.cos(a),uy=Math.sin(a),e0=edge(n,ux,uy),e1=edge(s,ux,uy),R=e0+46*K+e1;
+    s.x=Math.max(s.w/2,Math.min(MW-s.w/2,n.x+ux*R));s.y=Math.max(s.h/2,Math.min(MH-s.h/2,n.y+uy*R));
+    const dx=s.x-n.x,dy=s.y-n.y,L=Math.hypot(dx,dy)||1,vx=dx/L,vy=dy/L,a0=edge(n,vx,vy),a1=edge(s,vx,vy);
+    s.line.setAttribute("d",L>a0+a1?linkD(n.x+vx*a0,n.y+vy*a0,s.x-vx*a1,s.y-vy*a1,STY[s.type].kind):"");
+    s.g.setAttribute("transform",`translate(${f1(s.x)} ${f1(s.y)})`)});
 }
 sim.on("tick",()=>{
   const keepIn=mobile.matches /* phones: keep each label just inside the edges, using its measured size */
     ?d=>{const p=Math.min(MW/2,d.w/2);d.x=Math.max(p,Math.min(MW-p,d.x));d.y=Math.max(d.h/2,Math.min(MH-d.h/2,d.y))}
-    :d=>{const f=fsz(d),p=Math.min(MW/2,mapLabel(d).length*f*0.3+16);d.x=Math.max(p,Math.min(MW-p,d.x));d.y=Math.max(f+8,Math.min(MH-f-8,d.y))};
-  if(mobile.matches)for(let k=0;k<6;k++){noOverlap();NODES.forEach(keepIn)} /* labels pushed against an edge push their neighbours away instead */
+    :d=>{const p=Math.min(MW/2,d.w/2+8);d.x=Math.max(p,Math.min(MW-p,d.x));d.y=Math.max(d.h/2+8,Math.min(MH-d.h/2-8,d.y))};
+  if(sim.alpha()<0.3)for(let k=0;k<(mobile.matches?6:3);k++){noOverlap();NODES.forEach(keepIn)} /* once the web has untangled, pills stop overlapping; those pushed against an edge push their neighbours away instead */
   NODES.forEach(keepIn);
-  LINKS.forEach((l,i)=>{const e=lineEls[i];e.setAttribute("x1",l.source.x);e.setAttribute("y1",l.source.y);e.setAttribute("x2",l.target.x);e.setAttribute("y2",l.target.y)});
-  NODES.forEach(n=>{n.el.setAttribute("x",n.x);n.el.setAttribute("y",n.y)});
+  LINKS.forEach((l,i)=>lineEls[i].setAttribute("d",linkD(l.source.x,l.source.y,l.target.x,l.target.y,STY[l.type].kind)));
+  NODES.forEach(n=>n.g.setAttribute("transform",`translate(${f1(n.x)} ${f1(n.y)})`));
+  placeSats();
 });
-function focusMap(en){
-  hovered=en;
-  NODES.forEach(n=>{const e=byEn[n.id],shown=!e||visible(e),lit=!en||n.id===en||NB[en]?.has(n.id);
-    /* hover (Figma 582:10617): hovered term red, its neighbours black, everything else grey */
-    n.el.setAttribute("fill",n.id===en?"#ff5514":lit?"#000":"#989898");
-    n.el.setAttribute("fill-opacity",shown?1:.18)});
-  LINKS.forEach((l,i)=>{const on=!en||l.source.id===en||l.target.id===en;lineEls[i].setAttribute("stroke",on?"#000":"#989898");lineEls[i].setAttribute("stroke-opacity",on?1:.6)});
+/* colours: lit term red, its connections red, its neighbours black, everything else grey */
+function paint(termOn,linkOn,red){
+  NODES.forEach(n=>{const e=byEn[n.id],shown=!e||visible(e);
+    n.el.setAttribute("fill",red(n)?"#ff5514":termOn(n)?"#111":"#989898");n.el.setAttribute("fill-opacity",shown?1:.18)});
+  LINKS.forEach((l,i)=>{const on=linkOn(l);lineEls[i].setAttribute("stroke",on===2?"#ff5514":on?"#000":"#989898");lineEls[i].setAttribute("stroke-opacity",on?1:.6)});
 }
+function setSats(en){
+  satG.replaceChildren();sats=[];const e=en&&byEn[en];if(!e)return;
+  const items=[{label:state.lang==="de"?e.en:e.de,type:"equiv"},...((VAR[state.lang]||{})[en]||[]).map(v=>({label:v,type:"var"}))];
+  items.forEach(it=>{const s={id:en,d:0,type:it.type};const g=pill(s,"satp");s.el.textContent=it.label;
+    s.line=styleLine(document.createElementNS(NS,"path"),it.type);s.line.setAttribute("stroke","#ff5514");
+    satG.append(s.line,g);measure(s,fsz({d:0}));sats.push(s)});
+  placeSats();
+}
+function focusMap(en){
+  hovered=en;relOn=null;legendMark();
+  paint(n=>!en||n.id===en||NB[en]?.has(n.id),l=>!en?1:l.source.id===en||l.target.id===en?2:0,n=>n.id===en);
+  setSats(en);
+}
+/* legend: hovering a relation lights every connection of that kind */
+let relOn=null;
+const legendMark=()=>$$("#legend [data-rel]").forEach(b=>b.classList.toggle("on",b.dataset.rel===relOn));
+function focusRel(type){
+  if(!type){focusMap(null);return}
+  hovered=null;setSats(null);relOn=type;legendMark();
+  const ends=new Set();LINKS.forEach(l=>{if(l.type===type){ends.add(l.source.id);ends.add(l.target.id)}});
+  paint(n=>ends.has(n.id),l=>l.type===type?2:0,()=>false);
+}
+$$("#legend [data-rel]").forEach(b=>{const t=STY[b.dataset.rel],p=b.querySelector("path");
+  p.setAttribute("d",linkD(1,4,27,4,t.kind));styleLine(p,b.dataset.rel);p.setAttribute("stroke","currentColor");
+  b.addEventListener("pointerenter",ev=>{if(!touch(ev))focusRel(b.dataset.rel)});
+  b.addEventListener("pointerleave",ev=>{if(!touch(ev))focusRel(null)});
+  b.addEventListener("focus",()=>focusRel(b.dataset.rel));
+  b.addEventListener("blur",()=>focusRel(null));
+  b.addEventListener("click",()=>focusRel(b.dataset.rel))});
 function openFromMap(en){const e=byEn[en];if(!e)return;state.cat="All";state.open=e.id;jump=e.id;location.hash="liste"}
 const pt=ev=>{const r=msvg.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top]};
 const touch=ev=>ev.pointerType==="touch";

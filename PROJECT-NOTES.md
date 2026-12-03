@@ -16,6 +16,7 @@ Use the Figma connector to read designs. File "Glossary", file key `8cvCWqVFKlRc
 | A–Z list | Desktop / Words | 465:4382 |
 | Entry (closed / hover / open) | Entry component | 488:1627 |
 | Map | Map frame | 582:8874 |
+| Map term pills (v2) | Word map, Property 1=Default v2 | 761:8909 |
 | About | Desktop / About2 | 582:8548 |
 | Submit | Desktop / Submit 3 | 620:2530 |
 | Search | UI / Search | 554:6491 |
@@ -54,7 +55,7 @@ When Aaron shares a Figma link or says a frame has changed: read that frame, com
 ## Views
 - **Landing:** term and definition type in together, orange caret; click enters the site.
 - **A–Z list:** hover turns the row red; click opens the entry with icon and En/De/Fr blocks. A–Z pill slides in once you scroll, sticks 36px above the window bottom, and rests at the end of the list (Figma 665:3111); eased scrolling.
-- **Map:** live force-directed term web; text size by number of connections (68/45/30/20px); hover highlights neighbours; click opens the entry.
+- **Map:** live force-directed term web in #f4f4f4 pills (Figma 761:8909); size by number of connections (62/41/27/18px). Six relation types, each with its own line: Generic «is a type of» (chevrons pointing to the broader term), Partitive «is a part of» (long dash), Associative «tool, material, step» (dots), Synonym (solid), Variant «abbreviation, spelling» (dash-dot), Equivalent «other language» (small rings). The type sets how close and how tightly linked terms sit. Hovering a term turns it and all its connections red, neighbours black, the rest grey, and shows its other-language equivalent and any variants as small red-outlined pills beside it. Hovering a legend item lights every connection of that type. Click opens the entry.
 - **Search:** clicking it whitens the page (96% white) and shows live results under the field, matched letters on a red background.
 - **About** follows Figma "Desktop / About2"; **Submit** follows "Desktop / Submit 3".
 - **Footer:** red; the page background turns red once the footer is in view, so overscroll never shows white.
@@ -124,3 +125,4 @@ Add new decisions below with the date.
 - 2026-12-03: Filter and Search pills (756:8846) use a 4% black wash instead of 45% white, so they show clearly on a white page; edge, highlight, blur and grain unchanged.
 - 2026-12-03: Filter and Search pills roll up from below the screen at full opacity (no fade in), on the same ease as the list rows and a touch quicker: 0.6s against the rows' 0.7s rise (was 0.5s, which felt too fast). A brief try at fading them in like the rows was dropped. They still fade out quickly (0.3s) at the footer and while search is open.
 - 2026-12-03: Cross-browser pass. Hover colours only on devices that hover (fixes terms staying red after a tap on phones). The eased page glide stops for touch, scroll keys and the scrollbar as well as the wheel (it used to fight a finger on phones). Screen heights use svh with vh fallback (footer and search results no longer slip under the iOS toolbar). Safari prefix for hyphens; list terms hyphenate in the language shown. Reduced motion is followed live and now also covers row reveals, the faded terms, «See synonyms» arrow and form fields. See «Browser support» above.
+- 2026-12-03: Map restyled and rewired. Terms sit in #f4f4f4 pills with #111 text at the Figma sizes (Word map v2, 761:8909); labels in the sketch that differ from the database (e.g. «leather binding», «chemise paper») were not copied, the database names stay. Links are now typed (generic, partitive, associative, synonym) and grew from 61 to 79; 18 new links and all type assignments are placeholders until checked by a specialist. Equivalent (the En/De pair) and Variant (spelling, abbreviation, e.g. «artists’ book», «Hldr.») appear only when a term is highlighted, so they do not crowd the web; variants are placeholders. Each type has its own line style and pull; hover turns connections red (was black); the legend is a six-item column you can hover, and is still hidden on phones. Pills are kept from overlapping at every size once the web has settled.
