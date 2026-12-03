@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 210">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: none;
+      }
+
+      .cls-1, .cls-2, .cls-3, .cls-4 {
+        stroke: #000;
+        stroke-miterlimit: 10;
+        stroke-width: .5px;
+      }
+
+      .cls-1, .cls-2, .cls-4 {
+        stroke-linecap: round;
+      }
+
+      .cls-2, .cls-3 {
+        fill: #fff;
+      }
+
+      .cls-4 {
+        fill: #ff5514;
+      }
+    </style>
+  </defs>
+  <g>
+    <g>
+      <polyline class="cls-2" points="1.74 101.6 1.74 101.6 0 102.59 0 104.51 119.94 174.21 210 122.22 210 120.3 208.03 119.16"/>
+      <polyline class="cls-2" points="0 102.59 119.94 172.29 210 120.3"/>
+    </g>
+    <polyline class="cls-1" points="0 100.58 119.71 170.15 210 118.02 208.67 117.09"/>
+    <polyline class="cls-1" points="0 98.88 119.71 168.45 210 116.32 208.58 115.44"/>
+    <polyline class="cls-1" points="0 97.18 119.71 166.75 210 114.62 208.73 113.65"/>
+    <polyline class="cls-1" points="0 95.48 119.71 165.04 210 112.92 208.58 112.03"/>
+    <polyline class="cls-1" points="0 93.77 119.71 163.34 210 111.21 208.73 110.24"/>
+    <polyline class="cls-1" points="0 92.07 119.71 161.64 210 109.51 208.41 108.31"/>
+    <g>
+      <polygon class="cls-3" points="207.81 104.19 90.06 35.77 1.25 87.04 0 87.76 0 89.68 119.94 159.38 210 107.39 210 105.47 207.81 104.19"/>
+      <polyline class="cls-3" points="0 87.76 119.94 157.46 210 105.47"/>
+    </g>
+    <polygon class="cls-3" points="119.94 174.21 0 104.72 0 87.76 119.94 157.46 119.94 174.21"/>
+  </g>
+  <line class="cls-2" x1="119.94" y1="159.05" x2="119.94" y2="157.13"/>
+  <line class="cls-2" x1="119.94" y1="173.87" x2="119.94" y2="171.95"/>
+  <polygon class="cls-4" points="119.94 173.87 .06 104.42 .06 87.47 119.94 157.13 119.94 173.87"/>
+</svg>
