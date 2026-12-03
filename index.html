@@ -129,7 +129,7 @@ html.reveal #v-list .entry.seen{opacity:1;transform:none}
 #az button.on{color:var(--black)}
 
 /* ---------- map ---------- */
-#v-map{height:calc(100vh - var(--hdr));min-height:560px;padding:0 18px}
+#v-map{height:calc(100vh - var(--hdr));min-height:560px;padding:0 18px;position:relative}
 #map{width:100%;height:100%;display:block}
 #map{touch-action:none}
 #map .node{cursor:grab;outline:none}
@@ -140,7 +140,11 @@ html.reveal #v-list .entry.seen{opacity:1;transform:none}
 #sat>*{animation:satIn .25s ease both}
 #sat .satp rect{fill:var(--white);stroke:var(--red);stroke-width:1}
 @keyframes satIn{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){#sat>*{animation:none}}
+/* selected term (Figma 774:11925 → 774:12082): its entry slides up from the bottom, as tall as its content, and the map squashes into the space above */
+#mapEntry{position:absolute;left:18px;right:18px;padding:18px 0 36px;background:var(--white);transition:top .7s var(--ease)}
+#mapEntry .entry{padding:0;animation:entryIn .7s var(--ease) both}
+@keyframes entryIn{from{opacity:0;transform:translateY(24px)}}
+@media (prefers-reduced-motion:reduce){#sat>*,#mapEntry .entry{animation:none}#mapEntry{transition:none}}
 
 /* ---------- about & submit ---------- */
 .big{font-size:68px;line-height:68px;margin:0 0 72px}
@@ -384,7 +388,7 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
 
   <main>
     <section id="v-list" aria-label="Begriffe von A bis Z"></section>
-    <section id="v-map" hidden aria-label="Karte der Begriffe"><svg id="map" role="group" aria-label="Netz der Begriffe; Schriftgrösse zeigt die Anzahl Verbindungen"></svg></section>
+    <section id="v-map" hidden aria-label="Karte der Begriffe"><svg id="map" role="group" aria-label="Netz der Begriffe; Schriftgrösse zeigt die Anzahl Verbindungen"></svg><div id="mapEntry" hidden></div></section>
     <section id="v-about" lang="de" hidden>
       <p class="big">Diese Terminologie&shy;datenbank sammelt die Fachsprache rund um Buch und Buchbinden: Begriffe aus Handwerk, Buchkunst und Restaurierung, auf Deutsch, Englisch und Französisch, jeweils mit Synonymen, verwandten Begriffen und Quellen.</p>
       <p class="big">Sie richtet sich an Buchbinderinnen und Buchbinder, Restauratorinnen, Sammler und Übersetzerinnen. Fehlt ein Begriff? Über «<a href="#vorschlag">Submit</a>» können Sie ihn vorschlagen.</p>
@@ -728,14 +732,13 @@ const DEG={},NB={};
 LINKS.forEach(({source:a,target:b})=>{DEG[a]=(DEG[a]||0)+1;DEG[b]=(DEG[b]||0)+1;(NB[a]=NB[a]||new Set).add(b);(NB[b]=NB[b]||new Set).add(a)});
 const NODES=Object.keys(DEG).map(id=>({id,d:DEG[id]}));
 const msvg=$("#map");
-let MW=0,MH=0,K=1,hovered=null,dragging=null,moved=0;
+let MW=0,MH=0,K=1,Kt=1,kReady=false,hovered=null,dragging=null,moved=0,mapSel=null,mapT=null;
 /* map labels follow the En/De switch; node ids stay English */
 const mapLabel=n=>state.lang==="de"&&byEn[n.id]?byEn[n.id].de:n.id;
-function mapLabels(){NODES.forEach(n=>n.el.textContent=mapLabel(n));if(MW)sizeMap()}
+function mapLabels(){NODES.forEach(n=>n.el.textContent=mapLabel(n));if(mapSel){fillEntry();placeEntry()}else if(MW)sizeMap()}
 /* term pills (Figma Word map v2, 761:8909): #f4f4f4 pill, #111 text; four sizes by number of connections */
 const baseSize=d=>d.d>=10?62:d.d>=7?41:d.d>=4?27:18;
 const PAD={62:[22,0,6],41:[13,1,4],27:[10,1,4],18:[10,3,4]}; /* side, top, bottom padding */
-const fsz=d=>Math.round(baseSize(d)*K);
 /* one line style per relation; all black, red when lit */
 const STY={gen:{w:1.25,kind:"chev"},part:{w:1.5,dash:"8 5"},assoc:{w:2,dash:"0.1 3.99",cap:"round"},syn:{w:1.5},var:{w:1.5,dash:"5 3 0.1 3",cap:"round"},equiv:{w:1.25,kind:"ring"}};
 const f1=v=>Math.round(v*10)/10;
@@ -754,8 +757,11 @@ const lineEls=LINKS.map(l=>{const e=styleLine(document.createElementNS(NS,"path"
 function pill(n,cls){const g=document.createElementNS(NS,"g"),r=document.createElementNS(NS,"rect"),t=document.createElementNS(NS,"text");
   g.setAttribute("class",cls);Object.entries({"text-anchor":"middle","dominant-baseline":"central",fill:"#111"}).forEach(([k,v])=>t.setAttribute(k,v));
   g.append(r,t);n.g=g;n.bg=r;n.el=t;return g}
-function measure(n,size){n.el.setAttribute("font-size",size);const b=n.el.getBBox(),[px,pt,pb]=(PAD[baseSize(n)]||PAD[18]).map(v=>v*K);
-  const w=b.width+2*px,h=b.height+pt+pb;Object.entries({x:-w/2,y:b.y-pt,width:w,height:h,rx:h/2}).forEach(([k,v])=>n.bg.setAttribute(k,v));n.w=w+4;n.h=h+4}
+/* pills are measured once at full size, then scaled by K, so they can shrink smoothly when the map squashes */
+function measure(n){const f=baseSize(n);n.el.setAttribute("font-size",f);const b=n.el.getBBox(),[px,pt,pb]=PAD[f]||PAD[18];
+  n.u={w:b.width+2*px,h:b.height+pt+pb,y:b.y-pt};apply(n)}
+function apply(n){const w=n.u.w*K,h=n.u.h*K;n.el.setAttribute("font-size",f1(baseSize(n)*K));
+  Object.entries({x:f1(-w/2),y:f1(n.u.y*K),width:f1(w),height:f1(h),rx:f1(h/2)}).forEach(([k,v])=>n.bg.setAttribute(k,v));n.w=w+4;n.h=h+4}
 NODES.forEach(n=>{const g=pill(n,"node");Object.entries({tabindex:0,role:"button"}).forEach(([k,v])=>g.setAttribute(k,v));
   n.el.textContent=mapLabel(n);g.__node=n.bg.__node=n;msvg.appendChild(g)});
 const satG=document.createElementNS(NS,"g");satG.id="sat";msvg.appendChild(satG); /* equivalent and variants of the lit term */
@@ -775,17 +781,19 @@ function noOverlap(){
     if(ox<oy){const s=(dx<0?-1:1)*ox/2;a.x-=s;b.x+=s}else{const s=(dy<0?-1:1)*oy/2;a.y-=s;b.y+=s}
   }
 }
-function sizeMap(){
+function sizeMap(alpha=0.8){
   const r=msvg.getBoundingClientRect();if(!r.width||!r.height)return;
-  MW=r.width;MH=r.height;msvg.setAttribute("viewBox",`0 0 ${MW} ${MH}`);
-  K=mobile.matches?.7:Math.max(0.55,Math.min(1.25,Math.sqrt((MW*MH)/(1440*730))));
-  NODES.forEach(n=>measure(n,fsz(n)));
-  sim.force("link").distance(l=>DIST[l.type]*K).strength(l=>PULL[l.type]);
-  sim.force("charge").strength(-760*K*K*(mobile.matches?.6:1)); /* phones: terms repel less so the web fits one screen */
-  sim.force("collide").radius(d=>Math.max(d.h*.8,d.w*.36));
+  MW=r.width;msvg.setAttribute("viewBox",`0 0 ${MW} ${r.height}`);
+  MH=mapT??r.height; /* with an entry open, terms keep to the space above it */
+  const K0=mobile.matches?.7:Math.max(0.55,Math.min(1.25,Math.sqrt((MW*r.height)/(1440*730))));
+  Kt=K0*Math.max(.6,Math.min(1,Math.sqrt(MH/r.height)));if(!kReady||reduce){K=Kt;kReady=true}
+  NODES.forEach(measure);
+  sim.force("link").distance(l=>DIST[l.type]*Kt).strength(l=>PULL[l.type]);
+  sim.force("charge").strength(-760*Kt*Kt*(mobile.matches?.6:1)); /* phones: terms repel less so the web fits one screen */
+  sim.force("collide").radius(d=>Math.max((d.u.h*Kt+4)*.8,(d.u.w*Kt+4)*.36));
   const wide=MW>=MH; /* pull harder along the short side */
   sim.force("x",d3.forceX(MW/2).strength(wide?0.03:0.08)).force("y",d3.forceY(MH/2).strength(wide?0.08:0.06)).force("center",d3.forceCenter(MW/2,MH/2));
-  sim.alpha(0.8).restart();
+  sim.alpha(alpha).restart();
   if(hovered)focusMap(hovered);
 }
 /* distance from a pill's centre to its edge in direction (ux,uy) */
@@ -803,6 +811,7 @@ function placeSats(){
     s.g.setAttribute("transform",`translate(${f1(s.x)} ${f1(s.y)})`)});
 }
 sim.on("tick",()=>{
+  if(K!==Kt){K+=(Kt-K)*.12;if(Math.abs(Kt-K)<.003)K=Kt;NODES.forEach(apply)} /* pills ease to their new size */
   const keepIn=mobile.matches /* phones: keep each label just inside the edges, using its measured size */
     ?d=>{const p=Math.min(MW/2,d.w/2);d.x=Math.max(p,Math.min(MW-p,d.x));d.y=Math.max(d.h/2,Math.min(MH-d.h/2,d.y))}
     :d=>{const p=Math.min(MW/2,d.w/2+8);d.x=Math.max(p,Math.min(MW-p,d.x));d.y=Math.max(d.h/2+8,Math.min(MH-d.h/2-8,d.y))};
@@ -815,18 +824,20 @@ sim.on("tick",()=>{
 /* colours: lit term red, its connections red, its neighbours black, everything else grey */
 function paint(termOn,linkOn,red){
   NODES.forEach(n=>{const e=byEn[n.id],shown=!e||visible(e);
-    n.el.setAttribute("fill",red(n)?"#ff5514":termOn(n)?"#111":"#989898");n.el.setAttribute("fill-opacity",shown?1:.18)});
-  LINKS.forEach((l,i)=>{const on=linkOn(l);lineEls[i].setAttribute("stroke",on===2?"#ff5514":on?"#000":"#989898");lineEls[i].setAttribute("stroke-opacity",on?1:.6)});
+    const on=red(n)||termOn(n);n.el.setAttribute("fill",red(n)?"#ff5514":on?"#111":"#989898");n.g.style.opacity=on?(shown?1:.18):.22}); /* faded terms, pill and all, almost white out */
+  LINKS.forEach((l,i)=>{const on=linkOn(l);lineEls[i].setAttribute("stroke",on===2?"#ff5514":on?"#000":"#989898");lineEls[i].setAttribute("stroke-opacity",on?1:.2)});
 }
 function setSats(en){
   satG.replaceChildren();sats=[];const e=en&&byEn[en];if(!e)return;
-  const items=[{label:state.lang==="de"?e.en:e.de,type:"equiv"},...((VAR[state.lang]||{})[en]||[]).map(v=>({label:v,type:"var"}))];
+  const eq=state.lang==="de"?e.en:e.de; /* no equivalent pill when both languages share the word (e.g. Chemise) */
+  const items=[...(fold(eq)!==fold(mapLabel({id:en}))?[{label:eq,type:"equiv"}]:[]),...((VAR[state.lang]||{})[en]||[]).map(v=>({label:v,type:"var"}))];
   items.forEach(it=>{const s={id:en,d:0,type:it.type};const g=pill(s,"satp");s.el.textContent=it.label;
     s.line=styleLine(document.createElementNS(NS,"path"),it.type);s.line.setAttribute("stroke","#ff5514");
-    satG.append(s.line,g);measure(s,fsz({d:0}));sats.push(s)});
+    satG.append(s.line,g);measure(s);sats.push(s)});
   placeSats();
 }
 function focusMap(en){
+  if(!en&&mapSel)en=mapSel; /* leaving a hovered term goes back to the selected one */
   hovered=en;relOn=null;legendMark();
   paint(n=>!en||n.id===en||NB[en]?.has(n.id),l=>!en?1:l.source.id===en||l.target.id===en?2:0,n=>n.id===en);
   setSats(en);
@@ -847,7 +858,29 @@ $$("#legend [data-rel]").forEach(b=>{const t=STY[b.dataset.rel],p=b.querySelecto
   b.addEventListener("focus",()=>focusRel(b.dataset.rel));
   b.addEventListener("blur",()=>focusRel(null));
   b.addEventListener("click",()=>focusRel(b.dataset.rel))});
-function openFromMap(en){const e=byEn[en];if(!e)return;state.cat="All";state.open=e.id;jump=e.id;location.hash="liste"}
+const entryEl=$("#mapEntry");
+function fillEntry(){const e=byEn[mapSel];entryEl.innerHTML=`<article class="entry open" lang="${state.lang}"><div class="row" role="button" tabindex="0" aria-expanded="true"><span class="t">${esc(head(e))}</span><span class="c">${e.cat}</span><span class="d">${esc(e.def)}</span></div>${detailHTML(e)}</article>`;linkSources(entryEl)}
+/* the entry takes the height its content needs; the map keeps what is left, but never less than a strip */
+function placeEntry(){
+  if(!mapSel)return;const full=msvg.getBoundingClientRect().height,minMap=mobile.matches?220:240,h=entryEl.offsetHeight;
+  mapT=Math.max(minMap,Math.round(full-h));entryEl.style.top=mapT+"px";
+  $("#v-map").style.paddingBottom=Math.max(0,mapT+h-full)+"px";sizeMap(.5);
+}
+function openFromMap(en){
+  if(!byEn[en])return;if(mapSel===en){closeEntry();return}
+  const was=mapSel;mapSel=en;fillEntry();
+  if(!was){entryEl.style.transition="none";entryEl.style.top=msvg.getBoundingClientRect().height+"px";entryEl.hidden=false;void entryEl.offsetWidth;entryEl.style.transition=""}
+  placeEntry();focusMap(en);
+}
+function closeEntry(now){
+  if(!mapSel)return;mapSel=null;mapT=null;$("#v-map").style.paddingBottom="";
+  const done=()=>{if(!mapSel){entryEl.hidden=true;entryEl.innerHTML=""}};
+  if(now||reduce)done();else{entryEl.style.top=msvg.getBoundingClientRect().height+"px";setTimeout(done,700)}
+  if(MW)sizeMap(.5);focusMap(null);
+}
+entryEl.addEventListener("click",e=>{if(e.target.closest("a[data-placeholder]")){e.preventDefault();return}const m=e.target.closest(".more");if(m){more(m);setTimeout(placeEntry,620);return}if(e.target.closest(".row"))closeEntry()});
+entryEl.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest(".row"))closeEntry()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&mapSel&&state.view==="karte")closeEntry()});
 const pt=ev=>{const r=msvg.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top]};
 const touch=ev=>ev.pointerType==="touch";
 msvg.addEventListener("pointerover",ev=>{const n=ev.target.__node;if(n&&!dragging&&!touch(ev))focusMap(n.id)});
@@ -857,8 +890,8 @@ msvg.addEventListener("keydown",ev=>{const n=ev.target.__node;if(n&&ev.key==="En
 msvg.addEventListener("pointerdown",ev=>{const n=ev.target.__node;if(!n||touch(ev))return;dragging=n;moved=0;msvg.setPointerCapture(ev.pointerId);sim.alphaTarget(0.3).restart();[n.fx,n.fy]=[n.x,n.y];focusMap(n.id)});
 msvg.addEventListener("pointermove",ev=>{if(!dragging)return;moved+=Math.abs(ev.movementX)+Math.abs(ev.movementY);[dragging.fx,dragging.fy]=pt(ev)});
 msvg.addEventListener("pointerup",ev=>{
-  if(touch(ev)){const n=ev.target.__node;if(!n)focusMap(null);else if(hovered===n.id)openFromMap(n.id);else focusMap(n.id);return}
-  if(!dragging)return;const n=dragging;dragging=null;sim.alphaTarget(0);n.fx=n.fy=null;if(moved<4)openFromMap(n.id);else focusMap(null)});
+  if(touch(ev)){const n=ev.target.__node;if(!n){if(mapSel)closeEntry();else focusMap(null)}else if(hovered===n.id)openFromMap(n.id);else focusMap(n.id);return}
+  if(!dragging){if(!ev.target.__node&&mapSel)closeEntry();return}const n=dragging;dragging=null;sim.alphaTarget(0);n.fx=n.fy=null;if(moved<4)openFromMap(n.id);else focusMap(null)});
 
 /* ===== phones: menu (opens from the Top Nav; a link, a tap on empty space or Escape closes it) ===== */
 const menuEl=$("#menu"),menuBtn=$("#menuBtn");
@@ -992,15 +1025,16 @@ function route(){
   $$("nav.col a").forEach(a=>a.classList.toggle("on",a.dataset.sec===(glossary?"liste":state.view)));
   $("#mtitle").textContent={liste:"A–Z",karte:"Map",ueber:"About",vorschlag:"Submit"}[state.view];
   $$("#menu a").forEach(a=>a.classList.toggle("on",a.dataset.v===state.view));setMenu(false);
+  if(state.view!=="karte")closeEntry(true);
   update();
-  if(state.view==="karte")requestAnimationFrame(sizeMap);
+  if(state.view==="karte")requestAnimationFrame(()=>sizeMap());
   if(jump){const el=$("#"+jump);jump=null;if(el)scrollTo(0,entryTop(el))}
   else if(prev!==state.view)scrollTo(0,0);
   setCollapse();
   overscrollColour();azIn();
 }
 addEventListener("hashchange",route);
-let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(state.view==="start")fit(current);if(state.view==="karte")sizeMap()},100)});
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(state.view==="start")fit(current);if(state.view==="karte"){if(mapSel)placeEntry();else sizeMap()}},100)});
 route();
 /* backup for Medium: if the desktop Medium isn't installed, thicken the Regular web font a touch */
 const mediumCheck=document.fonts?document.fonts.load('500 20px "GP FSL Medium Check"').then(f=>{if(!f.length)document.documentElement.classList.add("no-medium")}).catch(()=>document.documentElement.classList.add("no-medium")):Promise.resolve();
