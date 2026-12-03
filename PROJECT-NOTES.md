@@ -28,7 +28,7 @@ When Aaron shares a Figma link or says a frame has changed: read that frame, com
 - Keep index.html self-contained and working offline: no CDNs or external scripts.
 - Read the current index.html before changing anything; make targeted edits, don't rewrite it.
 - After a change, open the page and check it works with no console errors.
-- Only commit and push when asked. Short, plain commit messages.
+- After each finished change (checked in the browser, no console errors), commit with a short, plain message and push to main. Hold the push only if Aaron says "don't push yet".
 - British English. Interface copy in German with Swiss conventions (no ß, «guillemets»).
 
 ## Design rules (from Figma)
@@ -93,3 +93,4 @@ Add new decisions below with the date.
 - 2026-12-02: Mobile collapsed list (Figma «Mobile / A–Z / Words1» 746:2835): terms centred, 62px rows with no gap; when an entry is open the list sets left, as in 756:5265 (open entry has 18px below it). Category filter pill (rgba(222,222,222,.96), 36px «Filter», 18px from the screen edges and bottom) slides up from below the screen once you scroll, and stays while a filter is on. Tap it and it grows upwards into the category list (All, Decoration, Material, Structure, Technique, Tool; current black, others grey); choosing one filters the list and glides to the top; the pill then shows the category with × to clear. It fades out at the footer like the A–Z. The open-pill design is not in Figma yet.
 - 2026-12-02: Mobile Top Nav and list follow Figma «Mobile / A–Z / Words2» (754:3904) and «open4» (756:5265): nav is 67px with a 34px logo, the current page name centred (A–Z / Map / About / Submit, 18px) and a seven-line menu icon. List terms are left-aligned whether or not an entry is open (replaces the centred list from 746:2835). The menu icon opens a menu over the page (96% white, fades like search): A–Z, Map, About, Submit and En / De at 36px, current black, others grey; a link, a tap on empty space or Escape closes it. The open menu is not in Figma yet. The List/Map switch and single language button in the phone nav are gone (now in the menu).
 - 2026-12-02: Mobile filter pill hugs its text and sits centred, 113×46px for «Filter» (Figma 754:3904, frame 756:8833), instead of spanning the screen. It widens only while the category list is open, or to fit «Material ×» when a filter is on.
+- 2026-12-03: Claude now commits and pushes to main after each finished change (CLAUDE.md, permission rules in .claude/settings.local.json, GitHub CLI signed in as bobaar00). GitHub Desktop is no longer needed for pushing.
