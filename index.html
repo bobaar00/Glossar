@@ -14,7 +14,7 @@
 :root{
   --black:#000000;--white:#ffffff;--red:#ff5514;--grey:#989898;--mist:#f4f4f4;
   --font:"GP FSL","Gerstner Programm FSL","Helvetica Neue",Helvetica,Arial,sans-serif;
-  --ease:cubic-bezier(.2,.7,.2,1);--hdr:168px;color-scheme:light; /* expanded Top Nav height: 146px in Figma plus one line for the Decoration filter */
+  --ease:cubic-bezier(.2,.7,.2,1);--ease-io:cubic-bezier(.65,0,.35,1);--hdr:168px;color-scheme:light; /* expanded Top Nav height: 146px in Figma plus one line for the Decoration filter */
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -132,7 +132,9 @@ html.reveal #v-list .entry.seen{opacity:1;transform:none}
 #v-map{height:calc(100vh - var(--hdr));min-height:560px;padding:0 18px;position:relative}
 #map{width:100%;height:100%;display:block}
 #map{touch-action:none}
-#map .node{cursor:grab;outline:none}
+#map .node{cursor:grab;outline:none;transition:opacity .45s var(--ease-io)}
+#map text{transition:fill .45s var(--ease-io)}
+#map>path{transition:stroke .45s var(--ease-io),stroke-opacity .45s var(--ease-io)}
 #map text{font-family:var(--font);user-select:none;-webkit-user-select:none;pointer-events:none}
 #map .node rect{fill:var(--mist)}
 #map .node:focus-visible rect{stroke:var(--red);stroke-width:2}
@@ -144,7 +146,7 @@ html.reveal #v-list .entry.seen{opacity:1;transform:none}
 #mapEntry{position:absolute;left:18px;right:18px;padding:18px 0 36px;background:var(--white);transition:top .7s var(--ease)}
 #mapEntry .entry{padding:0;animation:entryIn .7s var(--ease) both}
 @keyframes entryIn{from{opacity:0;transform:translateY(24px)}}
-@media (prefers-reduced-motion:reduce){#sat>*,#mapEntry .entry{animation:none}#mapEntry{transition:none}}
+@media (prefers-reduced-motion:reduce){#sat>*,#mapEntry .entry{animation:none}#mapEntry,#map .node,#map text,#map>path{transition:none}}
 
 /* ---------- about & submit ---------- */
 .big{font-size:68px;line-height:68px;margin:0 0 72px}
@@ -791,10 +793,10 @@ function sizeMap(alpha=0.8){
   sim.force("collide").radius(collR);
   const wide=MW>=MH; /* pull harder along the short side */
   sim.force("x",d3.forceX(MW/2).strength(wide?0.03:0.08)).force("y",d3.forceY(MH/2).strength(wide?0.08:0.06)).force("center",d3.forceCenter(MW/2,MH/2));
-  sim.alpha(alpha).restart();
+  calm();sim.alpha(alpha).restart();
   if(hovered)focusMap(hovered);
 }
-const collR=d=>Math.max((d.u.h*Kt*d.st+4)*.8,(d.u.w*Kt*d.st+4)*.36); /* grows with a hovered pill, so it nudges its neighbours */
+const collR=d=>Math.max((d.u.h*Kt*d.s+4)*.8,(d.u.w*Kt*d.s+4)*.36); /* grows with a hovered pill, so it nudges its neighbours */
 /* distance from a pill's centre to its edge in direction (ux,uy) */
 const edge=(n,ux,uy)=>Math.min(Math.abs(ux)>1e-6?n.w/2/Math.abs(ux):1e9,Math.abs(uy)>1e-6?n.h/2/Math.abs(uy):1e9);
 /* satellites fan out on the side away from the term's neighbours */
@@ -810,10 +812,7 @@ function placeSats(){
     s.g.setAttribute("transform",`translate(${f1(s.x)} ${f1(s.y)})`)});
 }
 sim.on("tick",()=>{
-  let grow=false; /* pills ease to their new size: map squashed, or term hovered */
-  if(K!==Kt){K+=(Kt-K)*.12;if(Math.abs(Kt-K)<.003)K=Kt;grow=true}
-  NODES.forEach(n=>{if(n.s!==n.st){n.s+=(n.st-n.s)*.2;if(Math.abs(n.st-n.s)<.004)n.s=n.st;grow=true}});
-  if(grow)NODES.forEach(apply);
+  if(K!==Kt){K+=(Kt-K)*.12;if(Math.abs(Kt-K)<.003)K=Kt;NODES.forEach(apply)} /* pills ease to their new size when the map squashes */
   const keepIn=mobile.matches /* phones: keep each label just inside the edges, using its measured size */
     ?d=>{const p=Math.min(MW/2,d.w/2);d.x=Math.max(p,Math.min(MW-p,d.x));d.y=Math.max(d.h/2,Math.min(MH-d.h/2,d.y))}
     :d=>{const p=Math.min(MW/2,d.w/2+8);d.x=Math.max(p,Math.min(MW-p,d.x));d.y=Math.max(d.h/2+8,Math.min(MH-d.h/2-8,d.y))};
@@ -826,8 +825,8 @@ sim.on("tick",()=>{
 /* colours: lit term red, its connections red, its neighbours black, everything else grey */
 function paint(termOn,linkOn,red){
   NODES.forEach(n=>{const e=byEn[n.id],shown=!e||visible(e);
-    const on=red(n)||termOn(n);n.el.setAttribute("fill",red(n)?"#ff5514":on?"#111":"#989898");n.g.style.opacity=on?(shown?1:.18):.22}); /* faded terms, pill and all, almost white out */
-  LINKS.forEach((l,i)=>{const on=linkOn(l);lineEls[i].setAttribute("stroke",on===2?"#ff5514":on?"#000":"#989898");lineEls[i].setAttribute("stroke-opacity",on?1:.2)});
+    const on=red(n)||termOn(n);n.el.style.fill=red(n)?"#ff5514":on?"#111":"#989898";n.g.style.opacity=on?(shown?1:.18):.22}); /* faded terms, pill and all, almost white out */
+  LINKS.forEach((l,i)=>{const on=linkOn(l);lineEls[i].style.stroke=on===2?"#ff5514":on?"#000":"#989898";lineEls[i].style.strokeOpacity=on?1:.2});
 }
 function setSats(en){
   satG.replaceChildren();sats=[];const e=en&&byEn[en];if(!e)return;
@@ -841,14 +840,29 @@ function focusMap(en){
   if(!en&&mapSel)en=mapSel; /* leaving a hovered term goes back to the selected one */
   hovered=en;relOn=null;legendMark();
   paint(n=>!en||n.id===en||NB[en]?.has(n.id),l=>!en?1:l.source.id===en||l.target.id===en?2:0,n=>n.id===en);
-  scaleTo(n=>!en?1:n.id===en?1.25:NB[en]?.has(n.id)?1.12:1);
+  scaleTo(n=>!en?1:n.id===en?1.5:NB[en]?.has(n.id)?1.22:1);
   setSats(en);
 }
-/* the lit term grows a quarter and its neighbours a little; the layout wakes gently so they push other pills aside */
+/* the lit term grows by half and its neighbours by a fifth; the layout wakes gently so they push other pills aside */
+const GROW=450,io=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2; /* ease in and out */
+let growRaf=0;
 function scaleTo(f){
-  let ch=false;NODES.forEach(n=>{const t=f(n);if(n.st!==t){n.st=t;ch=true;if(reduce){n.s=t;apply(n)}}});
-  if(ch&&MW){sim.force("collide").radius(collR);if(sim.alpha()<.25)sim.alpha(.25);sim.restart()}
+  let ch=false;const now=performance.now();
+  NODES.forEach(n=>{const t=f(n);if(n.st!==t){n.st=t;n.s0=n.s;n.t0=now;ch=true;if(reduce){n.s=t;apply(n)}}});
+  if(!ch||!MW)return;
+  if(!reduce&&!growRaf)growRaf=requestAnimationFrame(growStep);
+  sim.force("collide").radius(collR);shuffle();
 }
+function growStep(now){
+  let live=false;
+  NODES.forEach(n=>{if(n.s===n.st)return;const p=Math.min(1,(now-n.t0)/GROW);n.s=p>=1?n.st:n.s0+(n.st-n.s0)*io(p);if(p<1)live=true;apply(n)});
+  sim.force("collide").radius(collR);placeSats();
+  growRaf=live?requestAnimationFrame(growStep):0;
+}
+/* a short, damped wake-up: pills shuffle aside and come to rest within about a second (a full re-layout runs longer) */
+function shuffle(){if(sim.alpha()>.2){sim.restart();return} /* a bigger re-layout (squash, resize) is already running: let it finish */
+  sim.alphaDecay(.07).velocityDecay(.6);if(sim.alpha()<.15)sim.alpha(.15);sim.restart()}
+const calm=()=>sim.alphaDecay(.0228).velocityDecay(.4);
 /* a hovered term holds still under the pointer while its neighbours move */
 let pinned=null;
 function pin(n){if(pinned&&pinned!==dragging)pinned.fx=pinned.fy=null;pinned=n;if(n){n.fx=n.x;n.fy=n.y}}
@@ -897,11 +911,11 @@ msvg.addEventListener("pointerover",ev=>{const n=ev.target.__node;if(n&&!draggin
 msvg.addEventListener("pointerout",ev=>{if(ev.target.__node&&!dragging&&!touch(ev)){pin(null);focusMap(null)}});
 msvg.addEventListener("focusin",ev=>{const n=ev.target.__node;if(n)focusMap(n.id)});
 msvg.addEventListener("keydown",ev=>{const n=ev.target.__node;if(n&&ev.key==="Enter")openFromMap(n.id)});
-msvg.addEventListener("pointerdown",ev=>{const n=ev.target.__node;if(!n||touch(ev))return;dragging=n;moved=0;msvg.setPointerCapture(ev.pointerId);sim.alphaTarget(0.3).restart();[n.fx,n.fy]=[n.x,n.y];focusMap(n.id)});
+msvg.addEventListener("pointerdown",ev=>{const n=ev.target.__node;if(!n||touch(ev))return;dragging=n;moved=0;msvg.setPointerCapture(ev.pointerId);calm();sim.alphaTarget(0.3).restart();[n.fx,n.fy]=[n.x,n.y];focusMap(n.id)});
 msvg.addEventListener("pointermove",ev=>{if(!dragging)return;moved+=Math.abs(ev.movementX)+Math.abs(ev.movementY);[dragging.fx,dragging.fy]=pt(ev)});
 msvg.addEventListener("pointerup",ev=>{
   if(touch(ev)){const n=ev.target.__node;if(!n){if(mapSel)closeEntry();else focusMap(null)}else if(hovered===n.id)openFromMap(n.id);else focusMap(n.id);return}
-  if(!dragging){if(!ev.target.__node&&mapSel)closeEntry();return}const n=dragging;dragging=null;sim.alphaTarget(0);n.fx=n.fy=null;if(moved<4)openFromMap(n.id);else focusMap(null)});
+  if(!dragging){if(!ev.target.__node&&mapSel)closeEntry();return}const n=dragging;dragging=null;sim.alphaTarget(0).alphaDecay(.05).velocityDecay(.5); /* after a drag the web also comes to rest sooner */n.fx=n.fy=null;if(moved<4)openFromMap(n.id);else focusMap(null)});
 
 /* ===== phones: menu (opens from the Top Nav; a link, a tap on empty space or Escape closes it) ===== */
 const menuEl=$("#menu"),menuBtn=$("#menuBtn");
