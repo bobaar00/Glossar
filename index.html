@@ -132,11 +132,13 @@ html.reveal #v-list .entry.seen{opacity:1;transform:none}
 #v-map{height:calc(100vh - var(--hdr));min-height:560px;padding:0 18px;position:relative}
 #map{width:100%;height:100%;display:block}
 #map{touch-action:none}
-#map .node{cursor:grab;outline:none;transition:opacity .45s var(--ease-io)}
+#map .node{cursor:grab;outline:none}
 #map text{transition:fill .45s var(--ease-io)}
-#map>path{transition:stroke .45s var(--ease-io),stroke-opacity .45s var(--ease-io)}
+#mapLines path{transition:stroke .45s var(--ease-io)}
+/* highlight: one white veil over the whole web, with copies of the lit lines and terms drawn above it (no see-through pills) */
+#mapVeil{fill:var(--white);opacity:0;pointer-events:none;transition:opacity .45s var(--ease-io)}
+#lit{pointer-events:none}
 #map text{font-family:var(--font);user-select:none;-webkit-user-select:none;pointer-events:none}
-#map .node rect{fill:var(--mist)}
 #map .node:focus-visible rect{stroke:var(--red);stroke-width:2}
 #sat{pointer-events:none}
 #sat>*{animation:satIn .25s ease both}
@@ -146,7 +148,7 @@ html.reveal #v-list .entry.seen{opacity:1;transform:none}
 #mapEntry{position:absolute;left:18px;right:18px;padding:18px 0 36px;background:var(--white);transition:top .7s var(--ease)}
 #mapEntry .entry{padding:0;animation:entryIn .7s var(--ease) both}
 @keyframes entryIn{from{opacity:0;transform:translateY(24px)}}
-@media (prefers-reduced-motion:reduce){#sat>*,#mapEntry .entry{animation:none}#mapEntry,#map .node,#map text,#map>path{transition:none}}
+@media (prefers-reduced-motion:reduce){#sat>*,#mapEntry .entry{animation:none}#mapEntry,#map text,#mapLines path,#mapVeil{transition:none}}
 
 /* ---------- about & submit ---------- */
 .big{font-size:68px;line-height:68px;margin:0 0 72px}
@@ -753,9 +755,12 @@ function linkD(x1,y1,x2,y2,kind){
 }
 function styleLine(e,type){const t=STY[type];e.setAttribute("fill","none");e.setAttribute("stroke","#000");e.setAttribute("stroke-width",t.w);
   if(t.dash)e.setAttribute("stroke-dasharray",t.dash);if(t.cap)e.setAttribute("stroke-linecap",t.cap);if(t.kind)e.setAttribute("stroke-linejoin","round");return e}
-const lineEls=LINKS.map(l=>{const e=styleLine(document.createElementNS(NS,"path"),l.type);msvg.appendChild(e);return e});
+const layer=id=>{const g=document.createElementNS(NS,id==="mapVeil"?"rect":"g");g.id=id;msvg.appendChild(g);return g};
+/* layers, bottom to top: lines, terms, white veil, lit copies, variant pills */
+const linesG=layer("mapLines"),nodesG=layer("mapNodes");
+const lineEls=LINKS.map((l,i)=>{const e=styleLine(document.createElementNS(NS,"path"),l.type);e.id="ml"+i;linesG.appendChild(e);return e});
 function pill(n,cls){const g=document.createElementNS(NS,"g"),r=document.createElementNS(NS,"rect"),t=document.createElementNS(NS,"text");
-  g.setAttribute("class",cls);Object.entries({"text-anchor":"middle","dominant-baseline":"central",fill:"#111"}).forEach(([k,v])=>t.setAttribute(k,v));
+  g.setAttribute("class",cls);r.setAttribute("fill","#f4f4f4"); /* as an attribute, so the lit copies above the veil keep it */Object.entries({"text-anchor":"middle","dominant-baseline":"central",fill:"#111"}).forEach(([k,v])=>t.setAttribute(k,v));
   g.append(r,t);n.g=g;n.bg=r;n.el=t;return g}
 /* pills are measured once at full size, then scaled by K, so they can shrink smoothly when the map squashes */
 function measure(n){const f=baseSize(n);n.el.setAttribute("font-size",f);const b=n.el.getBBox(),[px,pt,pb]=PAD[f]||PAD[18];
@@ -763,8 +768,9 @@ function measure(n){const f=baseSize(n);n.el.setAttribute("font-size",f);const b
 function apply(n){const k=K*(n.s||1),w=n.u.w*k,h=n.u.h*k;n.el.setAttribute("font-size",f1(baseSize(n)*k));
   Object.entries({x:f1(-w/2),y:f1(n.u.y*k),width:f1(w),height:f1(h),rx:f1(h/2)}).forEach(([k,v])=>n.bg.setAttribute(k,v));n.w=w+4;n.h=h+4}
 NODES.forEach(n=>{const g=pill(n,"node");Object.entries({tabindex:0,role:"button"}).forEach(([k,v])=>g.setAttribute(k,v));
-  n.el.textContent=mapLabel(n);n.s=n.st=1;g.__node=n.bg.__node=n;msvg.appendChild(g)});
-const satG=document.createElementNS(NS,"g");satG.id="sat";msvg.appendChild(satG); /* variants of the lit term */
+  n.el.textContent=mapLabel(n);n.s=n.st=1;g.id="mn"+NODES.indexOf(n);g.__node=n.bg.__node=n;nodesG.appendChild(g)});
+const mapVeil=layer("mapVeil"),litG=layer("lit"),satG=layer("sat"); /* variants of the lit term go on top */
+Object.entries({width:"100%",height:"100%"}).forEach(([k,v])=>mapVeil.setAttribute(k,v));
 let sats=[];
 const sim=d3.forceSimulation(NODES)
   .force("link",d3.forceLink(LINKS).id(d=>d.id))
@@ -823,10 +829,16 @@ sim.on("tick",()=>{
   placeSats();
 });
 /* colours: lit term red, its connections red, its neighbours black, everything else grey */
-function paint(termOn,linkOn,red){
-  NODES.forEach(n=>{const e=byEn[n.id],shown=!e||visible(e);
-    const on=red(n)||termOn(n);n.el.style.fill=red(n)?"#ff5514":on?"#111":"#989898";n.g.style.opacity=on?(shown?1:.18):.22}); /* faded terms, pill and all, almost white out */
-  LINKS.forEach((l,i)=>{const on=linkOn(l);lineEls[i].style.stroke=on===2?"#ff5514":on?"#000":"#989898";lineEls[i].style.strokeOpacity=on?1:.2});
+/* active: the veil fades in and live copies (<use>) of the lit lines and terms sit above it; the originals stay put, so pointer, focus and drag are untouched */
+let litT;
+const copy=id=>{const u=document.createElementNS(NS,"use");u.setAttribute("href","#"+id);return u};
+function paint(active,termOn,linkOn,red){
+  NODES.forEach(n=>{const e=byEn[n.id];n.el.style.fill=red(n)?"#ff5514":"#111";n.g.style.opacity=!e||visible(e)?"":.18});
+  LINKS.forEach((l,i)=>{lineEls[i].style.stroke=linkOn(l)===2?"#ff5514":"#000"});
+  clearTimeout(litT);
+  if(active)litG.replaceChildren(...LINKS.flatMap((l,i)=>linkOn(l)?[copy("ml"+i)]:[]),...NODES.flatMap((n,i)=>termOn(n)||red(n)?[copy("mn"+i)]:[]));
+  else litT=setTimeout(()=>litG.replaceChildren(),reduce?0:500); /* copies go once the veil has faded out */
+  mapVeil.style.opacity=active?.86:0;
 }
 function setSats(en){
   satG.replaceChildren();sats=[];const e=en&&byEn[en];if(!e)return;
@@ -839,7 +851,7 @@ function setSats(en){
 function focusMap(en){
   if(!en&&mapSel)en=mapSel; /* leaving a hovered term goes back to the selected one */
   hovered=en;relOn=null;legendMark();
-  paint(n=>!en||n.id===en||NB[en]?.has(n.id),l=>!en?1:l.source.id===en||l.target.id===en?2:0,n=>n.id===en);
+  paint(!!en,n=>n.id===en||NB[en]?.has(n.id),l=>l.source.id===en||l.target.id===en?2:0,n=>n.id===en);
   scaleTo(n=>!en?1:n.id===en?1.5:NB[en]?.has(n.id)?1.22:1);
   setSats(en);
 }
@@ -873,7 +885,7 @@ function focusRel(type){
   if(!type){focusMap(null);return}
   hovered=null;setSats(null);scaleTo(()=>1);relOn=type;legendMark();
   const ends=new Set();LINKS.forEach(l=>{if(l.type===type){ends.add(l.source.id);ends.add(l.target.id)}});
-  paint(n=>ends.has(n.id),l=>l.type===type?2:0,()=>false);
+  paint(true,n=>ends.has(n.id),l=>l.type===type?2:0,()=>false);
 }
 $$("#legend [data-rel]").forEach(b=>{const t=STY[b.dataset.rel],p=b.querySelector("path");
   p.setAttribute("d",linkD(2,5,38,5,t.kind));styleLine(p,b.dataset.rel);p.setAttribute("stroke","currentColor");
