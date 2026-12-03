@@ -60,6 +60,15 @@ When Aaron shares a Figma link or says a frame has changed: read that frame, com
 - **Footer:** red; the page background turns red once the footer is in view, so overscroll never shows white.
 - **Phones (≤600px):** 61px frosted-glass Top Nav (logo, page name, menu icon) with a menu for pages and languages. List terms left-aligned at 62px; the open entry has a category tag, definition, picture and «See synonyms and sources ↓». A–Z runs down the right edge (tap or hold and slide), and glass Filter and Search pills slide up from the bottom. The map fits one screen (tap to highlight, tap again to open). About and Submit are at 36px. The open search, open menu and open filter list have no Figma design yet; the map legend is hidden on phones.
 
+## Browser support
+Target: current and recent versions of Safari (macOS and iOS 16+), Chrome, Edge and Firefox.
+- Hover styles live in one `@media (hover:hover)` block, so taps on touch screens never leave a hover colour stuck on. Add new hover rules there; keyboard `:focus-visible` states stay outside it.
+- Use `svh` for screen heights, with a `vh` line before it as the fallback (iOS `vh` reaches behind the Safari toolbar).
+- Prefix `-webkit-backdrop-filter` and `-webkit-hyphens` for Safari.
+- Any scroll of the visitor's own (wheel, touch, scroll keys, scrollbar) cancels the eased page glide.
+- Reduced motion follows the system setting live; every animation has a reduced-motion fallback.
+- Check: the browser pane runs Chrome's engine; Safari's engine can parse-check the script with `osascript -l JavaScript`. Firefox isn't installed.
+
 ## Entry style (for new copy)
 - Headword bold; grammar labels italic (n., f., m., pl./Pl.); plural roman.
 - Origin in square brackets, cited word in italic.
@@ -114,3 +123,4 @@ Add new decisions below with the date.
 - 2026-12-03: Mobile glass style from Figma. **Top Nav** (770:11279): 61px high (was 67), 16px side padding, 2px white edge, white highlight from the top left, 12.5px backdrop blur and 65% white, so terms blur as they pass under it. **Filter and Search pills** (756:8846): the same glass with 45% white, side by side 9px apart, centred, 36px above the bottom (was 18); Filter 117×50, Search 65×50 with the Figma magnifier. Figma's grain texture (a 271 KB image at 8% overlay) is redrawn as a tiny generated noise so index.html stays light. The Search pill opens the live search under the Top Nav at 36px (field and results), as a stand-in until there is a Figma design for it; picking a result opens the entry as on desktop.
 - 2026-12-03: Filter and Search pills (756:8846) use a 4% black wash instead of 45% white, so they show clearly on a white page; edge, highlight, blur and grain unchanged.
 - 2026-12-03: Filter and Search pills roll up from below the screen at full opacity (no fade in), on the same ease as the list rows and a touch quicker: 0.6s against the rows' 0.7s rise (was 0.5s, which felt too fast). A brief try at fading them in like the rows was dropped. They still fade out quickly (0.3s) at the footer and while search is open.
+- 2026-12-03: Cross-browser pass. Hover colours only on devices that hover (fixes terms staying red after a tap on phones). The eased page glide stops for touch, scroll keys and the scrollbar as well as the wheel (it used to fight a finger on phones). Screen heights use svh with vh fallback (footer and search results no longer slip under the iOS toolbar). Safari prefix for hyphens; list terms hyphenate in the language shown. Reduced motion is followed live and now also covers row reveals, the faded terms, «See synonyms» arrow and form fields. See «Browser support» above.

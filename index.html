@@ -22,9 +22,9 @@ html,body{margin:0}
 html{background:var(--white)}
 html.at-end{background:var(--red)}
 /* no body background: Safari takes its bounce colour from body, so the white lives on #site instead */
-body{min-height:100vh;color:var(--black);font-family:var(--font);font-weight:400;font-size:21px;line-height:22px}
+body{min-height:100vh;min-height:100svh;color:var(--black);font-family:var(--font);font-weight:400;font-size:21px;line-height:22px}
 /* footer always sits at the bottom of the window: on short pages (e.g. a filter with few results) main grows to fill the gap */
-#site{background:var(--white);min-height:100vh;display:flex;flex-direction:column}
+#site{background:var(--white);min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
 #site>main{flex:1 0 auto}
 button,input,textarea{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left}
 button{cursor:pointer}
@@ -49,7 +49,6 @@ button{cursor:pointer}
 .col{display:flex;flex-direction:column;align-items:flex-start;padding:18px 0;width:101px}
 .col button,.col a{color:var(--grey);text-decoration:none}
 .col .on{color:var(--black)}
-.col button:hover,.col a:hover{color:var(--black)}
 .logo{padding:24px 0;width:101px;color:var(--black);transition:width .4s var(--ease),padding .4s var(--ease)}
 .logo svg{width:76px;height:auto;display:block;transition:width .4s var(--ease)}
 /* collapsed Top Nav: one row, active items only.
@@ -67,17 +66,17 @@ button{cursor:pointer}
 .search{flex:1;padding:18px 0;position:relative}
 .search input{width:100%;color:var(--black);line-height:21px;caret-color:var(--black)}
 .search input::placeholder{color:var(--grey);opacity:1}
-.search:hover input::placeholder,.search input:focus::placeholder{color:var(--black)}
+.search input:focus::placeholder{color:var(--black)}
 #q:focus-visible{outline:none}
 /* search whitens the page gently: fades in over 0.6s like the page and row fades, out over 0.4s like the A–Z pill */
 #veil{position:fixed;inset:0;z-index:19;background:rgba(255,255,255,.96);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .4s ease,visibility 0s .4s}
 #veil.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .6s ease}
 @media (prefers-reduced-motion:reduce){#veil,#veil.on{transition:none}}
-#results{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;max-height:calc(100vh - 80px);overflow:auto}
+#results{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;max-height:calc(100vh - 80px);max-height:calc(100svh - 80px);overflow:auto} /* svh: the screen without the phone browser's toolbars; 100vh is the fallback for older browsers */
 #results li{line-height:21px;cursor:pointer;white-space:nowrap}
-#results li[aria-selected=true],#results li:hover{text-decoration:underline;text-underline-offset:3px}
+#results li[aria-selected=true]{text-decoration:underline;text-underline-offset:3px}
 #results li[data-i]::after{content:"→";display:inline-block;margin-left:.3em;opacity:0;transform:translateX(-4px);transition:opacity .2s ease,transform .2s ease}
-#results li[data-i]:hover::after,#results li[aria-selected=true]::after{opacity:1;transform:none}
+#results li[aria-selected=true]::after{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){#results li[data-i]::after{transition:none}}
 #results mark{background:var(--red);color:var(--black)}
 #results .alt{color:var(--grey)}
@@ -93,14 +92,14 @@ html.reveal #v-list .entry{opacity:0;transform:translateY(24px);transition:opaci
 html.reveal #v-list .entry.seen{opacity:1;transform:none}
 .view-in{animation:viewIn .6s var(--ease)}
 @keyframes viewIn{from{opacity:0;transform:translateY(24px)}}
-@media (prefers-reduced-motion:reduce){.view-in{animation:none}}
+@media (prefers-reduced-motion:reduce){.view-in{animation:none}html.reveal #v-list .entry{opacity:1;transform:none;transition:none}#v-list .t,.more span,.field input,.field textarea{transition:none!important}}
 .entry{scroll-margin-top:70px;padding:9px 0;display:grid;grid-template-columns:calc((100% - 18px) / 2) 100px minmax(0,1fr);column-gap:18px}
 .row{display:contents}
 .row>span{cursor:pointer}
 .t{font-size:68px;line-height:68px;padding-bottom:4px;overflow-wrap:anywhere}
 .c,.d{font-size:21px;line-height:21px}
 .d{min-height:42px}
-.entry:hover .t,.entry:hover .c,.entry:hover .d,.entry.open .t,.entry.open .c,.entry.open .d{color:var(--red)}
+.entry.open .t,.entry.open .c,.entry.open .d{color:var(--red)}
 .detail{grid-column:1/-1;display:grid;grid-template-columns:calc((100% - 18px) / 2) 100px minmax(0,1fr);column-gap:18px}
 .icon{width:210px;height:210px}
 .icon svg{width:100%;height:100%;display:block}
@@ -112,8 +111,8 @@ html.reveal #v-list .entry.seen{opacity:1;transform:none}
 /* source citations are external links: red on hover, arrow nudges up and out to show you are leaving the site */
 .ext{color:inherit;text-decoration:none}
 .ext .arr{display:inline-block;transition:transform .2s ease}
-.ext:hover,.ext:focus-visible{color:var(--red)}
-.ext:hover .arr,.ext:focus-visible .arr{transform:translate(2px,-3px)}
+.ext:focus-visible{color:var(--red)}
+.ext:focus-visible .arr{transform:translate(2px,-3px)}
 @media (prefers-reduced-motion:reduce){.ext .arr{transition:none}}
 .blk.syn{color:var(--grey)}
 .sum,.more,#pills,#mtitle,#menuBtn,#menu{display:none}
@@ -124,7 +123,6 @@ html.reveal #v-list .entry.seen{opacity:1;transform:none}
 #az.in.out{opacity:0;pointer-events:none;transition:opacity .4s}
 @media (prefers-reduced-motion:reduce){#az,#az button{transition:none}}
 #az button{font-size:40px;line-height:40px;color:#ff1c02;transition:color .3s ease} /* #ff5514 multiplied over the red pill; letters fade between inactive, hover and current */
-#az button:hover{color:#b13d11}
 #az button.on{color:var(--black)}
 
 /* ---------- map ---------- */
@@ -139,7 +137,7 @@ html.reveal #v-list .entry.seen{opacity:1;transform:none}
 #v-about .big{margin:0}
 #v-about .big+.big{margin-top:68px}
 #v-about a{color:inherit;text-decoration-thickness:4px;text-underline-offset:10%}
-#v-about a:hover,#v-about a:focus-visible{color:var(--red)}
+#v-about a:focus-visible{color:var(--red)}
 .pair h2{grid-column:2;font:inherit;margin:0}
 .pair p{grid-column:3;margin:0 0 22px}
 #v-submit{padding:0 18px 118px;margin-top:-22px} /* keeps Submit where it was before --hdr grew by 22px */
@@ -153,11 +151,9 @@ html.reveal #v-list .entry.seen{opacity:1;transform:none}
 .field.err input{outline:1px solid var(--red)}
 /* field states: dark grey on hover, red while typing */
 .field input,.field textarea{transition:background .2s ease}
-.field input:hover,.field textarea:hover{background:var(--grey)}
 .field input:focus,.field textarea:focus{background:var(--red);outline:none}
 .sendrow{display:grid;grid-template-columns:calc((100% - 18px) / 2) auto;column-gap:18px;justify-content:start;margin-top:63px}
 .send{grid-column:2;font-size:68px;line-height:68px;font-weight:400;background:var(--black);color:var(--white);border-radius:999px;padding:6px 28px 4px}
-.send:hover{background:var(--red)}
 .thanks{grid-column:2;font-size:21px;line-height:22px;margin:18px 0 0}
 /* success pop-up after a term is submitted */
 #done{border:0;padding:18px 24px max(28px,env(safe-area-inset-bottom,0px));margin:0;background:none;color:var(--black);width:100%;height:100%;max-width:none;max-height:none;cursor:pointer}
@@ -179,9 +175,27 @@ footer .flogo{flex:1;padding:9px 7px;color:var(--white)}
 footer .flogo svg{width:232px;height:auto;display:block}
 footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;justify-content:space-between;gap:60px}
 .mail{align-self:flex-start;background:var(--white);color:var(--red);border-radius:999px;padding:6px 28px 4px;font-size:68px;line-height:68px;font-weight:400;text-decoration:none}
-.mail:hover,.mail:focus-visible{background:var(--black);color:var(--red)}
+.mail:focus-visible{background:var(--black);color:var(--red)}
 .legal{display:flex;gap:18px}
 .legal a{color:var(--white);text-decoration:none}
+
+/* ---------- hover ----------
+   only on devices that really hover (mouse, trackpad): on touch screens a tap would leave the hover colour stuck on */
+@media (hover:hover){
+  .col button:hover,.col a:hover{color:var(--black)}
+  .search:hover input::placeholder{color:var(--black)}
+  #results li:hover{text-decoration:underline;text-underline-offset:3px}
+  #results li[data-i]:hover::after{opacity:1;transform:none}
+  .entry:hover .t,.entry:hover .c,.entry:hover .d{color:var(--red)}
+  .ext:hover{color:var(--red)}
+  .ext:hover .arr{transform:translate(2px,-3px)}
+  #az button:hover{color:#b13d11}
+  #v-about a:hover{color:var(--red)}
+  .field input:hover,.field textarea:hover{background:var(--grey)}
+  .field input:focus,.field textarea:focus{background:var(--red)} /* keeps red while typing over a hovered field */
+  .send:hover{background:var(--red)}
+  .mail:hover{background:var(--black);color:var(--red)}
+}
 
 @media (max-width:1100px){
   .entry{scroll-margin-top:12px}
@@ -239,7 +253,7 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
   @media (prefers-reduced-motion:reduce){#menu,#menu.on{transition:none}}
   /* terms only, left-aligned, 62/62px, no gap between rows */
   .entry{scroll-margin-top:var(--mnav);padding:0}
-  .t{font-size:62px;line-height:62px;padding-bottom:0;hyphens:auto}
+  .t{font-size:62px;line-height:62px;padding-bottom:0;-webkit-hyphens:auto;hyphens:auto} /* Safari before 17 needs the prefix */
   .c,.d{display:none}
   /* open entry (Figma 756:5265): red term, category tag and definition, picture, then synonyms and sources on request; other terms fade back */
   .detail{display:flex;flex-direction:column;padding:20px 0 18px}
@@ -281,7 +295,7 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
   @media (prefers-reduced-motion:reduce){#pills,.fopts{transition:none}}
   /* map (Figma 756:8550): the whole web fits the screen below the Top Nav */
   #v-map{height:auto;min-height:0}
-  #map{height:calc(100svh - var(--mnav));touch-action:pan-y}
+  #map{height:calc(100vh - var(--mnav));height:calc(100svh - var(--mnav));touch-action:pan-y}
   /* About and Submit (Figma 756:5432, 756:6387): 36/36px, straight under the Top Nav */
   .big{font-size:36px;line-height:36px}
   #v-about .big+.big{margin-top:36px}
@@ -482,7 +496,8 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const fold=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const rand=(a,b)=>a+Math.random()*(b-a);
-const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduceMQ=matchMedia("(prefers-reduced-motion: reduce)");
+let reduce=reduceMQ.matches;reduceMQ.addEventListener("change",e=>{reduce=e.matches;if(reduce)document.querySelector("footer").style.setProperty("--fp","0px")}); /* follows the system setting if it changes while the page is open */
 let jump=null;
 const state={view:"start",lang:"en",cat:"All",q:"",open:null};
 const head=e=>state.lang==="de"?e.de:cap(e.en);
@@ -580,6 +595,7 @@ function renderList(){
       ${open?detailHTML(e):""}
     </article>`}).join(""):`<p class="empty">Kein Begriff gefunden.</p>`;
   $("#v-list").classList.toggle("has-open",!!state.open);
+  $("#v-list").lang=state.lang; /* terms hyphenate with the rules of the language shown (the page itself is German) */
   linkSources($("#v-list"));
   revealRows();
   renderAZ(list);
@@ -636,7 +652,12 @@ function glide(to){
   const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
   (function step(now){if(id!==glideId)return;const k=Math.min(1,(now-t0)/dur);scrollTo(0,from+dist*ease(k));if(k<1)requestAnimationFrame(step)})(t0);
 }
-addEventListener("wheel",()=>{glideId++},{passive:true});
+/* any scroll of your own stops the glide, so it never fights you: wheel or trackpad, a finger, the scroll keys, or grabbing the scrollbar */
+const stopGlide=()=>{glideId++};
+addEventListener("wheel",stopGlide,{passive:true});
+addEventListener("touchstart",stopGlide,{passive:true});
+addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown","PageUp","PageDown","Home","End"," "].includes(e.key)&&!e.target.closest?.("input,textarea"))stopGlide()});
+addEventListener("mousedown",e=>{if(e.target===document.documentElement)stopGlide()}); /* the page scrollbar */
 function spy(){
   if(state.view!=="liste")return;
   const top=$("#hdr").offsetHeight+20;
