@@ -838,7 +838,7 @@ function paint(active,termOn,linkOn,red){
   clearTimeout(litT);
   if(active)litG.replaceChildren(...LINKS.flatMap((l,i)=>linkOn(l)?[copy("ml"+i)]:[]),...NODES.flatMap((n,i)=>termOn(n)||red(n)?[copy("mn"+i)]:[]));
   else litT=setTimeout(()=>litG.replaceChildren(),reduce?0:500); /* copies go once the veil has faded out */
-  mapVeil.style.opacity=active?.86:0;
+  mapVeil.style.opacity=active?.92:0;
 }
 function setSats(en){
   satG.replaceChildren();sats=[];const e=en&&byEn[en];if(!e)return;
