@@ -106,10 +106,10 @@ html.reveal #v-list .entry.seen{opacity:1;transform:none}
 .detail{grid-column:1/-1;display:grid;grid-template-columns:calc((100% - 18px) / 2) 100px minmax(0,1fr);column-gap:18px}
 .icon{width:210px;height:210px}
 .icon svg{width:100%;height:100%;display:block}
-.langs{grid-column:2/4;display:grid;grid-template-columns:100px 1fr 1fr;column-gap:18px;row-gap:22px;font-size:15px;line-height:15px;align-self:start}
-.code{font-weight:700;text-align:right}
-.blk p{margin:0;padding-left:1.1em}
-.blk p.hw{padding-left:0}
+.langs{grid-column:2/4;display:grid;grid-template-columns:100px 1fr 1fr;column-gap:18px;row-gap:15px;font-size:15px;line-height:15px;align-self:start}
+.code{font-weight:700} /* En / De / Fr sit at the left of their 100px column (Figma 488:1637) */
+.blk p{margin:0;text-indent:10px} /* first line indented 10px, the rest flush left */
+.blk p.hw{text-indent:0}
 .src{text-decoration:underline;text-underline-offset:2px}
 /* source citations are external links: red on hover, arrow nudges up and out to show you are leaving the site */
 .ext{color:inherit;text-decoration:none}
@@ -138,6 +138,7 @@ html.reveal #v-list .entry.seen{opacity:1;transform:none}
 /* highlight: one white veil over the whole web, with copies of the lit lines and terms drawn above it (no see-through pills) */
 #mapVeil{fill:var(--white);opacity:0;pointer-events:none;transition:opacity .45s var(--ease-io)}
 #lit{pointer-events:none}
+#lit use{transition:opacity .3s var(--ease-io)} /* lit terms and lines fade in and out one by one when moving between terms */
 #map text{font-family:var(--font);user-select:none;-webkit-user-select:none;pointer-events:none}
 #map .node:focus-visible rect{stroke:var(--red);stroke-width:2}
 #sat{pointer-events:none}
@@ -148,7 +149,7 @@ html.reveal #v-list .entry.seen{opacity:1;transform:none}
 #mapEntry{position:absolute;left:18px;right:18px;padding:18px 0 36px;background:var(--white);transition:top .7s var(--ease)}
 #mapEntry .entry{padding:0;animation:entryIn .7s var(--ease) both}
 @keyframes entryIn{from{opacity:0;transform:translateY(24px)}}
-@media (prefers-reduced-motion:reduce){#sat>*,#mapEntry .entry{animation:none}#mapEntry,#map text,#mapLines path,#mapVeil{transition:none}}
+@media (prefers-reduced-motion:reduce){#sat>*,#mapEntry .entry{animation:none}#mapEntry,#map text,#mapLines path,#mapVeil,#lit use{transition:none}}
 
 /* ---------- about & submit ---------- */
 .big{font-size:68px;line-height:68px;margin:0 0 72px}
@@ -841,12 +842,21 @@ sim.on("tick",()=>{
 /* active: the veil fades in and live copies (<use>) of the lit lines and terms sit above it; the originals stay put, so pointer, focus and drag are untouched */
 let litT;
 const copy=id=>{const u=document.createElementNS(NS,"use");u.setAttribute("href","#"+id);return u};
+/* only what changes fades: copies shared by the old and new highlight stay put, new ones fade in, old ones fade out */
+const litL=document.createElementNS(NS,"g"),litN=document.createElementNS(NS,"g"),litMap=new Map();litG.append(litL,litN);
+function setLit(ids){
+  litMap.forEach((u,id)=>{if(!ids.has(id)&&!u._out){u.style.opacity=0;u._out=setTimeout(()=>{u.remove();litMap.delete(id)},reduce?0:320)}});
+  ids.forEach(id=>{let u=litMap.get(id);
+    if(u){if(u._out){clearTimeout(u._out);u._out=0;u.style.opacity=1}return}
+    u=copy(id);litMap.set(id,u);(id[1]==="l"?litL:litN).appendChild(u);
+    if(!reduce){u.style.opacity=0;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!u._out)u.style.opacity=1}))}});
+}
 function paint(active,termOn,linkOn,red){
   NODES.forEach(n=>{const e=byEn[n.id];n.el.style.fill=red(n)?"#ff5514":"#111";n.g.style.opacity=!e||visible(e)?"":.18});
   LINKS.forEach((l,i)=>{lineEls[i].style.stroke=linkOn(l)===2?"#ff5514":"#000"});
   clearTimeout(litT);
-  if(active)litG.replaceChildren(...LINKS.flatMap((l,i)=>linkOn(l)?[copy("ml"+i)]:[]),...NODES.flatMap((n,i)=>termOn(n)||red(n)?[copy("mn"+i)]:[]));
-  else litT=setTimeout(()=>litG.replaceChildren(),reduce?0:500); /* copies go once the veil has faded out */
+  if(active)setLit(new Set([...LINKS.flatMap((l,i)=>linkOn(l)?["ml"+i]:[]),...NODES.flatMap((n,i)=>termOn(n)||red(n)?["mn"+i]:[])]));
+  else litT=setTimeout(()=>{litMap.forEach(u=>{clearTimeout(u._out);u.remove()});litMap.clear()},reduce?0:500); /* copies go once the veil has faded out */
   mapVeil.style.opacity=active?.92:0;
 }
 function setSats(en){
@@ -872,7 +882,7 @@ function scaleTo(f){
   NODES.forEach(n=>{const t=f(n);if(n.st!==t){n.st=t;n.s0=n.s;n.t0=now;ch=true;if(reduce){n.s=t;apply(n)}}});
   if(!ch||!MW)return;
   if(!reduce&&!growRaf)growRaf=requestAnimationFrame(growStep);
-  sim.force("collide").radius(collR);shuffle();
+  sim.force("collide").radius(collR);if(!mapSel)shuffle(); /* squashed map: terms grow in place, nothing is shoved about */
 }
 function growStep(now){
   let live=false;
@@ -941,8 +951,11 @@ entryEl.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest(".ro
 addEventListener("keydown",e=>{if(e.key==="Escape"&&mapSel&&state.view==="karte")closeEntry()});
 const pt=ev=>{const r=msvg.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top]};
 const touch=ev=>ev.pointerType==="touch";
-msvg.addEventListener("pointerover",ev=>{const n=ev.target.__node;if(n&&!dragging&&!touch(ev)){pin(n);focusMap(n.id)}});
-msvg.addEventListener("pointerout",ev=>{if(ev.target.__node&&!dragging&&!touch(ev)){pin(null);focusMap(null)}});
+/* hover intent: a term lights only once the pointer rests on it for 70ms, so sweeping across the map does not flash every term it passes */
+let hoverT;
+function hoverTo(n){clearTimeout(hoverT);hoverT=setTimeout(()=>{if(dragging)return;if(n){if(!mapSel)pin(n);focusMap(n.id)}else{pin(null);focusMap(null)}},70)}
+msvg.addEventListener("pointerover",ev=>{const n=ev.target.__node;if(n&&!dragging&&!touch(ev))hoverTo(n)});
+msvg.addEventListener("pointerout",ev=>{if(ev.target.__node&&!dragging&&!touch(ev))hoverTo(null)});
 msvg.addEventListener("focusin",ev=>{const n=ev.target.__node;if(n)focusMap(n.id)});
 msvg.addEventListener("keydown",ev=>{const n=ev.target.__node;if(n&&ev.key==="Enter")openFromMap(n.id)});
 msvg.addEventListener("pointerdown",ev=>{const n=ev.target.__node;if(!n||touch(ev))return;dragging=n;moved=0;msvg.setPointerCapture(ev.pointerId);calm();sim.alphaTarget(0.3).restart();[n.fx,n.fy]=[n.x,n.y];focusMap(n.id)});
