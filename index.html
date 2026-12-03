@@ -735,7 +735,7 @@ const DEG={},NB={};
 LINKS.forEach(({source:a,target:b})=>{DEG[a]=(DEG[a]||0)+1;DEG[b]=(DEG[b]||0)+1;(NB[a]=NB[a]||new Set).add(b);(NB[b]=NB[b]||new Set).add(a)});
 const NODES=Object.keys(DEG).map(id=>({id,d:DEG[id]}));
 const msvg=$("#map");
-let MW=0,MH=0,K=1,Kt=1,kReady=false,hovered=null,dragging=null,moved=0,mapSel=null,mapT=null;
+let homeOn=false,MW=0,MH=0,K=1,Kt=1,kReady=false,hovered=null,dragging=null,moved=0,mapSel=null,mapT=null;
 /* map labels follow the En/De switch; node ids stay English */
 const mapLabel=n=>state.lang==="de"&&byEn[n.id]?byEn[n.id].de:n.id;
 function mapLabels(){NODES.forEach(n=>n.el.textContent=mapLabel(n));if(mapSel){fillEntry();placeEntry()}else if(MW)sizeMap()}
@@ -798,7 +798,8 @@ function sizeMap(alpha=0.8){
   sim.force("charge").strength(-760*Kt*Kt*(mobile.matches?.6:1)); /* phones: terms repel less so the web fits one screen */
   sim.force("collide").radius(collR);
   const wide=MW>=MH; /* pull harder along the short side */
-  sim.force("x",d3.forceX(MW/2).strength(wide?0.03:0.08)).force("y",d3.forceY(MH/2).strength(wide?0.08:0.06)).force("center",d3.forceCenter(MW/2,MH/2));
+  if(homeOn)sim.force("x",d3.forceX(d=>d.hx*MW).strength(.6)).force("y",d3.forceY(d=>d.hy*MH).strength(.6)); /* while an entry is open (and as it closes) terms keep their places, only squashed up and down, so the web never tangles */
+  else sim.force("x",d3.forceX(MW/2).strength(wide?0.03:0.08)).force("y",d3.forceY(MH/2).strength(wide?0.08:0.06)).force("center",d3.forceCenter(MW/2,MH/2));
   calm();sim.alpha(alpha).restart();
   if(hovered)focusMap(hovered);
 }
@@ -906,14 +907,24 @@ function placeEntry(){
 function openFromMap(en){
   if(!byEn[en])return;if(mapSel===en){closeEntry();return}
   const was=mapSel;mapSel=en;fillEntry();
+  if(!was&&MW){const H=msvg.getBoundingClientRect().height;NODES.forEach(n=>{n.hx=n.x/MW;n.hy=n.y/H});homeOn=true} /* remember where every term sat, as fractions of the map */
   if(!was){entryEl.style.transition="none";entryEl.style.top=svgTop()+msvg.getBoundingClientRect().height+18+"px";entryEl.hidden=false;void entryEl.offsetWidth;entryEl.style.transition=""}
   placeEntry();focusMap(en);
+}
+/* closing: every term glides straight back to where it sat before the entry opened (0.7s, ease in and out), so the web returns exactly as it was */
+function goHome(){
+  if(!NODES[0].hx&&NODES[0].hx!==0)return;
+  sim.stop();const H=msvg.getBoundingClientRect().height,from=NODES.map(n=>[n.x,n.y]),t0=performance.now(),draw=sim.on("tick");
+  const step=t=>{if(mapSel)return;const p=reduce?1:io(Math.min(1,(t-t0)/700));
+    NODES.forEach((n,i)=>{n.x=from[i][0]+(n.hx*MW-from[i][0])*p;n.y=from[i][1]+(n.hy*H-from[i][1])*p;n.vx=n.vy=0});
+    draw();if(p<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
 }
 function closeEntry(now){
   if(!mapSel)return;mapSel=null;mapT=null;$("#v-map").style.paddingBottom="";
   const done=()=>{if(!mapSel){entryEl.hidden=true;entryEl.innerHTML=""}};
   if(now||reduce)done();else{entryEl.style.top=svgTop()+msvg.getBoundingClientRect().height+18+"px";setTimeout(done,700)}
-  if(MW)sizeMap(.5);focusMap(null);
+  homeOn=false;if(MW){sizeMap(.5);goHome()}focusMap(null);
 }
 entryEl.addEventListener("click",e=>{if(e.target.closest("a[data-placeholder]")){e.preventDefault();return}const m=e.target.closest(".more");if(m){more(m);setTimeout(placeEntry,620);return}if(e.target.closest(".row"))closeEntry()});
 entryEl.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest(".row"))closeEntry()});
