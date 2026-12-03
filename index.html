@@ -552,7 +552,7 @@ function blocks(e){
 function sorted(){return ENTRIES.filter(visible).sort((a,b)=>head(a).localeCompare(head(b),state.lang))}
 /* lazy reveal: each row fades in the first time it scrolls into view; rows already seen stay visible when the list re-renders (opening an entry, filtering) */
 const seenRows=new Set();
-const rowObs=("IntersectionObserver" in window&&!reduce)?new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;en.target.classList.add("seen");seenRows.add(en.target.id);rowObs.unobserve(en.target)}),{rootMargin:"0px 0px -6% 0px"}):null;
+const rowObs=("IntersectionObserver" in window&&!reduce)?new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;en.target.classList.add("seen");seenRows.add(en.target.id);rowObs.unobserve(en.target)}),{rootMargin:"0px 0px 24px 0px"}):null; /* any row peeking in at the bottom shows, so the list bleeds off the screen and invites a scroll; 24px covers the row's own 24px drop before it rises */
 if(rowObs)document.documentElement.classList.add("reveal");
 function revealRows(){if(!rowObs)return;rowObs.disconnect();$$("#v-list .entry").forEach(el=>{if(seenRows.has(el.id))el.classList.add("seen");else rowObs.observe(el)})}
 function renderList(){
