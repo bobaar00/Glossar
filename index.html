@@ -625,6 +625,7 @@ function spy(){
   if(state.view!=="liste")return;
   const top=$("#hdr").offsetHeight+20;
   const first=$$("#v-list .entry").find(a=>a.getBoundingClientRect().bottom>top);
+  if(scrubbing)return; /* the letter under the thumb stays lit */
   const l=first?first.dataset.letter:"A";
   $$("#az button").forEach(b=>b.classList.toggle("on",b.dataset.l===l));
 }
@@ -636,14 +637,18 @@ const azEl=$("#az");function azIn(){
   fpill.classList.toggle("in",scrollY>40||state.cat!=="All"||fpill.classList.contains("open"));fpill.classList.toggle("out",atFoot);
 }
 addEventListener("scroll",azIn,{passive:true});
-let scrubL=null;
+/* phones: like iOS, the list bottoms out at its last term. Letters near the end can't reach the top of the screen, so they stop just short of
+   the footer (which would otherwise fade the index out from under the thumb); the letter under the thumb stays lit while sliding */
+let scrubL=null,scrubbing=false;
 function scrub(y){
   const r=azEl.getBoundingClientRect(),b=document.elementFromPoint(r.left+r.width/2,Math.max(r.top+7,Math.min(r.bottom-7,y)))?.closest("#az button");
   if(!b||b.dataset.l===scrubL)return;
   scrubL=b.dataset.l;const t=$(`#v-list [data-letter="${scrubL}"]`);
-  if(t){glideId++;scrollTo(0,entryTop(t))}
+  $$("#az button").forEach(x=>x.classList.toggle("on",x===b));
+  if(t){glideId++;const end=footEl.getBoundingClientRect().top+scrollY-innerHeight;scrollTo(0,Math.max(0,Math.min(entryTop(t),end)))}
 }
-azEl.addEventListener("pointerdown",e=>{if(!mobile.matches)return;e.preventDefault();azEl.setPointerCapture(e.pointerId);scrubL=null;scrub(e.clientY)});
+azEl.addEventListener("pointerdown",e=>{if(!mobile.matches)return;e.preventDefault();azEl.setPointerCapture(e.pointerId);scrubbing=true;scrubL=null;scrub(e.clientY)});
+["pointerup","pointercancel"].forEach(t=>azEl.addEventListener(t,()=>{scrubbing=false}));
 azEl.addEventListener("pointermove",e=>{if(azEl.hasPointerCapture(e.pointerId))scrub(e.clientY)});
 const footEl=document.querySelector("footer");
 function overscrollColour(){const f=footEl.getBoundingClientRect();document.documentElement.classList.toggle("at-end",state.view!=="start"&&f.top<innerHeight);
