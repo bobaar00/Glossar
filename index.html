@@ -744,7 +744,7 @@ const DEG={},NB={};
 LINKS.forEach(({source:a,target:b})=>{DEG[a]=(DEG[a]||0)+1;DEG[b]=(DEG[b]||0)+1;(NB[a]=NB[a]||new Set).add(b);(NB[b]=NB[b]||new Set).add(a)});
 const NODES=Object.keys(DEG).map(id=>({id,d:DEG[id]}));
 const msvg=$("#map");
-let homeOn=false,MW=0,MH=0,K=1,Kt=1,kReady=false,hovered=null,dragging=null,moved=0,mapSel=null,mapT=null;
+let homeOn=false,MW=0,MH=0,K=1,Kt=1,kReady=false,hovered=null,dragging=null,moved=0,mapSel=null,mapT=null,clampH=null; /* clampH: the lower edge terms are kept above while the map squashes or opens out */
 /* map labels follow the En/De switch; node ids stay English */
 const mapLabel=n=>state.lang==="de"&&byEn[n.id]?byEn[n.id].de:n.id;
 function mapLabels(){NODES.forEach(n=>n.el.textContent=mapLabel(n));if(mapSel){fillEntry();placeEntry()}else if(MW)sizeMap()}
@@ -809,11 +809,14 @@ function sizeMap(alpha=0.8){
   sim.force("link").distance(l=>DIST[l.type]*Kt).strength(l=>PULL[l.type]);
   sim.force("charge").strength(-760*Kt*Kt*(mobile.matches?.6:1)); /* phones: terms repel less so the web fits one screen */
   sim.force("collide").radius(collR);
+  setPull();
+  calm();sim.alpha(alpha).restart();
+  if(hovered)focusMap(hovered);
+}
+function setPull(){
   const wide=MW>=MH; /* pull harder along the short side */
   if(homeOn)sim.force("x",d3.forceX(d=>d.hx*MW).strength(.6)).force("y",d3.forceY(d=>d.hy*MH).strength(.6)).force("center",d3.forceCenter(MW/2,MH/2)); /* while an entry is open (and as it closes) terms keep their places, only squashed up and down, so the web never tangles */
   else sim.force("x",d3.forceX(MW/2).strength(wide?0.03:0.08)).force("y",d3.forceY(MH/2).strength(wide?0.08:0.06)).force("center",d3.forceCenter(MW/2,MH/2));
-  calm();sim.alpha(alpha).restart();
-  if(hovered)focusMap(hovered);
 }
 const collR=d=>Math.max((d.u.h*Kt*d.s+4)*.8,(d.u.w*Kt*d.s+4)*.36); /* grows with a hovered pill, so it nudges its neighbours */
 /* distance from a pill's centre to its edge in direction (ux,uy) */
@@ -833,8 +836,8 @@ function placeSats(){
 sim.on("tick",()=>{
   if(K!==Kt){K+=(Kt-K)*.12;if(Math.abs(Kt-K)<.003)K=Kt;NODES.forEach(apply)} /* pills ease to their new size when the map squashes */
   const keepIn=mobile.matches /* phones: keep each label just inside the edges, using its measured size */
-    ?d=>{const p=Math.min(MW/2,d.w/2);d.x=Math.max(p,Math.min(MW-p,d.x));d.y=Math.max(d.h/2,Math.min(MH-d.h/2,d.y))}
-    :d=>{const p=Math.min(MW/2,d.w/2+8);d.x=Math.max(p,Math.min(MW-p,d.x));d.y=Math.max(d.h/2+8,Math.min(MH-d.h/2-8,d.y))};
+    ?d=>{const p=Math.min(MW/2,d.w/2);d.x=Math.max(p,Math.min(MW-p,d.x));d.y=Math.max(d.h/2,Math.min((clampH??MH)-d.h/2,d.y))}
+    :d=>{const p=Math.min(MW/2,d.w/2+8);d.x=Math.max(p,Math.min(MW-p,d.x));d.y=Math.max(d.h/2+8,Math.min((clampH??MH)-d.h/2-8,d.y))};
   if(sim.alpha()<0.3)for(let k=0;k<(mobile.matches?6:3);k++){noOverlap();NODES.forEach(keepIn)} /* once the web has untangled, pills stop overlapping; those pushed against an edge push their neighbours away instead */
   NODES.forEach(keepIn);
   LINKS.forEach((l,i)=>lineEls[i].setAttribute("d",linkD(l.source.x,l.source.y,l.target.x,l.target.y,STY[l.type].kind)));
@@ -932,22 +935,34 @@ function openFromMap(en){
   if(!was){entryEl.style.transition="none";entryEl.style.top=svgTop()+msvg.getBoundingClientRect().height+18+"px";entryEl.hidden=false;void entryEl.offsetWidth;entryEl.style.transition=""}
   placeEntry();focusMap(en);
 }
-/* opening and closing an entry: every term glides straight to its saved place, squashed into height H (0.7s, ease in and out, in step with the entry sliding),
-   then a short, damped settle (as after a hover) clears any overlaps. Closing returns the web exactly as it was */
+/* opening and closing an entry: every term's resting place glides to its saved place, squashed into height H (0.7s, ease in and out, in step with the entry sliding).
+   The layout keeps running throughout: each term is carried along with its resting place, so a push from a hover, or a settle already under way, carries on
+   smoothly instead of pausing for the glide and resuming after it. Closing returns the web exactly as it was */
 let glideRun=0;
-function glideHome(H){
+function glideHome(H,done){
   if(NODES[0].hx===undefined)return;
-  const run=++glideRun,from=NODES.map(n=>[n.x,n.y]),t0=performance.now(),draw=sim.on("tick");sim.stop();
-  const step=t=>{if(run!==glideRun)return;const p=reduce?1:io(Math.min(1,(t-t0)/700));
-    NODES.forEach((n,i)=>{n.x=from[i][0]+(n.hx*MW-from[i][0])*p;n.y=from[i][1]+(n.hy*H-from[i][1])*p;n.vx=n.vy=0});
-    draw();if(p<1)requestAnimationFrame(step);else sim.alphaDecay(.07).velocityDecay(.6).alpha(.15).restart()};
+  const run=++glideRun,t0=performance.now(),draw=sim.on("tick"),H0=Math.max(MH,...NODES.map(n=>n.y+n.h/2+8));
+  NODES.forEach(n=>{n.gx=n.x;n.gy=n.y;n.tx=n.x;n.ty=n.y});
+  sim.force("center",null); /* centring would yank the whole web to the new middle at once; restored when the glide ends */
+  if(homeOn){sim.force("x").x(d=>d.tx);sim.force("y").y(d=>d.ty)}
+  sim.alphaDecay(.07).velocityDecay(.6).alpha(.2).restart(); /* the same gentle, damped motion as a hover push, not a full re-layout */
+  let pp=0;
+  const step=t=>{if(run!==glideRun)return;const q=reduce?1:Math.min(1,(t-t0)/700),p=reduce?1:io(q),k=pp<1?(p-pp)/(1-pp):1;pp=p;
+    /* carried with its resting place, and any offset from it (a push, a settle) eased out by the end, so every term lands exactly home */
+    NODES.forEach(n=>{const tx=n.gx+(n.hx*MW-n.gx)*p,ty=n.gy+(n.hy*H-n.gy)*p,dx=tx-n.tx,dy=ty-n.ty;n.tx=tx;n.ty=ty;
+      if(n===dragging)return;const ex=dx+(tx-n.x-dx)*k,ey=dy+(ty-n.y-dy)*k;n.x+=ex;n.y+=ey;if(n.fx!=null){n.fx+=ex;n.fy+=ey}});
+    clampH=q<1?H0+(H-H0)*p:null;
+    if(homeOn){sim.force("x").x(d=>d.tx);sim.force("y").y(d=>d.ty)}
+    if(q<1){if(sim.alpha()<.1)sim.alpha(.1).restart();if(reduce)draw();requestAnimationFrame(step)}
+    else{if(homeOn){sim.force("x").x(d=>d.hx*MW);sim.force("y").y(d=>d.hy*MH)}sim.force("center",d3.forceCenter(MW/2,MH/2));
+      if(done)done();if(sim.alpha()<.12)sim.alpha(.12);sim.restart()}};
   requestAnimationFrame(step);
 }
 function closeEntry(now){
   if(!mapSel)return;mapSel=null;mapT=null;$("#v-map").style.paddingBottom="";
   const done=()=>{if(!mapSel){entryEl.hidden=true;entryEl.innerHTML=""}};
   if(now||reduce)done();else{entryEl.style.top=svgTop()+msvg.getBoundingClientRect().height+18+"px";setTimeout(done,700)}
-  homeOn=false;if(MW){sizeMap(.5);glideHome(msvg.getBoundingClientRect().height)}focusMap(null);
+  if(MW){sizeMap(.5);glideHome(msvg.getBoundingClientRect().height,()=>{homeOn=false;setPull()})}else homeOn=false;focusMap(null); /* terms are held to their places until they are home, then let loose */
 }
 entryEl.addEventListener("click",e=>{if(e.target.closest("a[data-placeholder]")){e.preventDefault();return}const m=e.target.closest(".more");if(m){more(m);setTimeout(placeEntry,620);return}if(e.target.closest(".row"))closeEntry()});
 entryEl.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest(".row"))closeEntry()});
