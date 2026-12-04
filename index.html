@@ -752,9 +752,10 @@ function mapLabels(){NODES.forEach(n=>n.el.textContent=mapLabel(n));if(mapSel){f
 const baseSize=d=>d.d>=10?62:d.d>=7?41:d.d>=4?27:18;
 const PAD={62:[22,0,6],41:[13,1,4],27:[10,1,4],18:[10,3,4]}; /* side, top, bottom padding */
 /* one line style per relation; all black, red when lit */
-/* line styles from Figma 582:8824: all 2.5px. Synonym solid; associative round dots every 5.83px; partitive square dashes, 8.33 long with 3.33 gaps
-   (two dots' worth); variant a short square, then a dash, 2.6 gaps; generic a gentle wave (half-wave 6.67px, 2px each side). Square caps add 1.25px to each end of a dash */
-const STY={gen:{w:2.5,kind:"wave"},part:{w:2.5,dash:"5.83 5.83",cap:"square"},assoc:{w:2.5,dash:"0.01 5.82",cap:"round"},syn:{w:2.5,cap:"square"},var:{w:2.5,dash:"0.91 5.1 5.47 5.1",cap:"square"}};
+/* line styles from Figma 783:3121, tuned by eye so they sit together rather than share numbers. Synonym solid 2.5px; associative round 2.5px dots every 5.83px;
+   partitive shorter square dashes (6.9 long) with wide 6.25 gaps; variant a short square then a dash (3.3 and 7.2), 3.1 gaps; generic a lighter 2px wave
+   (half-wave 6.67px, 2px each side). Square caps add 1.25px to each end of a dash, so the dash lengths below are shorter than they look */
+const STY={gen:{w:2,kind:"wave"},part:{w:2.5,dash:"4.38 8.75",cap:"square"},assoc:{w:2.5,dash:"0.01 5.82",cap:"round"},syn:{w:2.5,cap:"square"},var:{w:2.5,dash:"0.78 5.63 4.69 5.63",cap:"square"}};
 const f1=v=>Math.round(v*10)/10;
 /* chevrons are drawn along the line as one path, so they turn red or grey with it */
 function linkD(x1,y1,x2,y2,kind){
