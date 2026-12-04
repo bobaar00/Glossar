@@ -158,7 +158,7 @@ html.playing,html.playing *{cursor:none!important}
 /* selected term (Figma 774:11925 → 774:12082): its entry slides up from the bottom, as tall as its content, and the map squashes into the space above */
 #mapEntry{position:absolute;left:18px;right:18px;padding:18px 0 36px;background:var(--white);transition:top .7s var(--ease)}
 #mapEntry .entry{padding:0;animation:entryIn .7s var(--ease) both}
-#mapEntry.sheet{position:fixed;left:0;right:0;top:auto!important;bottom:0;z-index:17;max-height:62svh;overflow:auto;overscroll-behavior:contain;padding:12px 16px 36px;transform:translateY(100%);transition:transform .45s var(--ease)}
+#mapEntry.sheet{position:fixed;left:0;right:0;top:auto!important;bottom:0;z-index:17;max-height:50svh;overflow:auto;overscroll-behavior:contain;padding:12px 16px 36px;transform:translateY(100%);transition:transform .45s var(--ease)}
 #mapEntry.sheet.up{transform:none}
 #mapEntry.sheet .entry{animation:none}
 #mapNodes .node{transition:opacity .3s var(--ease-io)} /* phones: unrelated terms fade out as the lit ones fade in */
@@ -765,16 +765,17 @@ function mapLabels(){NODES.forEach(n=>n.el.textContent=mapLabel(n));if(mapSel){f
 /* STRESS TEST settings, changed from the panel bottom left */
 /* MAP ITERATION (map-iteration.html): the stress test with Aaron's chosen settings as defaults (calm push, hover 1.2×, neighbours 1.14×),
    no pills at rest (a hovered term shows its red pill; its connected terms show a grey pill, or grey type), and type size set automatically by how full the map is */
-let SIZEMODE="deg",KM=.8,DOTS=false,PILLS=false,PUSH="calm",GROW_HOV=1.2,GROW_NB=1.14,calmOn=false,AUTOK=true,COVER=.13,NBSTYLE="pill",SCROLLM=true,PK=.7,PCOV=.16;
+let SIZEMODE="deg",KM=.8,DOTS=false,PILLS=false,PUSH="calm",GROW_HOV=1.2,GROW_NB=1.14,calmOn=false,AUTOK=true,COVER=.13,NBSTYLE="pill",SCROLLM=true,PK=.85,PCOV=.16;
 const PHONE=()=>mobile.matches&&SCROLLM; /* phones: a fixed, readable type size and a map as tall as the terms need, scrolled with the page */
 /* automatic type size: pills (measured at full size) are scaled so together they cover COVER of the map, whatever the number of terms, label lengths or screen.
    Area grows with the square of the scale, so the scale is the square root of target area over measured area; kept between 50% (smallest labels about 9px) and the live size */
 function autoK(K0){const H=msvg.getBoundingClientRect().height,A=NODES.reduce((s,n)=>s+n.u.w*n.u.h,0);return Math.max(.5,Math.min(K0,Math.sqrt(COVER*MW*H/A)))}
 let K0now=1;
 const sizeByDeg=d=>d.d>=10?62:d.d>=7?41:d.d>=4?27:18;
-const baseSize=d=>{const s=sizeByDeg(d);return SIZEMODE==="one"?18:SIZEMODE==="cap"?Math.min(s,27):s};
+const PHS={62:36,41:28,27:22,18:18}; /* phones: a gentler step between sizes (2× from smallest to largest, not 3.4×), so popular terms don't dominate */
+const baseSize=d=>{const s=sizeByDeg(d),b=SIZEMODE==="one"?18:SIZEMODE==="cap"?Math.min(s,27):s;return PHONE()?PHS[b]:b};
 const isDot=n=>DOTS&&sizeByDeg(n)===18&&!n.lit; /* small terms shrink to a dot until they are lit */
-const PAD={62:[22,0,6],41:[13,1,4],27:[10,1,4],18:[10,3,4]}; /* side, top, bottom padding */
+const PAD={62:[22,0,6],41:[13,1,4],36:[14,1,5],28:[11,1,4],27:[10,1,4],22:[10,2,4],18:[10,3,4]}; /* side, top, bottom padding */
 /* one line style per relation; all black, red when lit */
 /* line styles from Figma 783:3121, tuned by eye so they sit together rather than share numbers. Synonym solid 2.5px; associative round 2.5px dots every 5.83px;
    partitive shorter square dashes (6.9 long) with wide 6.25 gaps; variant a short square then a dash (3.3 and 7.2), 3.1 gaps; generic a lighter 2px wave
@@ -822,7 +823,7 @@ const DIST={syn:70,gen:95,part:100,assoc:135},PULL={syn:.9,gen:.7,part:.7,assoc:
 function noOverlap(){
   const local=calmOn; /* calm push: only pairs that include a grown (lit) pill are pushed apart, so a full map doesn't shuffle everywhere */
   for(let i=0;i<NODES.length;i++)for(let j=i+1;j<NODES.length;j++){
-    const a=NODES[i],b=NODES[j];if(local&&a.st===1&&b.st===1&&a.s===1&&b.s===1)continue;
+    const a=NODES[i],b=NODES[j];if(local&&a.st===1&&b.st===1&&a.s===1&&b.s===1)continue;if(band&&(!a.lit||!b.lit))continue; /* phones: hidden terms neither push nor are pushed */
     const dx=b.x-a.x,dy=b.y-a.y,ox=(a.w+b.w)/2-Math.abs(dx),oy=(a.h+b.h)/2-Math.abs(dy);
     if(ox<=0||oy<=0)continue;
     if(ox<oy){const s=(dx<0?-1:1)*ox/2;a.x-=s;b.x+=s}else{const s=(dy<0?-1:1)*oy/2;a.y-=s;b.y+=s}
@@ -896,8 +897,8 @@ function placeSats(){
 }
 sim.on("tick",()=>{
   if(K!==Kt){K+=(Kt-K)*.12;if(Math.abs(Kt-K)<.003)K=Kt;NODES.forEach(apply)} /* pills ease to their new size when the map squashes */
-  const keepIn=mobile.matches /* phones: keep each label just inside the edges, using its measured size */
-    ?d=>{const p=Math.min(MW/2,d.w/2);d.x=Math.max(p,Math.min(MW-p,d.x));d.y=Math.max(d.h/2,Math.min((clampH??MH)-d.h/2,d.y))}
+  const keepIn=mobile.matches /* phones: keep each label just inside the edges, using its measured size (lit terms inside the space above the row) */
+    ?d=>{const p=Math.min(MW/2,d.w/2);d.x=Math.max(p,Math.min(MW-p,d.x));d.y=band&&d.lit?Math.max(band[0]+d.h/2,Math.min(band[1]-d.h/2,d.y)):Math.max(d.h/2,Math.min((clampH??MH)-d.h/2,d.y))}
     :d=>{const p=Math.min(MW/2,d.w/2+8);d.x=Math.max(p,Math.min(MW-p,d.x));d.y=Math.max(d.h/2+8,Math.min((clampH??MH)-d.h/2-8,d.y))};
   if(sim.alpha()<0.3)for(let k=0;k<(mobile.matches?6:3);k++){noOverlap();NODES.forEach(keepIn)} /* once the web has untangled, pills stop overlapping; those pushed against an edge push their neighbours away instead */
   NODES.forEach(keepIn);
@@ -1011,13 +1012,37 @@ function placeEntry(){
   mapT=Math.max(minMap,Math.round(full-h));entryEl.style.top=svgTop()+mapT+18+"px"; /* 18px gap under the squashed map */
   $("#v-map").style.paddingBottom=18+Math.max(0,mapT+h-full)+"px";sizeMap(.5);glideHome(mapT);
 }
+/* phones: the lit cluster (the tapped term and its connections) is squashed up and down to fit the space between the top bar and the rolled-up row,
+   and the page scrolls so that space shows it. Each term glides there on its spring and back to where it was when the row closes */
+let band=null,homeSnap=false;
+function squash(en){
+  band=null;sim.force("collide").strength(1);
+  if(!PHONE()||PUSH!=="calm")return;
+  if(en&&!homeSnap){NODES.forEach(n=>{n.px=n.x;n.py=n.y});homeSnap=true} /* where every term rests, taken once when the first row opens; restored exactly when it closes */
+  if(!homeSnap)return;
+  if(!calmOn)calmPush();NODES.forEach(n=>{n.cx=n.px;n.cy=n.py;n.oy=null});
+  const run=++glideRun; /* a new tap cancels a glide home still under way */
+  if(!en){const t0=performance.now(),S=NODES.map(n=>[n.x,n.y]),draw=sim.on("tick"); /* closing: every term glides straight back to exactly where it rested (0.5s) */
+    const step=t=>{if(run!==glideRun)return;const p=reduce?1:Math.min(1,(t-t0)/500),e=io(p);
+      NODES.forEach((n,i)=>{n.x=S[i][0]+(n.px-S[i][0])*e;n.y=S[i][1]+(n.py-S[i][1])*e;n.vx=n.vy=0});sim.stop();draw();
+      if(p<1)requestAnimationFrame(step);else{homeSnap=false;calmOff();sim.alpha(0)}};
+    requestAnimationFrame(step);return}
+  const lit=NODES.filter(n=>n.id===en||NB[en]?.has(n.id)),hh=n=>(n.u.h*K*n.st+4)/2;
+  const top=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--mnav"))||61)+12,bot=innerHeight-entryEl.offsetHeight-12,Ha=Math.max(120,bot-top);
+  const y0=Math.min(...lit.map(n=>n.cy)),y1=Math.max(...lit.map(n=>n.cy)),c=(y0+y1)/2;
+  const edge=Math.max(...lit.filter(n=>n.cy===y0||n.cy===y1).map(hh))*2,f=Math.min(1,Math.max(.2,(Ha-edge)/((y1-y0)||1)));
+  const docTop=msvg.getBoundingClientRect().top+scrollY,maxS=document.documentElement.scrollHeight-innerHeight;
+  const sy=Math.max(0,Math.min(maxS,Math.round(docTop+c-(top+Ha/2)))),b0=sy+top-docTop,b1=b0+Ha; /* the visible space, in map units */
+  let shift=0;const n0=c+(y0-c)*f,n1=c+(y1-c)*f;if(n0-edge/2<b0)shift=b0-(n0-edge/2);else if(n1+edge/2>b1)shift=b1-(n1+edge/2);
+  lit.forEach(n=>{n.oy=n.cy;n.cy=c+(n.cy-c)*f+shift});band=[b0,b1];
+  sim.force("collide").strength(0); /* hidden terms must not push the lit ones; lit pills still keep apart (noOverlap) */
+  if(sim.alpha()<.3)sim.alpha(.3);sim.restart();
+  if(Math.abs(sy-scrollY)>4)scrollTo({top:sy,behavior:reduce?"auto":"smooth"});
+}
 function openFromMap(en){
   if(!byEn[en])return;if(mapSel===en){closeEntry();return}
   if(PHONE()){mapSel=en;fillEntry();entryEl.classList.add("sheet");entryEl.hidden=false;entryEl.scrollTop=0;focusMap(en); /* phones: the term row rolls up from the bottom of the screen; the map stays as it is */
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(mapSel!==en)return;entryEl.classList.add("up");
-      /* the page scrolls so the tapped term sits in the middle of the space left above the row */
-      const n=NODES.find(n=>n.id===en),top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--mnav"))||61,y=msvg.getBoundingClientRect().top+n.y,want=top+(innerHeight-entryEl.offsetHeight-top)/2;
-      if(Math.abs(y-want)>40)scrollBy({top:y-want,behavior:reduce?"auto":"smooth"})}));return}
+    squash(en);requestAnimationFrame(()=>requestAnimationFrame(()=>{if(mapSel===en)entryEl.classList.add("up")}));return}
   const was=mapSel;mapSel=en;fillEntry();
   if(!was&&MW){const H=msvg.getBoundingClientRect().height;NODES.forEach(n=>{n.hx=n.x/MW;n.hy=n.y/H});homeOn=true} /* remember where every term sat, as fractions of the map */
   if(!was){entryEl.style.transition="none";entryEl.style.top=svgTop()+msvg.getBoundingClientRect().height+18+"px";entryEl.hidden=false;void entryEl.offsetWidth;entryEl.style.transition=""}
@@ -1048,13 +1073,13 @@ function glideHome(H,done){
 }
 function closeEntry(now){
   if(!mapSel)return;
-  if(entryEl.classList.contains("sheet")){mapSel=null;entryEl.classList.remove("up");
+  if(entryEl.classList.contains("sheet")){mapSel=null;entryEl.classList.remove("up");squash(null);
     const done=()=>{if(!mapSel){entryEl.hidden=true;entryEl.innerHTML="";entryEl.classList.remove("sheet")}};if(now||reduce)done();else setTimeout(done,450);focusMap(null);return}mapSel=null;mapT=null;$("#v-map").style.paddingBottom="";
   const done=()=>{if(!mapSel){entryEl.hidden=true;entryEl.innerHTML=""}};
   if(now||reduce)done();else{entryEl.style.top=svgTop()+msvg.getBoundingClientRect().height+18+"px";setTimeout(done,700)}
   if(MW){sizeMap(.5);glideHome(msvg.getBoundingClientRect().height,()=>{homeOn=false;setPull()})}else homeOn=false;focusMap(null); /* terms are held to their places until they are home, then let loose */
 }
-entryEl.addEventListener("click",e=>{if(e.target.closest("a[data-placeholder]")){e.preventDefault();return}const m=e.target.closest(".more");if(m){more(m);setTimeout(placeEntry,620);return}if(e.target.closest(".row"))closeEntry()});
+entryEl.addEventListener("click",e=>{if(e.target.closest("a[data-placeholder]")){e.preventDefault();return}const m=e.target.closest(".more");if(m){more(m);setTimeout(()=>entryEl.classList.contains("sheet")?squash(mapSel):placeEntry(),620);return}if(e.target.closest(".row"))closeEntry()});
 entryEl.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest(".row"))closeEntry()});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&mapSel&&state.view==="karte")closeEntry()});
 const pt=ev=>{const r=msvg.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top]};
@@ -1260,7 +1285,7 @@ Promise.all([mediumCheck,document.fonts?document.fonts.ready:null]).then(()=>{fi
   <label class="str">Type size <input type="range" id="stK" min="0.5" max="1.2" step="0.05" value="0.8" disabled><output id="stKv">–</output></label>
   <label class="str">Sizes <select id="stSz"><option value="deg" selected>By connections (live)</option><option value="cap">Largest two capped</option><option value="one">All one size</option></select></label>
   <label class="str">Phone map <select id="stPh"><option value="scroll" selected>Scrolls, fixed type</option><option value="fit">Fits screen, auto type</option></select></label>
-  <label class="str">Phone type size <input type="range" id="stPK" min="0.5" max="1" step="0.05" value="0.7"><output id="stPKv">70%</output></label>
+  <label class="str">Phone type size <input type="range" id="stPK" min="0.5" max="1.2" step="0.05" value="0.85"><output id="stPKv">85%</output></label>
   <label class="str">Small terms as dots <button type="button" class="tg" id="stDot" aria-pressed="false">Off</button></label>
   <div class="stq"><span id="stO">–</span> overlapping · <span id="stC">–</span> covered</div>
 </div>
@@ -1344,7 +1369,7 @@ $("#stNb").addEventListener("change",e=>{NBSTYLE=e.target.value;repaint()});
 /* the type size in use, as a share of the live size */
 setInterval(()=>{if(AUTOK)$("#stKv").textContent=Math.round(Kt/K0now*100)+"%"},500);
 $("#stSz").addEventListener("change",e=>{SIZEMODE=e.target.value;sizeMap(.3)});
-msvg.addEventListener("pointerdown",()=>calmOff(),true); /* dragging uses the normal forces */
+msvg.addEventListener("pointerdown",()=>{if(!homeSnap)calmOff()},true); /* phones: a tap while a row is open keeps the remembered places */ /* dragging uses the normal forces */
 /* how crowded the map is: pairs of pills that overlap, and how much of the map the pills cover */
 setInterval(()=>{if($("#stress").hidden||!MW)return;let k=0;for(let i=0;i<NODES.length;i++)for(let j=i+1;j<NODES.length;j++){const a=NODES[i],b=NODES[j];if((a.w+b.w)/2-Math.abs(a.x-b.x)>4&&(a.h+b.h)/2-Math.abs(a.y-b.y)>4)k++}
   $("#stO").textContent=k;$("#stC").textContent=Math.round(NODES.reduce((s,n)=>s+n.w*n.h,0)/(MW*MH)*100)+"%"},1000);

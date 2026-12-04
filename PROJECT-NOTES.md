@@ -171,3 +171,7 @@ Add new decisions below with the date.
   - Panel option «Phone map: Fits screen, auto type» brings back the earlier one-screen phone map for comparison.
   - Desktop fill force now measures the middle 90% of terms and carries terms beyond that only as far as its edge, so a few loosely tied terms are no longer flung to the edges.
 - 2026-12-04: Test panel (map-iteration.html) folds down to a small «Test panel +» button, so the page can be seen; folded from the start on phones.
+- 2026-12-04: map-iteration.html phone tweaks (live page unchanged):
+  - Tapping a term squashes its lit cluster (the term and its connections) up and down to fit the space between the top bar and the rolled-up row, and scrolls the page to show that space, so nothing sits under the white row. Hidden terms neither push nor are pushed meanwhile. Closing glides every term straight back to exactly where it rested (0.5s); measured 0px out after several taps in a row. Before, each tap's «stop calm push» (meant for desktop dragging) forgot where terms rested, so they came back up to 157px out.
+  - The row is capped at half the screen (was 62%); a long entry, or one with a drawing, scrolls inside the row.
+  - Phone type is larger and the steps between sizes gentler: four sizes from 15.3px to 30.6px (2× from smallest to largest; was 12.6–43px, 3.4×), so popular terms don't dominate and the map invites scrolling (51 terms: about 1.5 screens at 393×852). Panel «Phone type size» default 85%.
