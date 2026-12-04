@@ -882,7 +882,7 @@ function scaleTo(f){
   NODES.forEach(n=>{const t=f(n);if(n.st!==t){n.st=t;n.s0=n.s;n.t0=now;ch=true;if(reduce){n.s=t;apply(n)}}});
   if(!ch||!MW)return;
   if(!reduce&&!growRaf)growRaf=requestAnimationFrame(growStep);
-  sim.force("collide").radius(collR);if(!mapSel)shuffle(); /* squashed map: terms grow in place, nothing is shoved about */
+  sim.force("collide").radius(collR);shuffle(); /* neighbours are nudged aside; on a squashed map they spring back to their saved places afterwards */
 }
 function growStep(now){
   let live=false;
@@ -951,9 +951,10 @@ entryEl.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest(".ro
 addEventListener("keydown",e=>{if(e.key==="Escape"&&mapSel&&state.view==="karte")closeEntry()});
 const pt=ev=>{const r=msvg.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top]};
 const touch=ev=>ev.pointerType==="touch";
-/* hover intent: a term lights only once the pointer rests on it for 70ms, so sweeping across the map does not flash every term it passes */
+/* hover intent: a term lights only once the pointer rests on it for 80ms, so sweeping across the map does not flash every term it passes;
+   leaving waits 250ms, so crossing the gap between two pills keeps the veil up instead of dropping and raising it */
 let hoverT;
-function hoverTo(n){clearTimeout(hoverT);hoverT=setTimeout(()=>{if(dragging)return;if(n){if(!mapSel)pin(n);focusMap(n.id)}else{pin(null);focusMap(null)}},70)}
+function hoverTo(n){clearTimeout(hoverT);if(n&&n.id===hovered)return;hoverT=setTimeout(()=>{if(dragging)return;if(n){pin(n);focusMap(n.id)}else{pin(null);focusMap(null)}},n?80:250)}
 msvg.addEventListener("pointerover",ev=>{const n=ev.target.__node;if(n&&!dragging&&!touch(ev))hoverTo(n)});
 msvg.addEventListener("pointerout",ev=>{if(ev.target.__node&&!dragging&&!touch(ev))hoverTo(null)});
 msvg.addEventListener("focusin",ev=>{const n=ev.target.__node;if(n)focusMap(n.id)});
