@@ -140,6 +140,7 @@ html.playing,html.playing *{cursor:none!important}
 /* ---------- map ---------- */
 #v-map{height:calc(100vh - var(--hdr));min-height:560px;padding:18px;position:relative} /* 18px above and below the map */
 #map{width:100%;height:100%;display:block}
+#map:focus{outline:none} /* clicking the empty map focuses the drawing itself; no browser ring round it (terms keep their own focus style) */
 #map{touch-action:none}
 #map .node{cursor:grab;outline:none}
 #map text{transition:fill .45s var(--ease-io)}
