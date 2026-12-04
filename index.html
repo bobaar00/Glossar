@@ -83,7 +83,7 @@ button{cursor:pointer}
 #results .none{color:var(--grey);cursor:default}
 .lang{width:41px;align-items:flex-end}
 .legend{width:278px}
-.legend button{display:flex;align-items:center;gap:8px;color:var(--black)}
+.legend button{display:flex;align-items:center;gap:9px;color:var(--black)}
 .legend svg{flex:none;overflow:visible}
 .legend .on{color:var(--red)}
 
@@ -367,11 +367,11 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
         <button data-cat="Tool">Tool</button>
       </div>
       <div class="col legend" id="legend" hidden aria-label="Verbindungen">
-        <button type="button" data-rel="gen" title="is a type of"><svg width="40" height="10" aria-hidden="true"><path/></svg>Generic</button>
-        <button type="button" data-rel="part" title="is a part of"><svg width="40" height="10" aria-hidden="true"><path/></svg>Partitive</button>
-        <button type="button" data-rel="assoc" title="tool, material, step"><svg width="40" height="10" aria-hidden="true"><path/></svg>Associative</button>
-        <button type="button" data-rel="syn" title="same concept"><svg width="40" height="10" aria-hidden="true"><path/></svg>Synonym</button>
-        <button type="button" data-rel="var" title="abbreviation, spelling"><svg width="40" height="10" aria-hidden="true"><path/></svg>Variant</button>
+        <button type="button" data-rel="syn" title="same concept"><svg width="20" height="10" aria-hidden="true"><path/></svg>Synonym</button>
+        <button type="button" data-rel="assoc" title="tool, material, step"><svg width="20" height="10" aria-hidden="true"><path/></svg>Associative</button>
+        <button type="button" data-rel="var" title="abbreviation, spelling"><svg width="20" height="10" aria-hidden="true"><path/></svg>Variant</button>
+        <button type="button" data-rel="part" title="is a part of"><svg width="20" height="10" aria-hidden="true"><path/></svg>Partitive</button>
+        <button type="button" data-rel="gen" title="is a type of"><svg width="20" height="10" aria-hidden="true"><path/></svg>Generic</button>
       </div>
       <div class="search" id="searchCol"><label class="sr" for="q">Suche</label><input id="q" type="text" placeholder="Search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="results"><ul id="results" role="listbox" aria-label="Treffer"></ul></div>
       <div class="col lang" aria-label="Sprache">
@@ -752,16 +752,17 @@ function mapLabels(){NODES.forEach(n=>n.el.textContent=mapLabel(n));if(mapSel){f
 const baseSize=d=>d.d>=10?62:d.d>=7?41:d.d>=4?27:18;
 const PAD={62:[22,0,6],41:[13,1,4],27:[10,1,4],18:[10,3,4]}; /* side, top, bottom padding */
 /* one line style per relation; all black, red when lit */
-/* every style is built from the associative dot: 3px round dots on a 6px step. Partitive: three dots joined, one left out;
-   variant: two dots joined, one left out, one dot, one left out; generic: a chevron on every other step; synonym: all the dots joined */
-const STY={gen:{w:3,kind:"chev",cap:"round"},part:{w:3,dash:"12 12",cap:"round"},assoc:{w:3,dash:"0.1 5.9",cap:"round"},syn:{w:3,cap:"round"},var:{w:3,dash:"6 12 0.1 11.9",cap:"round"}};
+/* line styles from Figma 582:8824: all 2.5px. Synonym solid; associative round dots every 5.83px; partitive square dashes, 8.33 long with 3.33 gaps
+   (two dots' worth); variant a short square, then a dash, 2.6 gaps; generic a gentle wave (half-wave 6.67px, 2px each side). Square caps add 1.25px to each end of a dash */
+const STY={gen:{w:2.5,kind:"wave"},part:{w:2.5,dash:"5.83 5.83",cap:"square"},assoc:{w:2.5,dash:"0.01 5.82",cap:"round"},syn:{w:2.5,cap:"square"},var:{w:2.5,dash:"0.91 5.1 5.47 5.1",cap:"square"}};
 const f1=v=>Math.round(v*10)/10;
 /* chevrons are drawn along the line as one path, so they turn red or grey with it */
 function linkD(x1,y1,x2,y2,kind){
   if(!kind)return`M${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}`;
   const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;let d="";
-  {const st=12,a=3.5;for(let s=st/2;s<L-2;s+=st){const cx=x1+ux*s,cy=y1+uy*s;
-    d+=`M${f1(cx-ux*a-uy*a)} ${f1(cy-uy*a+ux*a)}L${f1(cx)} ${f1(cy)}L${f1(cx-ux*a+uy*a)} ${f1(cy-uy*a-ux*a)}`}}
+  {const n=Math.max(1,Math.round(L/6.67)),h=L/n,A=4; /* wave: one quadratic curve per half-wave, alternating sides; control at 2× the 2px swing */
+    d=`M${f1(x1)} ${f1(y1)}`;for(let k=0;k<n;k++){const sg=k%2?-1:1,m=h*(k+.5),e=h*(k+1);
+    d+=`Q${f1(x1+ux*m-uy*A*sg)} ${f1(y1+uy*m+ux*A*sg)} ${f1(x1+ux*e)} ${f1(y1+uy*e)}`}}
   return d;
 }
 function styleLine(e,type){const t=STY[type];e.setAttribute("fill","none");e.setAttribute("stroke","#000");e.setAttribute("stroke-width",t.w);
@@ -909,7 +910,7 @@ function focusRel(type){
   paint(true,n=>ends.has(n.id),l=>l.type===type?2:0,()=>false);
 }
 $$("#legend [data-rel]").forEach(b=>{const t=STY[b.dataset.rel],p=b.querySelector("path");
-  p.setAttribute("d",linkD(2,5,38,5,t.kind));styleLine(p,b.dataset.rel);p.setAttribute("stroke","currentColor");
+  p.setAttribute("d",linkD(1.25,5,18.75,5,t.kind));styleLine(p,b.dataset.rel);p.setAttribute("stroke","currentColor");
   b.addEventListener("pointerenter",ev=>{if(!touch(ev))focusRel(b.dataset.rel)});
   b.addEventListener("pointerleave",ev=>{if(!touch(ev))focusRel(null)});
   b.addEventListener("focus",()=>focusRel(b.dataset.rel));
