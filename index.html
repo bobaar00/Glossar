@@ -752,13 +752,15 @@ function mapLabels(){NODES.forEach(n=>n.el.textContent=mapLabel(n));if(mapSel){f
 const baseSize=d=>d.d>=10?62:d.d>=7?41:d.d>=4?27:18;
 const PAD={62:[22,0,6],41:[13,1,4],27:[10,1,4],18:[10,3,4]}; /* side, top, bottom padding */
 /* one line style per relation; all black, red when lit */
-const STY={gen:{w:2,kind:"chev"},part:{w:2.5,dash:"14 7"},assoc:{w:3,dash:"0.1 6",cap:"round"},syn:{w:2.5},var:{w:2,dash:"9 5 0.1 5",cap:"round"}}; /* chevrons, long dash, round dots, solid, dash-dot */
+/* every style is built from the associative dot: 3px round dots on a 6px step. Partitive: three dots joined, one left out;
+   variant: two dots joined, one left out, one dot, one left out; generic: a chevron on every other step; synonym: all the dots joined */
+const STY={gen:{w:3,kind:"chev",cap:"round"},part:{w:3,dash:"12 12",cap:"round"},assoc:{w:3,dash:"0.1 5.9",cap:"round"},syn:{w:3,cap:"round"},var:{w:3,dash:"6 12 0.1 11.9",cap:"round"}};
 const f1=v=>Math.round(v*10)/10;
 /* chevrons are drawn along the line as one path, so they turn red or grey with it */
 function linkD(x1,y1,x2,y2,kind){
   if(!kind)return`M${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}`;
   const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;let d="";
-  {const st=14,a=4.5;for(let s=st/2;s<L-2;s+=st){const cx=x1+ux*s,cy=y1+uy*s;
+  {const st=12,a=3.5;for(let s=st/2;s<L-2;s+=st){const cx=x1+ux*s,cy=y1+uy*s;
     d+=`M${f1(cx-ux*a-uy*a)} ${f1(cy-uy*a+ux*a)}L${f1(cx)} ${f1(cy)}L${f1(cx-ux*a+uy*a)} ${f1(cy-uy*a-ux*a)}`}}
   return d;
 }
