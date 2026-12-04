@@ -1056,7 +1056,7 @@ qEl.addEventListener("keydown",e=>{
    The list rolls through itself A to Z, one term at a time: each opens, holds for a few seconds, closes as the next opens; at Z it starts again from A.
    Every control and the pointer fade away; the first real move of the mouse, a click, a key, a scroll or a touch stops it, leaving the current term open */
 let playT,playing=false,playStep=0,playFrom=null;
-const PLAY_HOLD=5000;
+const PLAY_HOLD=3500; /* each term holds 3.5s */
 function play(){
   clearTimeout(playT);closeSearch(true);
   if(state.view!=="liste"){location.hash="liste";setTimeout(play,700);return}
