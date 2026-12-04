@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 210">
+  <defs>
+    <style>
+      .cls-1, .cls-2 {
+        fill: none;
+      }
+
+      .cls-1, .cls-2, .cls-3, .cls-4 {
+        stroke: #000;
+        stroke-width: .5px;
+      }
+
+      .cls-1, .cls-3, .cls-4 {
+        stroke-linejoin: round;
+      }
+
+      .cls-2 {
+        stroke-miterlimit: 10;
+      }
+
+      .cls-3 {
+        fill: #ff5514;
+        stroke-linecap: round;
+      }
+
+      .cls-4 {
+        fill: #fff;
+      }
+    </style>
+  </defs>
+  <polygon class="cls-4" points="35.83 170.91 48.81 161.78 49.19 14.84 36.22 22.6 35.83 170.91"/>
+  <polygon class="cls-1" points="36.21 24.96 49.19 17.17 49.15 19.61 36.22 27.44 36.21 24.96"/>
+  <polygon class="cls-2" points="36.21 27.43 49.19 19.64 48.8 161.79 35.83 170.91 36.21 27.43"/>
+  <polygon class="cls-4" points="1.75 210 2.14 61.66 36.22 22.57 35.83 170.91 1.75 210"/>
+  <polygon class="cls-3" points="5.34 201.61 5.73 62.48 36.22 27.27 35.83 166.4 5.34 201.61"/>
+  <path class="cls-1" d="M1.75,210s-1.85-.95-1.75-1L.39,60.65,34.47,21.57l12.97-8.24L156,0l1.7,1.52"/>
+  <polygon class="cls-4" points="48.8 161.98 49.19 14.84 157.75 1.52 157.36 148.65 48.8 161.98"/>
+  <polygon class="cls-3" points="48.8 157.09 49.19 20.03 152.98 6.9 152.59 143.95 48.8 157.09"/>
+  <polygon class="cls-2" points="39.41 25.5 37.23 26.79 37.22 24.34 39.41 23.03 39.41 25.5"/>
+  <polygon class="cls-2" points="43.57 22.95 41.4 24.26 41.4 21.84 43.57 20.53 43.57 22.95"/>
+  <polygon class="cls-2" points="47.79 20.48 45.62 21.81 45.62 19.43 47.79 18.1 47.79 20.48"/>
+  <line class="cls-2" x1="35.83" y1="166.4" x2="48.8" y2="157.09"/>
+</svg>
