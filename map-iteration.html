@@ -158,6 +158,10 @@ html.playing,html.playing *{cursor:none!important}
 /* selected term (Figma 774:11925 → 774:12082): its entry slides up from the bottom, as tall as its content, and the map squashes into the space above */
 #mapEntry{position:absolute;left:18px;right:18px;padding:18px 0 36px;background:var(--white);transition:top .7s var(--ease)}
 #mapEntry .entry{padding:0;animation:entryIn .7s var(--ease) both}
+#mapEntry.sheet{position:fixed;left:0;right:0;top:auto!important;bottom:0;z-index:17;max-height:62svh;overflow:auto;overscroll-behavior:contain;padding:12px 16px 36px;transform:translateY(100%);transition:transform .45s var(--ease)}
+#mapEntry.sheet.up{transform:none}
+#mapEntry.sheet .entry{animation:none}
+#mapNodes .node{transition:opacity .3s var(--ease-io)} /* phones: unrelated terms fade out as the lit ones fade in */
 @keyframes entryIn{from{opacity:0;transform:translateY(24px)}}
 @media (prefers-reduced-motion:reduce){#sat>*,#mapEntry .entry{animation:none}#mapEntry,#map text,#mapLines path,#mapVeil,#lit use{transition:none}}
 
@@ -761,7 +765,8 @@ function mapLabels(){NODES.forEach(n=>n.el.textContent=mapLabel(n));if(mapSel){f
 /* STRESS TEST settings, changed from the panel bottom left */
 /* MAP ITERATION (map-iteration.html): the stress test with Aaron's chosen settings as defaults (calm push, hover 1.2×, neighbours 1.14×),
    no pills at rest (a hovered term shows its red pill; its connected terms show a grey pill, or grey type), and type size set automatically by how full the map is */
-let SIZEMODE="deg",KM=.8,DOTS=false,PILLS=false,PUSH="calm",GROW_HOV=1.2,GROW_NB=1.14,calmOn=false,AUTOK=true,COVER=.13,NBSTYLE="pill";
+let SIZEMODE="deg",KM=.8,DOTS=false,PILLS=false,PUSH="calm",GROW_HOV=1.2,GROW_NB=1.14,calmOn=false,AUTOK=true,COVER=.13,NBSTYLE="pill",SCROLLM=true,PK=.7,PCOV=.16;
+const PHONE=()=>mobile.matches&&SCROLLM; /* phones: a fixed, readable type size and a map as tall as the terms need, scrolled with the page */
 /* automatic type size: pills (measured at full size) are scaled so together they cover COVER of the map, whatever the number of terms, label lengths or screen.
    Area grows with the square of the scale, so the scale is the square root of target area over measured area; kept between 50% (smallest labels about 9px) and the live size */
 function autoK(K0){const H=msvg.getBoundingClientRect().height,A=NODES.reduce((s,n)=>s+n.u.w*n.u.h,0);return Math.max(.5,Math.min(K0,Math.sqrt(COVER*MW*H/A)))}
@@ -826,24 +831,29 @@ function noOverlap(){
 /* fill: gently stretches or shrinks the web, separately across and down, until its outer pills reach the map's edges, so a tall or wide screen is used fully (never under the top bar: the map starts below it) */
 function fillMap(alpha){
   if(homeOn||calmOn||mobile.matches||!MW||NODES.length<8)return;
-  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
-  NODES.forEach(n=>{x0=Math.min(x0,n.x-n.w/2);x1=Math.max(x1,n.x+n.w/2);y0=Math.min(y0,n.y-n.h/2);y1=Math.max(y1,n.y+n.h/2)});
-  const mx=(x0+x1)/2,my=(y0+y1)/2,fx=Math.max(.85,Math.min(1.2,(MW-2*FILLM)/(x1-x0))),fy=Math.max(.85,Math.min(1.2,(MH-2*FILLM)/(y1-y0)));
-  NODES.forEach(n=>{n.vx+=((n.x-mx)*(fx-1)+(MW/2-mx)*.5)*alpha;n.vy+=((n.y-my)*(fy-1)+(MH/2-my)*.5)*alpha}); /* stretch about the web's own middle, and move that middle to the map's */
+  /* measured on where most terms sit (the middle 90%), so a few loosely tied terms are not flung to the edges and leave a gap */
+  const q=(v,f)=>v[Math.floor(f*(v.length-1))],xs=NODES.map(n=>n.x).sort((a,b)=>a-b),ys=NODES.map(n=>n.y).sort((a,b)=>a-b);
+  const x0=q(xs,.05),x1=q(xs,.95),y0=q(ys,.05),y1=q(ys,.95);
+  const mx=(x0+x1)/2,my=(y0+y1)/2,fx=Math.max(.85,Math.min(1.2,(MW-2*FILLM)*.88/(x1-x0||1))),fy=Math.max(.85,Math.min(1.2,(MH-2*FILLM)*.88/(y1-y0||1)));
+  const cl=(v,a,b)=>Math.max(a,Math.min(b,v)); /* terms beyond the middle 90% move only as far as its edge, so they are carried along, not flung out */
+  NODES.forEach(n=>{n.vx+=(cl(n.x,x0,x1)-mx)*(fx-1)*alpha+(MW/2-mx)*.5*alpha;n.vy+=(cl(n.y,y0,y1)-my)*(fy-1)*alpha+(MH/2-my)*.5*alpha}); /* stretch about the web's own middle, and move that middle to the map's */
 }
 const FILLM=36; /* space kept between the outermost pills and the map's edge */
-let warmed=false,warming=false,lastW=0,lastH=0;
+let warmed=false,warming=false,lastW=0,lastH=0,phoneH=0,scrH=0; /* phoneH: the scrolling phone map's height, fitted to the web once it has settled */
 function sizeMap(alpha){
   calmOn=false;
-  const r=msvg.getBoundingClientRect();if(!r.width||!r.height)return;
+  msvg.style.height="";let r=msvg.getBoundingClientRect();if(!r.width||!r.height)return;
+  if(PHONE()){MW=r.width;K=Kt=PK;kReady=true;NODES.forEach(measure); /* phones: type stays at one readable size; the map grows taller instead, so pills cover the same share of it */
+    const A=NODES.reduce((s,n)=>s+n.u.w*n.u.h,0)*PK*PK;scrH=r.height;msvg.style.height=(phoneH||Math.max(r.height,Math.round(A/(PCOV*MW)*1.4)))+"px";r=msvg.getBoundingClientRect()}
   MW=r.width;msvg.setAttribute("viewBox",`0 0 ${MW} ${r.height}`);
   MH=mapT??r.height; /* with an entry open, terms keep to the space above it */
   const K0=mobile.matches?.7:Math.max(0.55,Math.min(1.25,Math.sqrt((MW*r.height)/(1440*730))));
   K0now=K0;const first=!kReady;Kt=K0*KM;if(!kReady||reduce){K=Kt;kReady=true} /* squashing moves terms, never resizes them */
   NODES.forEach(measure);
-  if(AUTOK){Kt=autoK(K0);if(K!==Kt&&(reduce||first)){K=Kt;NODES.forEach(apply)}} /* first load starts at the automatic size; later changes ease to it */
+  if(AUTOK){Kt=autoK(K0);if(K!==Kt&&(reduce||first)){K=Kt;NODES.forEach(apply)}}
+  if(PHONE()){K=Kt=PK;NODES.forEach(apply)} /* first load starts at the automatic size; later changes ease to it */
   sim.force("link").distance(l=>DIST[l.type]*Kt).strength(l=>PULL[l.type]);
-  sim.force("charge").strength(-760*Kt*Kt*(mobile.matches?.6:1)); /* phones: terms repel less so the web fits one screen */
+  sim.force("charge").strength(-760*Kt*Kt*(mobile.matches?.6:1)).distanceMax(PHONE()?160:Infinity); /* phones: terms repel less so the web fits one screen; when the map scrolls, only nearby terms push, so loosely tied ones are not shoved to the far ends */
   sim.force("collide").radius(collR);
   setPull();calm();
   const same=warmed&&MW===lastW&&MH===lastH;lastW=MW;lastH=MH;
@@ -852,15 +862,21 @@ function sizeMap(alpha){
 }
 /* first showing: the web is worked out out of sight, then fades in already settled, instead of untangling on screen */
 function warmUp(){
-  NODES.forEach((n,i)=>{const a=i*2.39996,r=Math.sqrt(i+.5)/Math.sqrt(NODES.length)*Math.min(MW,MH)*.4;n.x=MW/2+r*Math.cos(a);n.y=MH/2+r*Math.sin(a);n.vx=n.vy=0}); /* start as an even spiral filling the middle */
+  NODES.forEach((n,i)=>{const a=i*2.39996,r=Math.sqrt(i+.5)/Math.sqrt(NODES.length)*.4;n.x=MW/2+r*MW*Math.cos(a);n.y=MH/2+r*MH*Math.sin(a);n.vx=n.vy=0}); /* start as an even spiral filling the middle */
   const tick=sim.on("tick");warming=true;sim.alpha(1);
   for(let i=0;i<320;i++){sim.tick();tick()}
-  warming=false;sim.alpha(0);tick();
+  warming=false;sim.alpha(0);
+  if(PHONE()){const top=Math.min(...NODES.map(n=>n.y-n.h/2)),bot=Math.max(...NODES.map(n=>n.y+n.h/2)),h=bot-top+2*FILLM,H=Math.max(scrH,Math.round(h)),dy=(H-(bot-top))/2-top;
+    NODES.forEach(n=>n.y+=dy);setPhoneH(H)} /* the map becomes exactly as tall as the settled web, plus a margin */
+  tick();
   if(!reduce){nodesG.style.transition="none";nodesG.style.opacity=0;void nodesG.getBBox();nodesG.style.transition="opacity .8s var(--ease-io)";requestAnimationFrame(()=>requestAnimationFrame(()=>nodesG.style.opacity=""))}
 }
+function setPhoneH(H){phoneH=H;msvg.style.height=H+"px";MH=lastH=H;msvg.setAttribute("viewBox",`0 0 ${MW} ${H}`)}
+sim.on("end.fit",()=>{if(!PHONE()||!warmed||mapSel)return;const bot=Math.max(...NODES.map(n=>n.y+n.h/2)),H=Math.max(scrH,Math.round(bot+FILLM));if(Math.abs(H-phoneH)>8)setPhoneH(H)}); /* later settles (new terms, a new type size) lengthen or shorten the page below */
 function setPull(){
   const wide=MW>=MH; /* pull harder along the short side */
   if(homeOn)sim.force("x",d3.forceX(d=>d.hx*MW).strength(.6)).force("y",d3.forceY(d=>d.hy*MH).strength(.6)).force("center",d3.forceCenter(MW/2,MH/2)); /* while an entry is open (and as it closes) terms keep their places, only squashed up and down, so the web never tangles */
+  else if(PHONE())sim.force("x",d3.forceX(MW/2).strength(.05)).force("y",null).force("center",null); /* scrolling phone map: held only across; up and down the web takes the length it needs */
   else sim.force("x",d3.forceX(MW/2).strength(mobile.matches?(wide?0.03:0.08):.02)).force("y",d3.forceY(MH/2).strength(mobile.matches?(wide?0.08:0.06):.02)).force("center",d3.forceCenter(MW/2,MH/2));
 }
 const collR=d=>calmOn&&d.st===1&&d.s===1?0:Math.max((d.u.h*Kt*d.s+4)*.8,(d.u.w*Kt*d.s+4)*.36); /* grows with a hovered pill, so it nudges its neighbours */
@@ -909,12 +925,13 @@ function paint(active,termOn,linkOn,red){
   NODES.forEach(n=>{const e=byEn[n.id],on=red(n),lit=!!(active&&(termOn(n)||on));if(DOTS&&lit!==!!n.lit){n.lit=lit;measure(n);re=true}else n.lit=lit;
     const dot=isDot(n),nb=lit&&!on,pillOn=PILLS||dot||on||(nb&&NBSTYLE==="pill"); /* no pills at rest: the hovered term shows a red pill, its connected terms a grey one (or grey type) */
     /* hover pills only show in the lit copies above the veil (--lp is 1 there), so pill, type and lines fade in and out together; hidden pills stay in place, invisible, so plain type can still be hovered */
-    n.bg.style.opacity=PILLS||dot?"":pillOn?"var(--lp,0)":"0";n.bg.style.fill=on?"#ff5514":dot?"#989898":"";n.el.style.fill=on?(PILLS?"#fff":"var(--ht,#111)"):nb&&NBSTYLE==="type"&&!PILLS?"#989898":"#111";n.g.style.opacity=!e||visible(e)?"":.18});
+    n.bg.style.opacity=PILLS||dot?"":pillOn?"var(--lp,0)":"0";n.bg.style.fill=on?"#ff5514":dot?"#989898":"";n.el.style.fill=on?(PILLS?"#fff":"var(--ht,#111)"):nb&&NBSTYLE==="type"&&!PILLS?"#989898":"#111";const gone=PHONE()&&active&&!lit;n.g.style.opacity=gone?"0":!e||visible(e)?"":.18;n.g.style.pointerEvents=gone?"none":""});
   if(re)sim.force("collide").radius(collR);
   LINKS.forEach((l,i)=>{lineEls[i].style.stroke=linkOn(l)===2?"#ff5514":"#000"})};
   if(active){styles();setLit(new Set([...LINKS.flatMap((l,i)=>linkOn(l)?["ml"+i]:[]),...NODES.flatMap((n,i)=>termOn(n)||red(n)?["mn"+i]:[])]))}
-  else{setLit(new Set());litT=setTimeout(styles,reduce?0:320)} /* leaving: pills and lines fade out as one, colours reset once they have gone */
-  mapVeil.style.opacity=active?.92:0;
+  else{setLit(new Set());if(PHONE())NODES.forEach(n=>{const e=byEn[n.id];n.g.style.opacity=!e||visible(e)?"":.18;n.g.style.pointerEvents=""}); /* phones: the other terms come back as the lit ones fade */
+    litT=setTimeout(styles,reduce?0:320)} /* leaving: pills and lines fade out as one, colours reset once they have gone */
+  mapVeil.style.opacity=active&&!PHONE()?.92:0; /* phones: no white veil, unrelated terms disappear instead */
 }
 function setSats(en){
   satG.replaceChildren();sats=[];const e=en&&byEn[en];if(!e)return;
@@ -990,12 +1007,17 @@ const svgTop=()=>msvg.getBoundingClientRect().top-$("#v-map").getBoundingClientR
 function fillEntry(){const e=byEn[mapSel];entryEl.innerHTML=`<article class="entry open" lang="${state.lang}"><div class="row" role="button" tabindex="0" aria-expanded="true"><span class="t">${esc(head(e))}</span><span class="c">${e.cat}</span><span class="d">${esc(e.def)}</span></div>${detailHTML(e)}</article>`;linkSources(entryEl)}
 /* the entry takes the height its content needs; the map keeps what is left, but never less than a strip */
 function placeEntry(){
-  if(!mapSel)return;const full=msvg.getBoundingClientRect().height,minMap=mobile.matches?220:240,h=entryEl.offsetHeight;
+  if(!mapSel||entryEl.classList.contains("sheet"))return;const full=msvg.getBoundingClientRect().height,minMap=mobile.matches?220:240,h=entryEl.offsetHeight;
   mapT=Math.max(minMap,Math.round(full-h));entryEl.style.top=svgTop()+mapT+18+"px"; /* 18px gap under the squashed map */
   $("#v-map").style.paddingBottom=18+Math.max(0,mapT+h-full)+"px";sizeMap(.5);glideHome(mapT);
 }
 function openFromMap(en){
   if(!byEn[en])return;if(mapSel===en){closeEntry();return}
+  if(PHONE()){mapSel=en;fillEntry();entryEl.classList.add("sheet");entryEl.hidden=false;entryEl.scrollTop=0;focusMap(en); /* phones: the term row rolls up from the bottom of the screen; the map stays as it is */
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(mapSel!==en)return;entryEl.classList.add("up");
+      /* the page scrolls so the tapped term sits in the middle of the space left above the row */
+      const n=NODES.find(n=>n.id===en),top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--mnav"))||61,y=msvg.getBoundingClientRect().top+n.y,want=top+(innerHeight-entryEl.offsetHeight-top)/2;
+      if(Math.abs(y-want)>40)scrollBy({top:y-want,behavior:reduce?"auto":"smooth"})}));return}
   const was=mapSel;mapSel=en;fillEntry();
   if(!was&&MW){const H=msvg.getBoundingClientRect().height;NODES.forEach(n=>{n.hx=n.x/MW;n.hy=n.y/H});homeOn=true} /* remember where every term sat, as fractions of the map */
   if(!was){entryEl.style.transition="none";entryEl.style.top=svgTop()+msvg.getBoundingClientRect().height+18+"px";entryEl.hidden=false;void entryEl.offsetWidth;entryEl.style.transition=""}
@@ -1025,7 +1047,9 @@ function glideHome(H,done){
   requestAnimationFrame(step);
 }
 function closeEntry(now){
-  if(!mapSel)return;mapSel=null;mapT=null;$("#v-map").style.paddingBottom="";
+  if(!mapSel)return;
+  if(entryEl.classList.contains("sheet")){mapSel=null;entryEl.classList.remove("up");
+    const done=()=>{if(!mapSel){entryEl.hidden=true;entryEl.innerHTML="";entryEl.classList.remove("sheet")}};if(now||reduce)done();else setTimeout(done,450);focusMap(null);return}mapSel=null;mapT=null;$("#v-map").style.paddingBottom="";
   const done=()=>{if(!mapSel){entryEl.hidden=true;entryEl.innerHTML=""}};
   if(now||reduce)done();else{entryEl.style.top=svgTop()+msvg.getBoundingClientRect().height+18+"px";setTimeout(done,700)}
   if(MW){sizeMap(.5);glideHome(msvg.getBoundingClientRect().height,()=>{homeOn=false;setPull()})}else homeOn=false;focusMap(null); /* terms are held to their places until they are home, then let loose */
@@ -1046,7 +1070,7 @@ msvg.addEventListener("keydown",ev=>{const n=ev.target.__node;if(n&&ev.key==="En
 msvg.addEventListener("pointerdown",ev=>{const n=ev.target.__node;if(!n||touch(ev))return;dragging=n;moved=0;msvg.setPointerCapture(ev.pointerId);calm();sim.alphaTarget(0.3).restart();[n.fx,n.fy]=[n.x,n.y];focusMap(n.id)});
 msvg.addEventListener("pointermove",ev=>{if(!dragging)return;moved+=Math.abs(ev.movementX)+Math.abs(ev.movementY);[dragging.fx,dragging.fy]=pt(ev)});
 msvg.addEventListener("pointerup",ev=>{
-  if(touch(ev)){const n=ev.target.__node;if(!n){if(mapSel)closeEntry();else focusMap(null)}else if(hovered===n.id)openFromMap(n.id);else focusMap(n.id);return}
+  if(touch(ev)){const n=ev.target.__node;if(!n){if(mapSel)closeEntry();else focusMap(null)}else if(PHONE())openFromMap(n.id);else if(hovered===n.id)openFromMap(n.id);else focusMap(n.id);return} /* phones: one tap lights the term and rolls up its row; tapping it again or empty space closes */
   if(!dragging){if(!ev.target.__node&&mapSel)closeEntry();return}const n=dragging;dragging=null;sim.alphaTarget(0).alphaDecay(.05).velocityDecay(.5); /* after a drag the web also comes to rest sooner */n.fx=n.fy=null;if(moved<4)openFromMap(n.id);else focusMap(null)});
 
 /* ===== phones: menu (opens from the Top Nav; a link, a tap on empty space or Escape closes it) ===== */
@@ -1221,6 +1245,7 @@ const mediumCheck=document.fonts?document.fonts.load('500 20px "GP FSL Medium Ch
 Promise.all([mediumCheck,document.fonts?document.fonts.ready:null]).then(()=>{fit(current);landing()});
 </script>
 <div id="stress" hidden>
+  <button type="button" id="stMin" aria-expanded="true">Test panel –</button>
   <div><b id="stN">51</b> terms · <span id="stL">0</span> links · <span id="stF">–</span> fps</div>
   <div class="stb"><button type="button" id="stGo">Fly in to 200</button><button type="button" id="stOne">+10</button><button type="button" id="stReset">Start again</button></div>
   <hr>
@@ -1234,6 +1259,8 @@ Promise.all([mediumCheck,document.fonts?document.fonts.ready:null]).then(()=>{fi
   <label class="str">Auto: cover <input type="range" id="stCov" min="0.08" max="0.3" step="0.01" value="0.13"><output id="stCovv">13%</output></label>
   <label class="str">Type size <input type="range" id="stK" min="0.5" max="1.2" step="0.05" value="0.8" disabled><output id="stKv">–</output></label>
   <label class="str">Sizes <select id="stSz"><option value="deg" selected>By connections (live)</option><option value="cap">Largest two capped</option><option value="one">All one size</option></select></label>
+  <label class="str">Phone map <select id="stPh"><option value="scroll" selected>Scrolls, fixed type</option><option value="fit">Fits screen, auto type</option></select></label>
+  <label class="str">Phone type size <input type="range" id="stPK" min="0.5" max="1" step="0.05" value="0.7"><output id="stPKv">70%</output></label>
   <label class="str">Small terms as dots <button type="button" class="tg" id="stDot" aria-pressed="false">Off</button></label>
   <div class="stq"><span id="stO">–</span> overlapping · <span id="stC">–</span> covered</div>
 </div>
@@ -1241,6 +1268,12 @@ Promise.all([mediumCheck,document.fonts?document.fonts.ready:null]).then(()=>{fi
 /* MAP STRESS TEST (map-stress.html): a panel on the Map that flies made-up terms in, one at a time, to see where the map stops working */
 #stress{position:fixed;left:18px;bottom:18px;z-index:40;font-size:15px;line-height:20px;background:#fff;border:1px solid #000;border-radius:12px;padding:10px 12px;display:grid;gap:8px}
 #stress .stb{display:flex;gap:6px}
+#stress{max-width:calc(100vw - 36px);max-height:calc(100svh - 120px);overflow:auto}
+#stMin{justify-self:end}
+#stress.min{padding:0;border:0;background:none;overflow:visible}
+#stress.min>:not(#stMin){display:none}
+#stress.min #stMin{background:#fff}
+@media (max-width:600px){#stress .str{grid-template-columns:96px 1fr auto}#stress input[type=range]{width:96px}}
 #stress hr{border:0;border-top:1px solid #000;margin:2px 0;width:100%}
 #stress .str{display:grid;grid-template-columns:120px 1fr auto;align-items:center;gap:8px}
 #stress input[type=range]{width:120px;accent-color:#ff5514}
@@ -1273,7 +1306,7 @@ function addTerm(){
   /* flies in from a random edge, heading for the middle */
   const a=rnd()*Math.PI*2,H=MH;n.x=MW/2+Math.cos(a)*MW*.6;n.y=H/2+Math.sin(a)*H*.6;n.vx=-Math.cos(a)*40;n.vy=-Math.sin(a)*40;
   if(homeOn){n.hx=.5;n.hy=.5}
-  measure(n);targets.forEach(measure);if(AUTOK)Kt=autoK(K0now);
+  measure(n);targets.forEach(measure);if(AUTOK&&!PHONE())Kt=autoK(K0now);
   g.style.opacity=0;g.style.transition="opacity .6s";requestAnimationFrame(()=>requestAnimationFrame(()=>g.style.opacity=""));
   sim.nodes(NODES);sim.force("link").links(LINKS);sim.force("collide").radius(collR);
   calm();sim.alpha(Math.max(sim.alpha(),.3)).restart();
@@ -1286,6 +1319,12 @@ function fly(on){clearInterval(flyT);flyT=0;go.textContent=on?"Pause":"Fly in to
 go.addEventListener("click",()=>{if(NODES.length>=200)return;fly(!flyT)});
 $("#stOne").addEventListener("click",()=>{for(let i=0;i<10&&NODES.length<200;i++)addTerm()});
 $("#stReset").addEventListener("click",()=>location.reload());
+/* the panel folds down to one small button, so the page can be seen (folded from the start on phones) */
+const stEl=$("#stress"),stMin=$("#stMin");
+function stFold(f){stEl.classList.toggle("min",f);stMin.textContent=f?"Test panel +":"Test panel –";stMin.setAttribute("aria-expanded",!f)}
+stMin.addEventListener("click",()=>stFold(!stEl.classList.contains("min")));stFold(mobile.matches);
+$("#stPh").addEventListener("change",e=>{SCROLLM=e.target.value==="scroll";closeEntry(true);focusMap(null);warmed=false;kReady=false;phoneH=0;sizeMap()}); /* re-lays the map out from scratch */
+$("#stPK").addEventListener("input",e=>{PK=+e.target.value;$("#stPKv").textContent=Math.round(PK*100)+"%";clearTimeout(kT);kT=setTimeout(()=>{if(PHONE()){warmed=false;phoneH=0;sizeMap()}},150)});
 /* frames per second, over the last second: below about 30 the map starts to feel sticky */
 let fr=0,f0=performance.now();(function tick(t){fr++;if(t-f0>=1000){stF.textContent=Math.round(fr*1000/(t-f0));fr=0;f0=t}requestAnimationFrame(tick)})(f0);
 /* tools */
