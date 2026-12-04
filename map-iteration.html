@@ -756,7 +756,7 @@ const msvg=$("#map");
 let homeOn=false,MW=0,MH=0,K=1,Kt=1,kReady=false,hovered=null,dragging=null,moved=0,mapSel=null,mapT=null,clampH=null; /* clampH: the lower edge terms are kept above while the map squashes or opens out */
 /* map labels follow the En/De switch; node ids stay English */
 const mapLabel=n=>state.lang==="de"&&byEn[n.id]?byEn[n.id].de:n.id;
-function mapLabels(){NODES.forEach(n=>n.el.textContent=mapLabel(n));if(mapSel){fillEntry();placeEntry()}else if(MW)sizeMap()}
+function mapLabels(){NODES.forEach(n=>n.el.textContent=mapLabel(n));if(mapSel){fillEntry();placeEntry()}else if(MW)sizeMap(.3)}
 /* term pills (Figma Word map v2, 761:8909): #f4f4f4 pill, #111 text; four sizes by number of connections */
 /* STRESS TEST settings, changed from the panel bottom left */
 /* MAP ITERATION (map-iteration.html): the stress test with Aaron's chosen settings as defaults (calm push, hover 1.2×, neighbours 1.14×),
@@ -809,6 +809,7 @@ const sim=d3.forceSimulation(NODES)
   .force("link",d3.forceLink(LINKS).id(d=>d.id))
   .force("charge",d3.forceManyBody())
   .force("collide",d3.forceCollide().iterations(3))
+  .force("fill",fillMap)
   .stop();
 /* connections decide position: synonyms sit closest, then types and parts, associations furthest and loosest */
 const DIST={syn:70,gen:95,part:100,assoc:135},PULL={syn:.9,gen:.7,part:.7,assoc:.35};
@@ -822,7 +823,17 @@ function noOverlap(){
     if(ox<oy){const s=(dx<0?-1:1)*ox/2;a.x-=s;b.x+=s}else{const s=(dy<0?-1:1)*oy/2;a.y-=s;b.y+=s}
   }
 }
-function sizeMap(alpha=0.8){
+/* fill: gently stretches or shrinks the web, separately across and down, until its outer pills reach the map's edges, so a tall or wide screen is used fully (never under the top bar: the map starts below it) */
+function fillMap(alpha){
+  if(homeOn||calmOn||mobile.matches||!MW||NODES.length<8)return;
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  NODES.forEach(n=>{x0=Math.min(x0,n.x-n.w/2);x1=Math.max(x1,n.x+n.w/2);y0=Math.min(y0,n.y-n.h/2);y1=Math.max(y1,n.y+n.h/2)});
+  const mx=(x0+x1)/2,my=(y0+y1)/2,fx=Math.max(.85,Math.min(1.2,(MW-2*FILLM)/(x1-x0))),fy=Math.max(.85,Math.min(1.2,(MH-2*FILLM)/(y1-y0)));
+  NODES.forEach(n=>{n.vx+=((n.x-mx)*(fx-1)+(MW/2-mx)*.5)*alpha;n.vy+=((n.y-my)*(fy-1)+(MH/2-my)*.5)*alpha}); /* stretch about the web's own middle, and move that middle to the map's */
+}
+const FILLM=36; /* space kept between the outermost pills and the map's edge */
+let warmed=false,warming=false,lastW=0,lastH=0;
+function sizeMap(alpha){
   calmOn=false;
   const r=msvg.getBoundingClientRect();if(!r.width||!r.height)return;
   MW=r.width;msvg.setAttribute("viewBox",`0 0 ${MW} ${r.height}`);
@@ -834,14 +845,23 @@ function sizeMap(alpha=0.8){
   sim.force("link").distance(l=>DIST[l.type]*Kt).strength(l=>PULL[l.type]);
   sim.force("charge").strength(-760*Kt*Kt*(mobile.matches?.6:1)); /* phones: terms repel less so the web fits one screen */
   sim.force("collide").radius(collR);
-  setPull();
-  calm();sim.alpha(alpha).restart();
+  setPull();calm();
+  const same=warmed&&MW===lastW&&MH===lastH;lastW=MW;lastH=MH;
+  if(!warmed){warmed=true;warmUp()}else if(alpha!==undefined||!same)sim.alpha(alpha??.5).restart(); /* coming back to an unchanged map leaves it exactly as it was */
   if(hovered)focusMap(hovered);
+}
+/* first showing: the web is worked out out of sight, then fades in already settled, instead of untangling on screen */
+function warmUp(){
+  NODES.forEach((n,i)=>{const a=i*2.39996,r=Math.sqrt(i+.5)/Math.sqrt(NODES.length)*Math.min(MW,MH)*.4;n.x=MW/2+r*Math.cos(a);n.y=MH/2+r*Math.sin(a);n.vx=n.vy=0}); /* start as an even spiral filling the middle */
+  const tick=sim.on("tick");warming=true;sim.alpha(1);
+  for(let i=0;i<320;i++){sim.tick();tick()}
+  warming=false;sim.alpha(0);tick();
+  if(!reduce){nodesG.style.transition="none";nodesG.style.opacity=0;void nodesG.getBBox();nodesG.style.transition="opacity .8s var(--ease-io)";requestAnimationFrame(()=>requestAnimationFrame(()=>nodesG.style.opacity=""))}
 }
 function setPull(){
   const wide=MW>=MH; /* pull harder along the short side */
   if(homeOn)sim.force("x",d3.forceX(d=>d.hx*MW).strength(.6)).force("y",d3.forceY(d=>d.hy*MH).strength(.6)).force("center",d3.forceCenter(MW/2,MH/2)); /* while an entry is open (and as it closes) terms keep their places, only squashed up and down, so the web never tangles */
-  else sim.force("x",d3.forceX(MW/2).strength(wide?0.03:0.08)).force("y",d3.forceY(MH/2).strength(wide?0.08:0.06)).force("center",d3.forceCenter(MW/2,MH/2));
+  else sim.force("x",d3.forceX(MW/2).strength(mobile.matches?(wide?0.03:0.08):.02)).force("y",d3.forceY(MH/2).strength(mobile.matches?(wide?0.08:0.06):.02)).force("center",d3.forceCenter(MW/2,MH/2));
 }
 const collR=d=>calmOn&&d.st===1&&d.s===1?0:Math.max((d.u.h*Kt*d.s+4)*.8,(d.u.w*Kt*d.s+4)*.36); /* grows with a hovered pill, so it nudges its neighbours */
 /* distance from a pill's centre to its edge in direction (ux,uy) */
@@ -865,6 +885,7 @@ sim.on("tick",()=>{
     :d=>{const p=Math.min(MW/2,d.w/2+8);d.x=Math.max(p,Math.min(MW-p,d.x));d.y=Math.max(d.h/2+8,Math.min((clampH??MH)-d.h/2-8,d.y))};
   if(sim.alpha()<0.3)for(let k=0;k<(mobile.matches?6:3);k++){noOverlap();NODES.forEach(keepIn)} /* once the web has untangled, pills stop overlapping; those pushed against an edge push their neighbours away instead */
   NODES.forEach(keepIn);
+  if(warming)return; /* worked out out of sight: draw only once settled */
   LINKS.forEach((l,i)=>lineEls[i].setAttribute("d",linkD(l.source.x,l.source.y,l.target.x,l.target.y,STY[l.type].kind)));
   NODES.forEach(n=>n.g.setAttribute("transform",`translate(${f1(n.x)} ${f1(n.y)})`));
   placeSats();
@@ -1017,7 +1038,7 @@ const touch=ev=>ev.pointerType==="touch";
 /* hover intent: a term lights only once the pointer rests on it for 80ms, so sweeping across the map does not flash every term it passes;
    leaving waits 250ms, so crossing the gap between two pills keeps the veil up instead of dropping and raising it */
 let hoverT;
-function hoverTo(n){clearTimeout(hoverT);if(n&&n.id===hovered)return;hoverT=setTimeout(()=>{if(dragging)return;if(n){pin(n);focusMap(n.id)}else{pin(null);focusMap(null)}},n?80:250)}
+function hoverTo(n){clearTimeout(hoverT);if(n&&n.id===hovered)return;hoverT=setTimeout(()=>{if(dragging)return;if(n){pin(n);focusMap(n.id)}else{pin(null);focusMap(null)}},n?80:120)} /* leaving waits 120ms (was 250ms): long enough to cross the gap to the next term without the map dropping back to rest in between */
 msvg.addEventListener("pointerover",ev=>{const n=ev.target.__node;if(n&&!dragging&&!touch(ev))hoverTo(n)});
 msvg.addEventListener("pointerout",ev=>{if(ev.target.__node&&!dragging&&!touch(ev))hoverTo(null)});
 msvg.addEventListener("focusin",ev=>{const n=ev.target.__node;if(n)focusMap(n.id)});
