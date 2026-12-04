@@ -147,7 +147,7 @@ html.playing,html.playing *{cursor:none!important}
 #mapLines path{transition:stroke .45s var(--ease-io)}
 /* highlight: one white veil over the whole web, with copies of the lit lines and terms drawn above it (no see-through pills) */
 #mapVeil{fill:var(--white);opacity:0;pointer-events:none;transition:opacity .45s var(--ease-io)}
-#lit{pointer-events:none}
+#lit{pointer-events:none;--lp:1;--ht:#fff}
 #lit use{transition:opacity .3s var(--ease-io)} /* lit terms and lines fade in and out one by one when moving between terms */
 #map text{font-family:var(--font);user-select:none;-webkit-user-select:none;pointer-events:none}
 #map .node:focus-visible rect{stroke:var(--red);stroke-width:2}
@@ -883,15 +883,16 @@ function setLit(ids){
     if(!reduce){u.style.opacity=0;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!u._out)u.style.opacity=1}))}});
 }
 function paint(active,termOn,linkOn,red){
-  let re=false;
+  clearTimeout(litT);
+  const styles=()=>{let re=false;
   NODES.forEach(n=>{const e=byEn[n.id],on=red(n),lit=!!(active&&(termOn(n)||on));if(DOTS&&lit!==!!n.lit){n.lit=lit;measure(n);re=true}else n.lit=lit;
     const dot=isDot(n),nb=lit&&!on,pillOn=PILLS||dot||on||(nb&&NBSTYLE==="pill"); /* no pills at rest: the hovered term shows a red pill, its connected terms a grey one (or grey type) */
-    n.bg.style.opacity=pillOn?"":"0"; /* hidden pills stay in place, invisible, so the plain type can still be hovered */n.bg.style.fill=on?"#ff5514":dot?"#989898":"";n.el.style.fill=on?"#fff":nb&&NBSTYLE==="type"&&!PILLS?"#989898":"#111";n.g.style.opacity=!e||visible(e)?"":.18}); /* hovered term: red pill, white type (red type when pills are hidden) */
+    /* hover pills only show in the lit copies above the veil (--lp is 1 there), so pill, type and lines fade in and out together; hidden pills stay in place, invisible, so plain type can still be hovered */
+    n.bg.style.opacity=PILLS||dot?"":pillOn?"var(--lp,0)":"0";n.bg.style.fill=on?"#ff5514":dot?"#989898":"";n.el.style.fill=on?(PILLS?"#fff":"var(--ht,#111)"):nb&&NBSTYLE==="type"&&!PILLS?"#989898":"#111";n.g.style.opacity=!e||visible(e)?"":.18});
   if(re)sim.force("collide").radius(collR);
-  LINKS.forEach((l,i)=>{lineEls[i].style.stroke=linkOn(l)===2?"#ff5514":"#000"});
-  clearTimeout(litT);
-  if(active)setLit(new Set([...LINKS.flatMap((l,i)=>linkOn(l)?["ml"+i]:[]),...NODES.flatMap((n,i)=>termOn(n)||red(n)?["mn"+i]:[])]));
-  else litT=setTimeout(()=>{litMap.forEach(u=>{clearTimeout(u._out);u.remove()});litMap.clear()},reduce?0:500); /* copies go once the veil has faded out */
+  LINKS.forEach((l,i)=>{lineEls[i].style.stroke=linkOn(l)===2?"#ff5514":"#000"})};
+  if(active){styles();setLit(new Set([...LINKS.flatMap((l,i)=>linkOn(l)?["ml"+i]:[]),...NODES.flatMap((n,i)=>termOn(n)||red(n)?["mn"+i]:[])]))}
+  else{setLit(new Set());litT=setTimeout(styles,reduce?0:320)} /* leaving: pills and lines fade out as one, colours reset once they have gone */
   mapVeil.style.opacity=active?.92:0;
 }
 function setSats(en){
@@ -910,7 +911,7 @@ function focusMap(en){
   setSats(en);
 }
 /* the lit term grows by half and its neighbours by a fifth; the layout wakes gently so they push other pills aside */
-const GROW=450,io=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2; /* ease in and out */
+const GROW=350,io=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2; /* ease in and out */
 let growRaf=0;
 function scaleTo(f){
   let ch=false;const now=performance.now();
