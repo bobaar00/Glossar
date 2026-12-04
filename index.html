@@ -106,7 +106,6 @@ html.reveal #v-list .entry.seen{opacity:1;transform:none}
 .detail{grid-column:1/-1;display:grid;grid-template-columns:calc((100% - 18px) / 2) 100px minmax(0,1fr);column-gap:18px}
 .icon{width:338px;height:338px;align-self:end} /* open row illustration, Figma 785:5461; sits at the foot of the column, its bottom level with the last language block (Figma 488:1634) */
 .icon svg{width:100%;height:100%;display:block}
-.icon:empty{background:var(--mist)} /* placeholder until the term has its own drawing */
 .langs{grid-column:2/4;display:grid;grid-template-columns:100px 1fr 1fr;column-gap:18px;row-gap:15px;font-size:15px;line-height:15px;align-self:start}
 .code{font-weight:700} /* En / De / Fr sit at the left of their 100px column (Figma 488:1637) */
 .blk p{margin:0;text-indent:10px} /* first line indented 10px, the rest flush left */
@@ -517,7 +516,7 @@ const ENTRIES=[
 ["Ziegenleder","goatskin","Material","Leather from goatskin, valued for its strong grain and ability to take rich colours.","n.","Awl"],
 ["Überzug","covering","Technique","Lorem ipsum dolor sit amet; ut enim ad minim veniam, quis nostrud exercitation.","m.","Textblock"]
 ].map(([de,en,cat,def,g,icon],i)=>({id:"e"+i,de,en,cat,def,g,icon}));
-/* illustrations (Assets, 261204): only drawings made for a term are included, each on its own term. Terms still without one show a plain grey square */
+/* illustrations (Assets, 261204): only drawings made for a term are included, each on its own term. Terms still without one show no picture */
 {const OWN={"board": "BOARD", "calfskin": "CALFSKIN", "cord": "CORD", "endleaf": "ENDLEAF", "endpaper": "ENDPAPER", "flyleaf": "FLYLEAF", "folio": "FOLIO", "front board": "FRONT BOARD", "gilt edges": "GILT EDGES", "goatskin": "GOATSKIN", "leather endband": "LEATHER ENDBAND", "paper boards": "PAPER BOARDS", "paring": "PARING_2", "pigskin": "PIGSKIN", "slipcase": "SLIPCASE", "spine inlay": "SPINE INLAY", "spine title": "SPINE TITLE", "spine": "SPINE", "textblock": "TEXT BLOCK", "top edge gilt": "TOP EDGE GILT"};
   ENTRIES.forEach(e=>{e.icon=OWN[e.en]||null})}
 const LANDING=[
@@ -638,7 +637,7 @@ function renderList(){
   revealRows();
   renderAZ(list);
 }
-const detailHTML=e=>`<div class="detail"><div class="sum"><span class="tag">${e.cat}</span><p>${esc(e.def)}</p></div><div class="icon">${ICONS[e.icon]||""}</div><button class="more" type="button" aria-expanded="false">See synonyms and sources <span aria-hidden="true">↓</span></button><div class="langs">${blocks(e)}</div></div>`;
+const detailHTML=e=>`<div class="detail"><div class="sum"><span class="tag">${e.cat}</span><p>${esc(e.def)}</p></div>${ICONS[e.icon]?`<div class="icon">${ICONS[e.icon]}</div>`:""}<button class="more" type="button" aria-expanded="false">See synonyms and sources <span aria-hidden="true">↓</span></button><div class="langs">${blocks(e)}</div></div>`;
 /* phones: the language blocks open below the picture on request */
 function more(btn){
   const d=btn.closest(".detail"),l=d.querySelector(".langs"),on=!d.classList.contains("more-on");
