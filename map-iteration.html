@@ -886,7 +886,7 @@ function paint(active,termOn,linkOn,red){
   let re=false;
   NODES.forEach(n=>{const e=byEn[n.id],on=red(n),lit=!!(active&&(termOn(n)||on));if(DOTS&&lit!==!!n.lit){n.lit=lit;measure(n);re=true}else n.lit=lit;
     const dot=isDot(n),nb=lit&&!on,pillOn=PILLS||dot||on||(nb&&NBSTYLE==="pill"); /* no pills at rest: the hovered term shows a red pill, its connected terms a grey one (or grey type) */
-    n.bg.style.display=pillOn?"":"none";n.bg.style.fill=on?"#ff5514":dot?"#989898":"";n.el.style.fill=on?"#fff":nb&&NBSTYLE==="type"&&!PILLS?"#989898":"#111";n.g.style.opacity=!e||visible(e)?"":.18}); /* hovered term: red pill, white type (red type when pills are hidden) */
+    n.bg.style.opacity=pillOn?"":"0"; /* hidden pills stay in place, invisible, so the plain type can still be hovered */n.bg.style.fill=on?"#ff5514":dot?"#989898":"";n.el.style.fill=on?"#fff":nb&&NBSTYLE==="type"&&!PILLS?"#989898":"#111";n.g.style.opacity=!e||visible(e)?"":.18}); /* hovered term: red pill, white type (red type when pills are hidden) */
   if(re)sim.force("collide").radius(collR);
   LINKS.forEach((l,i)=>{lineEls[i].style.stroke=linkOn(l)===2?"#ff5514":"#000"});
   clearTimeout(litT);
