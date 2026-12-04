@@ -121,12 +121,17 @@ html.reveal #v-list .entry.seen{opacity:1;transform:none}
 .sum,.more,#pills,#mtitle,#menuBtn,#menu{display:none}
 .empty{color:var(--grey);padding:40px 0}
 /* A–Z pill (Figma 665:3111): sticks 36px above the window bottom while the list scrolls, then rests at the end of the list instead of covering the footer. It slides in once you start scrolling. The negative top margin tucks it into the list's bottom padding so it adds no extra height. */
-#az{position:sticky;bottom:36px;width:max-content;margin:-89px auto 36px;z-index:15;transform:translateY(calc(100% + 36px));opacity:0;pointer-events:none;transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .3s;display:flex;gap:4px;padding:7px 18px 6px;border-radius:999px;background:var(--red);border:.5px solid var(--white)}
+/* A–Z bar (Figma 665:3111): a frosted white pill. White glow from the left, a faint grey tint, the page blurred behind it, fine grain on top, 1.5px white edge */
+#az{position:sticky;bottom:36px;width:max-content;margin:-91px auto 36px;z-index:15;transform:translateY(calc(100% + 36px));opacity:0;pointer-events:none;transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .3s;display:flex;gap:2px;padding:4px 18px 8px;border-radius:999px;border:1.5px solid var(--white);
+  background:linear-gradient(rgba(0,0,0,.03),rgba(0,0,0,.03)),radial-gradient(760px 90px at 15% 20%,rgba(255,255,255,.98),rgba(255,255,255,.22) 77%,rgba(255,255,255,0));
+  -webkit-backdrop-filter:blur(12.5px);backdrop-filter:blur(12.5px)}
+#az::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;mix-blend-mode:overlay;opacity:.08;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")} /* grain, drawn rather than stored, so the page stays light and offline */
 #az.in,#az:focus-within{transform:none;opacity:1;pointer-events:auto}
 #az.in.out{opacity:0;pointer-events:none;transition:opacity .4s}
 @media (prefers-reduced-motion:reduce){#az,#az button{transition:none}}
-#az button{font-size:40px;line-height:40px;color:#ff1c02;transition:color .3s ease} /* #ff5514 multiplied over the red pill; letters fade between inactive, hover and current */
-#az button.on{color:var(--black)}
+#az button{font-size:40px;line-height:40px;color:#989898;transition:color .3s ease} /* letters fade between inactive (grey), hover (dark grey) and current (black) */
+#az button.on,#az button.on:hover{color:var(--black)}
 
 /* ---------- map ---------- */
 #v-map{height:calc(100vh - var(--hdr));min-height:560px;padding:18px;position:relative} /* 18px above and below the map */
@@ -210,7 +215,7 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
   .entry:hover .t,.entry:hover .c,.entry:hover .d{color:var(--red)}
   .ext:hover{color:var(--red)}
   .ext:hover .arr{transform:translate(2px,-3px)}
-  #az button:hover{color:#b13d11}
+  #az button:hover{color:#606060}
   #v-about a:hover{color:var(--red)}
   .field input:hover,.field textarea:hover{background:var(--grey)}
   .field input:focus,.field textarea:focus{background:var(--red)} /* keeps red while typing over a hovered field */
@@ -290,11 +295,12 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
   #v-list .t{transition:opacity .45s ease}
   #v-list.has-open .entry:not(.open) .t{opacity:.12}
   /* A–Z index down the right edge, like iOS: tap a letter, or hold and slide to scroll through the list */
-  #az,#az.in{position:fixed;right:0;top:50%;bottom:auto;margin:0;width:auto;max-width:none;overflow:visible;flex-direction:column;gap:2px;padding:6px 2px;background:none;border-color:var(--white);transform:translateY(-50%);opacity:1;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+  #az,#az.in{position:fixed;right:0;top:50%;bottom:auto;margin:0;width:auto;max-width:none;overflow:visible;flex-direction:column;gap:2px;padding:6px 2px;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;transform:translateY(-50%);opacity:1;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
   #az.out{opacity:0;pointer-events:none}
   #az::before{content:"";position:absolute;inset:0 0 0 -24px} /* wider target for the thumb */
+  #az::after{display:none}
   #az button,#az button:hover{position:relative;width:16px;font-size:12px;line-height:13px;font-weight:500;color:var(--black)}
-  #az button.on{color:var(--red)}
+  #az button.on,#az button.on:hover{color:var(--red)}
   .no-medium #az button{-webkit-text-stroke:.02em currentColor}
   /* Filter and Search pills (Figma 756:8846): side by side 9px apart, centred, 36px above the bottom; they slide up once you scroll.
      Filter (117×50) hugs its text and grows upwards into the category list when tapped; Search is 65×50 */
