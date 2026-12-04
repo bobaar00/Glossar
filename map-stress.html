@@ -757,7 +757,11 @@ let homeOn=false,MW=0,MH=0,K=1,Kt=1,kReady=false,hovered=null,dragging=null,move
 const mapLabel=n=>state.lang==="de"&&byEn[n.id]?byEn[n.id].de:n.id;
 function mapLabels(){NODES.forEach(n=>n.el.textContent=mapLabel(n));if(mapSel){fillEntry();placeEntry()}else if(MW)sizeMap()}
 /* term pills (Figma Word map v2, 761:8909): #f4f4f4 pill, #111 text; four sizes by number of connections */
-const baseSize=d=>d.d>=10?62:d.d>=7?41:d.d>=4?27:18;
+/* STRESS TEST settings, changed from the panel bottom left */
+let SIZEMODE="deg",KM=1,DOTS=false,PILLS=true,PUSH="calm",GROW_HOV=1.5,GROW_NB=1.22,calmOn=false;
+const sizeByDeg=d=>d.d>=10?62:d.d>=7?41:d.d>=4?27:18;
+const baseSize=d=>{const s=sizeByDeg(d);return SIZEMODE==="one"?18:SIZEMODE==="cap"?Math.min(s,27):s};
+const isDot=n=>DOTS&&sizeByDeg(n)===18&&!n.lit; /* small terms shrink to a dot until they are lit */
 const PAD={62:[22,0,6],41:[13,1,4],27:[10,1,4],18:[10,3,4]}; /* side, top, bottom padding */
 /* one line style per relation; all black, red when lit */
 /* line styles from Figma 783:3121, tuned by eye so they sit together rather than share numbers. Synonym solid 2.5px; associative round 2.5px dots every 5.83px;
@@ -784,7 +788,8 @@ function pill(n,cls){const g=document.createElementNS(NS,"g"),r=document.createE
   g.setAttribute("class",cls);r.setAttribute("fill","#f4f4f4"); /* as an attribute, so the lit copies above the veil keep it */Object.entries({"text-anchor":"middle","dominant-baseline":"central",fill:"#111"}).forEach(([k,v])=>t.setAttribute(k,v));
   g.append(r,t);n.g=g;n.bg=r;n.el=t;return g}
 /* pills are measured once at full size, then scaled by K, so they can shrink smoothly when the map squashes */
-function measure(n){const f=baseSize(n);n.el.setAttribute("font-size",f);const b=n.el.getBBox(),[px,pt,pb]=PAD[f]||PAD[18];
+function measure(n){if(isDot(n)){n.el.style.display="none";n.u={w:9,h:9,y:-4.5};apply(n);return}n.el.style.display="";
+  const f=baseSize(n);n.el.setAttribute("font-size",f);const b=n.el.getBBox(),[px,pt,pb]=PAD[f]||PAD[18];
   n.u={w:b.width+2*px,h:b.height+pt+pb,y:b.y-pt};apply(n)}
 function apply(n){const k=K*(n.s||1),w=n.u.w*k,h=n.u.h*k;n.el.setAttribute("font-size",f1(baseSize(n)*k));
   Object.entries({x:f1(-w/2),y:f1(n.u.y*k),width:f1(w),height:f1(h),rx:f1(h/2)}).forEach(([k,v])=>n.bg.setAttribute(k,v));n.w=w+4;n.h=h+4}
@@ -802,18 +807,21 @@ const sim=d3.forceSimulation(NODES)
 const DIST={syn:70,gen:95,part:100,assoc:135},PULL={syn:.9,gen:.7,part:.7,assoc:.35};
 /* any two pills that overlap are pushed apart the shorter way, sideways or up and down */
 function noOverlap(){
+  const local=calmOn; /* calm push: only pairs that include a grown (lit) pill are pushed apart, so a full map doesn't shuffle everywhere */
   for(let i=0;i<NODES.length;i++)for(let j=i+1;j<NODES.length;j++){
-    const a=NODES[i],b=NODES[j],dx=b.x-a.x,dy=b.y-a.y,ox=(a.w+b.w)/2-Math.abs(dx),oy=(a.h+b.h)/2-Math.abs(dy);
+    const a=NODES[i],b=NODES[j];if(local&&a.st===1&&b.st===1&&a.s===1&&b.s===1)continue;
+    const dx=b.x-a.x,dy=b.y-a.y,ox=(a.w+b.w)/2-Math.abs(dx),oy=(a.h+b.h)/2-Math.abs(dy);
     if(ox<=0||oy<=0)continue;
     if(ox<oy){const s=(dx<0?-1:1)*ox/2;a.x-=s;b.x+=s}else{const s=(dy<0?-1:1)*oy/2;a.y-=s;b.y+=s}
   }
 }
 function sizeMap(alpha=0.8){
+  calmOn=false;
   const r=msvg.getBoundingClientRect();if(!r.width||!r.height)return;
   MW=r.width;msvg.setAttribute("viewBox",`0 0 ${MW} ${r.height}`);
   MH=mapT??r.height; /* with an entry open, terms keep to the space above it */
   const K0=mobile.matches?.7:Math.max(0.55,Math.min(1.25,Math.sqrt((MW*r.height)/(1440*730))));
-  Kt=K0;if(!kReady||reduce){K=Kt;kReady=true} /* squashing moves terms, never resizes them */
+  Kt=K0*KM;if(!kReady||reduce){K=Kt;kReady=true} /* squashing moves terms, never resizes them */
   NODES.forEach(measure);
   sim.force("link").distance(l=>DIST[l.type]*Kt).strength(l=>PULL[l.type]);
   sim.force("charge").strength(-760*Kt*Kt*(mobile.matches?.6:1)); /* phones: terms repel less so the web fits one screen */
@@ -827,7 +835,7 @@ function setPull(){
   if(homeOn)sim.force("x",d3.forceX(d=>d.hx*MW).strength(.6)).force("y",d3.forceY(d=>d.hy*MH).strength(.6)).force("center",d3.forceCenter(MW/2,MH/2)); /* while an entry is open (and as it closes) terms keep their places, only squashed up and down, so the web never tangles */
   else sim.force("x",d3.forceX(MW/2).strength(wide?0.03:0.08)).force("y",d3.forceY(MH/2).strength(wide?0.08:0.06)).force("center",d3.forceCenter(MW/2,MH/2));
 }
-const collR=d=>Math.max((d.u.h*Kt*d.s+4)*.8,(d.u.w*Kt*d.s+4)*.36); /* grows with a hovered pill, so it nudges its neighbours */
+const collR=d=>calmOn&&d.st===1&&d.s===1?0:Math.max((d.u.h*Kt*d.s+4)*.8,(d.u.w*Kt*d.s+4)*.36); /* grows with a hovered pill, so it nudges its neighbours */
 /* distance from a pill's centre to its edge in direction (ux,uy) */
 const edge=(n,ux,uy)=>Math.min(Math.abs(ux)>1e-6?n.w/2/Math.abs(ux):1e9,Math.abs(uy)>1e-6?n.h/2/Math.abs(uy):1e9);
 /* satellites fan out on the side away from the term's neighbours */
@@ -867,7 +875,10 @@ function setLit(ids){
     if(!reduce){u.style.opacity=0;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!u._out)u.style.opacity=1}))}});
 }
 function paint(active,termOn,linkOn,red){
-  NODES.forEach(n=>{const e=byEn[n.id],on=red(n);n.bg.style.fill=on?"#ff5514":"";n.el.style.fill=on?"#fff":"#111";n.g.style.opacity=!e||visible(e)?"":.18}); /* hovered term: red pill, white type */
+  let re=false;
+  NODES.forEach(n=>{const e=byEn[n.id],on=red(n),lit=!!(active&&(termOn(n)||on));if(DOTS&&lit!==!!n.lit){n.lit=lit;measure(n);re=true}else n.lit=lit;
+    const dot=isDot(n);n.bg.style.display=PILLS||dot?"":"none";n.bg.style.fill=on&&PILLS?"#ff5514":dot?"#989898":"";n.el.style.fill=on?(PILLS?"#fff":"#ff5514"):"#111";n.g.style.opacity=!e||visible(e)?"":.18}); /* hovered term: red pill, white type (red type when pills are hidden) */
+  if(re)sim.force("collide").radius(collR);
   LINKS.forEach((l,i)=>{lineEls[i].style.stroke=linkOn(l)===2?"#ff5514":"#000"});
   clearTimeout(litT);
   if(active)setLit(new Set([...LINKS.flatMap((l,i)=>linkOn(l)?["ml"+i]:[]),...NODES.flatMap((n,i)=>termOn(n)||red(n)?["mn"+i]:[])]));
@@ -886,7 +897,7 @@ function focusMap(en){
   if(!en&&mapSel)en=mapSel; /* leaving a hovered term goes back to the selected one */
   hovered=en;relOn=null;legendMark();
   paint(!!en,n=>n.id===en||NB[en]?.has(n.id),l=>l.source.id===en||l.target.id===en?2:0,n=>n.id===en);
-  scaleTo(n=>!en?1:n.id===en?1.5:NB[en]?.has(n.id)?1.22:1);
+  scaleTo(n=>!en?1:n.id===en?GROW_HOV:NB[en]?.has(n.id)?GROW_NB:1);
   setSats(en);
 }
 /* the lit term grows by half and its neighbours by a fifth; the layout wakes gently so they push other pills aside */
@@ -897,7 +908,10 @@ function scaleTo(f){
   NODES.forEach(n=>{const t=f(n);if(n.st!==t){n.st=t;n.s0=n.s;n.t0=now;ch=true;if(reduce){n.s=t;apply(n)}}});
   if(!ch||!MW)return;
   if(!reduce&&!growRaf)growRaf=requestAnimationFrame(growStep);
-  sim.force("collide").radius(collR);shuffle(); /* neighbours are nudged aside; on a squashed map they spring back to their saved places afterwards */
+  sim.force("collide").radius(collR);
+  if(PUSH==="off")return; /* grow in place, overlapping */
+  if(PUSH==="calm"&&!homeOn){calmPush();return}
+  shuffle(); /* «ripple», as on the live page: the whole web wakes */
 }
 function growStep(now){
   let live=false;
@@ -909,6 +923,17 @@ function growStep(now){
 function shuffle(){if(sim.alpha()>.2){return} /* a glide or bigger re-layout is running: it settles on its own */ /* a bigger re-layout (squash, resize) is already running: let it finish */
   sim.alphaDecay(.07).velocityDecay(.6);if(sim.alpha()<.15)sim.alpha(.15);sim.restart()}
 const calm=()=>sim.alphaDecay(.0228).velocityDecay(.4);
+/* «calm» push: while hovering, the pull between connected terms and the push between all terms are switched off; only pills that actually touch push each other,
+   and every term is held to where it was by a spring, so the push stays local and everything slides back when the hover ends. Normal forces return once still */
+function calmPush(){
+  if(!calmOn){calmOn=true;NODES.forEach(n=>{n.cx=n.x;n.cy=n.y});
+    sim.force("charge").strength(0);sim.force("link").strength(0);
+    sim.force("x",d3.forceX(d=>d.cx).strength(.3)).force("y",d3.forceY(d=>d.cy).strength(.3)).force("center",null);sim.force("collide").radius(collR)}
+  sim.alphaDecay(.06).velocityDecay(.6);if(sim.alpha()<.2)sim.alpha(.2);sim.restart();
+}
+function calmOff(){if(!calmOn)return;calmOn=false;sim.force("collide").radius(collR);
+  sim.force("link").strength(l=>PULL[l.type]);sim.force("charge").strength(-760*Kt*Kt*(mobile.matches?.6:1));setPull()}
+sim.on("end.calm",()=>{if(!hovered&&!dragging)calmOff()});
 /* a hovered term holds still under the pointer while its neighbours move */
 let pinned=null;
 function pin(n){if(pinned&&pinned!==dragging)pinned.fx=pinned.fy=null;pinned=n;if(n){n.fx=n.x;n.fy=n.y}}
@@ -1167,11 +1192,29 @@ Promise.all([mediumCheck,document.fonts?document.fonts.ready:null]).then(()=>{fi
 <div id="stress" hidden>
   <div><b id="stN">51</b> terms · <span id="stL">0</span> links · <span id="stF">–</span> fps</div>
   <div class="stb"><button type="button" id="stGo">Fly in to 200</button><button type="button" id="stOne">+10</button><button type="button" id="stReset">Start again</button></div>
+  <hr>
+  <label class="str">Pill shapes <button type="button" class="tg on" id="stPill" aria-pressed="true">On</button></label>
+  <label class="str">Push on hover <select id="stPush"><option value="calm" selected>Calm: nearby only</option><option value="ripple">Ripple: whole map (live)</option><option value="off">Off: overlap</option></select></label>
+  <label class="str">Hover grow <input type="range" id="stGH" min="1" max="2" step="0.05" value="1.5"><output id="stGHv">1.5×</output></label>
+  <label class="str">Neighbour grow <input type="range" id="stGN" min="1" max="1.6" step="0.02" value="1.22"><output id="stGNv">1.22×</output></label>
+  <hr>
+  <label class="str">Type size <input type="range" id="stK" min="0.5" max="1.2" step="0.05" value="1"><output id="stKv">100%</output></label>
+  <label class="str">Sizes <select id="stSz"><option value="deg" selected>By connections (live)</option><option value="cap">Largest two capped</option><option value="one">All one size</option></select></label>
+  <label class="str">Small terms as dots <button type="button" class="tg" id="stDot" aria-pressed="false">Off</button></label>
+  <div class="stq"><span id="stO">–</span> overlapping · <span id="stC">–</span> covered</div>
 </div>
 <style>
 /* MAP STRESS TEST (map-stress.html): a panel on the Map that flies made-up terms in, one at a time, to see where the map stops working */
 #stress{position:fixed;left:18px;bottom:18px;z-index:40;font-size:15px;line-height:20px;background:#fff;border:1px solid #000;border-radius:12px;padding:10px 12px;display:grid;gap:8px}
 #stress .stb{display:flex;gap:6px}
+#stress hr{border:0;border-top:1px solid #000;margin:2px 0;width:100%}
+#stress .str{display:grid;grid-template-columns:120px 1fr auto;align-items:center;gap:8px}
+#stress input[type=range]{width:120px;accent-color:#ff5514}
+#stress output{min-width:40px;text-align:right}
+#stress select{font:inherit;border:1px solid #000;border-radius:999px;padding:1px 6px;background:#fff;grid-column:2/4}
+#stress .tg{grid-column:2/4;justify-self:start}
+#stress .tg.on{background:#000;color:#fff}
+#stress .stq{color:#989898}
 #stress button{font:inherit;border:1px solid #000;border-radius:999px;padding:2px 10px;background:#fff;cursor:pointer}
 #stress button:hover{background:#000;color:#fff}
 </style>
@@ -1211,6 +1254,21 @@ $("#stOne").addEventListener("click",()=>{for(let i=0;i<10&&NODES.length<200;i++
 $("#stReset").addEventListener("click",()=>location.reload());
 /* frames per second, over the last second: below about 30 the map starts to feel sticky */
 let fr=0,f0=performance.now();(function tick(t){fr++;if(t-f0>=1000){stF.textContent=Math.round(fr*1000/(t-f0));fr=0;f0=t}requestAnimationFrame(tick)})(f0);
+/* tools */
+const tg=(el,fn)=>el.addEventListener("click",()=>{const on=!el.classList.contains("on");el.classList.toggle("on",on);el.setAttribute("aria-pressed",on);el.textContent=on?"On":"Off";fn(on)});
+const repaint=()=>focusMap(hovered&&hovered!==mapSel?hovered:null);
+tg($("#stPill"),on=>{PILLS=on;repaint()});
+tg($("#stDot"),on=>{DOTS=on;NODES.forEach(n=>n.lit=false);sizeMap(.3);repaint()});
+$("#stPush").addEventListener("change",e=>{calmOff();PUSH=e.target.value});
+const rng=(id,out,fmt,fn)=>{const el=$(id),o=$(out);el.addEventListener("input",()=>{o.textContent=fmt(+el.value);fn(+el.value)})};
+rng("#stGH","#stGHv",v=>v.toFixed(2).replace(/0$/,"")+"×",v=>{GROW_HOV=v});
+rng("#stGN","#stGNv",v=>v.toFixed(2)+"×",v=>{GROW_NB=v});
+let kT;rng("#stK","#stKv",v=>Math.round(v*100)+"%",v=>{KM=v;clearTimeout(kT);kT=setTimeout(()=>sizeMap(.3),150)});
+$("#stSz").addEventListener("change",e=>{SIZEMODE=e.target.value;sizeMap(.3)});
+msvg.addEventListener("pointerdown",()=>calmOff(),true); /* dragging uses the normal forces */
+/* how crowded the map is: pairs of pills that overlap, and how much of the map the pills cover */
+setInterval(()=>{if($("#stress").hidden||!MW)return;let k=0;for(let i=0;i<NODES.length;i++)for(let j=i+1;j<NODES.length;j++){const a=NODES[i],b=NODES[j];if((a.w+b.w)/2-Math.abs(a.x-b.x)>4&&(a.h+b.h)/2-Math.abs(a.y-b.y)>4)k++}
+  $("#stO").textContent=k;$("#stC").textContent=Math.round(NODES.reduce((s,n)=>s+n.w*n.h,0)/(MW*MH)*100)+"%"},1000);
 const show=()=>{$("#stress").hidden=location.hash!=="#karte"};addEventListener("hashchange",show);show();stat();
 }
 </script>
