@@ -785,9 +785,9 @@ let homeOn=false,MW=0,MH=0,K=1,Kt=1,kReady=false,hovered=null,dragging=null,move
 const mapLabel=n=>state.lang==="de"&&byEn[n.id]?byEn[n.id].de:n.id;
 function mapLabels(){NODES.forEach(n=>n.el.textContent=mapLabel(n));if(mapSel){fillEntry();placeEntry()}else if(MW)sizeMap(.3)}
 /* term pills (Figma Word map v2, 761:8909): #f4f4f4 pill, #111 text; four sizes by number of connections */
-/* map settings, chosen in the map-iteration.html tests: calm push, hover grow 1.2×, neighbours 1.14×; no pills at rest (a hovered term shows its red pill,
+/* map settings, chosen in the map-iteration.html tests: calm push, hover grow 1.2×, neighbours 1.14×; grey pills at rest (a hovered term shows its red pill,
    its connected terms a grey pill); type size set automatically by how full the map is (desktop) or fixed with a scrolling map (phones) */
-let SIZEMODE="deg",KM=.8,DOTS=false,PILLS=false,PUSH="calm",GROW_HOV=1.2,GROW_NB=1.14,calmOn=false,AUTOK=true,COVER=.13,NBSTYLE="pill",SCROLLM=true,PK=.85,PCOV=.16;
+let SIZEMODE="deg",KM=.8,DOTS=false,PILLS=true,PUSH="calm",GROW_HOV=1.2,GROW_NB=1.14,calmOn=false,AUTOK=true,COVER=.13,NBSTYLE="pill",SCROLLM=true,PK=.85,PCOV=.16;
 const PHONE=()=>mobile.matches&&SCROLLM; /* phones: a fixed, readable type size and a map as tall as the terms need, scrolled with the page */
 /* automatic type size: pills (measured at full size) are scaled so together they cover COVER of the map, whatever the number of terms, label lengths or screen.
    Area grows with the square of the scale, so the scale is the square root of target area over measured area; kept between 50% (smallest labels about 9px) and the live size */
