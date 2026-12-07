@@ -105,6 +105,7 @@ html.reveal #v-list .entry.seen{opacity:1;transform:none}
 .c,.d{font-size:calc(21*var(--u));line-height:calc(21*var(--u))}
 .d{min-height:calc(42*var(--u))}
 .entry.open .t,.entry.open .c,.entry.open .d{color:var(--red)}
+.entry.open{padding-bottom:calc(45*var(--u))} /* Figma 488:1628: 45px clear below an open entry before the next row */
 .detail{grid-column:1/-1;display:grid;grid-template-columns:calc((100% - calc(18*var(--u))) / 2) calc(100*var(--u)) minmax(0,1fr);column-gap:calc(18*var(--u))}
 .icon{width:calc(338*var(--u));height:calc(338*var(--u));align-self:end} /* open row illustration, Figma 785:5461; sits at the foot of the column, its bottom level with the last language block (Figma 488:1634) */
 .icon svg{width:100%;height:100%;display:block}
@@ -115,7 +116,8 @@ html.reveal #v-list .entry.seen{opacity:1;transform:none}
 .src{text-decoration:underline;text-underline-offset:2px}
 /* source citations are external links: red on hover, arrow nudges up and out to show you are leaving the site */
 .ext{color:inherit;text-decoration:none}
-.ext .arr{display:inline-block;transition:transform .2s ease}
+.ext .arr{display:inline-block;text-indent:0;transition:transform .2s ease} /* text-indent:0: an inline-block would otherwise take on the paragraph's 10px first-line indent, widening the arrow */
+.ext .pair{white-space:nowrap}
 .ext:focus-visible{color:var(--red)}
 .ext:focus-visible .arr{transform:translate(2px,calc(-3*var(--u)))}
 @media (prefers-reduced-motion:reduce){.ext .arr{transition:none}}
@@ -309,6 +311,7 @@ footer .fr{width:calc((100% - calc(18*var(--u))) / 2);display:flex;flex-directio
   @media (prefers-reduced-motion:reduce){#menu,#menu.on{transition:none}}
   /* terms only, centred, 62/62px, no gap between rows */
   .entry{scroll-margin-top:var(--mnav);padding:0}
+  .entry.open{margin-top:18px;padding-bottom:0} /* clear space above an open term (Figma 750:3822): the row above, whose descenders hang below its line, slides up behind the top bar instead of touching the term; below, the detail's own 18px matches Figma */
   .t{font-size:62px;line-height:62px;padding-bottom:0;text-align:center;-webkit-hyphens:auto;hyphens:auto} /* Safari before 17 needs the prefix */
   .c,.d{display:none}
   /* open entry (Figma 750:3822): red term centred; red category tag and red definition at 18px running on from it; the picture; then each language:
@@ -680,7 +683,8 @@ function more(btn){
   else slide(l,[{height:l.offsetHeight+"px",opacity:1},{height:"0px",opacity:0}],450,()=>d.classList.remove("more-on"));
 }
 /* turn each «source ↗» into a link; real source URLs are still to come, so the link is a placeholder for now */
-function linkSources(root){root.querySelectorAll(".blk p").forEach(p=>{p.innerHTML=p.innerHTML.replace(/<span class="src">([^<]*)<\/span> ↗/g,'<a class="ext" href="#" data-placeholder title="Quelle (Link folgt)"><span class="src">$1</span> <span class="arr" aria-hidden="true">↗</span></a>')})}
+/* the source's last word and the arrow sit in one unbreakable span, so the arrow never ends up alone on a line */
+function linkSources(root){root.querySelectorAll(".blk p").forEach(p=>{p.innerHTML=p.innerHTML.replace(/<span class="src">([^<]*)<\/span> ↗/g,(m,t)=>{const i=t.lastIndexOf(" "),head=i<0?"":t.slice(0,i+1),last=t.slice(i+1);return `<a class="ext" href="#" data-placeholder title="Quelle (Link folgt)">${head?`<span class="src">${head}</span>`:""}<span class="pair"><span class="src">${last}</span>&nbsp;<span class="arr" aria-hidden="true">↗</span></span></a>`})})}
 /* the accordion opens and closes in place: the detail eases its height, fades and rises like the row reveal, while the page glides to the entry */
 const EASE="cubic-bezier(.2,.7,.2,1)";
 function slide(d,frames,ms,done){
