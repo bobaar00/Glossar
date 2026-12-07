@@ -272,20 +272,20 @@ footer .fr{width:calc((100% - calc(18*var(--u))) / 2);display:flex;flex-directio
   #fpill,#vbtn,#sbtn{position:relative;background:linear-gradient(rgba(0,0,0,.04),rgba(0,0,0,.04)),radial-gradient(115px 92px at 18px 10px,rgba(255,255,255,.98),rgba(255,255,255,.22) 77%,rgba(255,255,255,0))}
   /* Top Nav (Figma 746:2835, 756:5432): logo, the pages centred at 20px, the language on the right (tapping it opens the menu); on the A–Z list a second row
      of categories that scrolls sideways, fading out at the right edge. 67px tall, 108px with the categories */
-  :root:has(#filters:not([hidden])){--mnav:108px}
+  :root:has(#filters:not([hidden])),:root:has(#legend:not([hidden])){--mnav:108px}
   #hdr{display:grid;grid-template-columns:auto 1fr auto;align-items:center;height:auto;padding:18px;border:0;background:linear-gradient(rgba(255,255,255,.65),rgba(255,255,255,.65)),radial-gradient(366px 223px at 61px 13px,rgba(255,255,255,.98),rgba(255,255,255,.22) 77%,rgba(255,255,255,0))}
   #hdr .grp{display:contents}
   #hdr .col{padding:0;width:auto;align-items:center}
   #hdr .col>*{max-height:none}
-  #views,#legend,#searchCol,#mtitle,#menuBtn,#filters[hidden]{display:none!important}
+  #views,#searchCol,#mtitle,#menuBtn,#filters[hidden],#legend[hidden]{display:none!important}
   #hdr nav.col{position:absolute;left:50%;top:25px;transform:translateX(-50%);display:flex;flex-direction:row;gap:18px;font-size:20px;line-height:21px;white-space:nowrap}
   #hdr nav.col .ph{display:block}
   #hdr .lang{grid-column:3;grid-row:1;display:flex;flex-direction:row;font-size:20px;line-height:21px}
   #hdr .lang button:not(.on){display:none} /* shows the current language; tapping it opens the menu, where it can be changed */
-  #filters:not([hidden]){grid-column:1/-1;grid-row:2;display:flex;flex-direction:row;gap:9px;font-size:18px;line-height:19px;margin:22px -18px 0;padding:0 67px 0 18px;overflow-x:auto;scrollbar-width:none;
+  #filters:not([hidden]),#legend:not([hidden]){grid-column:1/-1;grid-row:2;display:flex;flex-direction:row;gap:9px;font-size:18px;line-height:19px;margin:22px -18px 0;padding:0 67px 0 18px;overflow-x:auto;scrollbar-width:none;
     -webkit-mask-image:linear-gradient(to left,transparent 12px,#000 67px);mask-image:linear-gradient(to left,transparent 12px,#000 67px)}
-  #filters::-webkit-scrollbar{display:none}
-  #filters>*{flex:none;max-height:none}
+  #filters::-webkit-scrollbar,#legend::-webkit-scrollbar{display:none}
+  #filters>*,#legend>*{flex:none;max-height:none}
   /* search (no open-state design in Figma yet): the Search pill opens the live search under the Top Nav at the menu's 36px size */
   .msearch #searchCol{display:block!important;position:fixed;top:var(--mnav);left:16px;right:16px;padding:18px 0}
   .msearch .search input{font-size:36px;line-height:36px}
@@ -413,6 +413,7 @@ footer .fr{width:calc((100% - calc(18*var(--u))) / 2);display:flex;flex-directio
         <button data-cat="Tool">Tool</button>
       </div>
       <div class="col legend" id="legend" hidden aria-label="Verbindungen">
+        <button type="button" data-rel="all" title="every connection">All</button>
         <button type="button" data-rel="syn" title="same concept"><svg width="20" height="10" aria-hidden="true"><path/></svg>Synonym</button>
         <button type="button" data-rel="assoc" title="tool, material, step"><svg width="20" height="10" aria-hidden="true"><path/></svg>Associative</button>
         <button type="button" data-rel="var" title="abbreviation, spelling"><svg width="20" height="10" aria-hidden="true"><path/></svg>Variant</button>
@@ -1048,22 +1049,26 @@ let pinned=null;
 function pin(n){if(pinned&&pinned!==dragging)pinned.fx=pinned.fy=null;pinned=n;if(n){n.fx=n.x;n.fy=n.y}}
 /* legend: hovering a relation lights every connection of that kind */
 let relOn=null;
-const legendMark=()=>$$("#legend [data-rel]").forEach(b=>b.classList.toggle("on",b.dataset.rel===relOn));
+const legendMark=()=>$$("#legend [data-rel]").forEach(b=>{b.classList.toggle("on",b.dataset.rel===relOn);const off=b.dataset.rel==="all"?relOff.size===KINDS.length:relOff.has(b.dataset.rel);b.classList.toggle("off",off);b.setAttribute("aria-pressed",!off)});
+const KINDS=Object.keys(STY); /* «All» stands for every kind: hovering it lights every connection that is on; a click switches them all off, or all back on */
 function focusRel(type){
   clearTimeout(hoverT); /* a term's delayed «leave» must not wipe the key highlight */
-  if(!type||relOff.has(type)){focusMap(null);return} /* a kind switched off stays hidden */
+  const has=l=>type==="all"?shownL(l):l.type===type;
+  if(!type||(type==="all"?relOff.size===KINDS.length:relOff.has(type))){focusMap(null);return} /* a kind switched off stays hidden */
   hovered=null;setSats(null);scaleTo(()=>1);relOn=type;legendMark();
-  const ends=new Set();LINKS.forEach(l=>{if(l.type===type){ends.add(l.source.id);ends.add(l.target.id)}});
-  paint(true,n=>ends.has(n.id),l=>l.type===type?1:0,()=>false); /* key: that kind of connection in black */
+  const ends=new Set();LINKS.forEach(l=>{if(has(l)){ends.add(l.source.id);ends.add(l.target.id)}});
+  paint(true,n=>ends.has(n.id),l=>has(l)?2:0,()=>false); /* key: that kind of connection (or every one, for «All») in red */
 }
-$$("#legend [data-rel]").forEach(b=>{const t=STY[b.dataset.rel],p=b.querySelector("path");
-  p.setAttribute("d",linkD(1.25,5,18.75,5,t.kind));styleLine(p,b.dataset.rel);p.setAttribute("stroke","currentColor");
-  b.addEventListener("pointerenter",ev=>{if(!touch(ev))focusRel(b.dataset.rel)});
+$$("#legend [data-rel]").forEach(b=>{const r=b.dataset.rel,p=b.querySelector("path");
+  if(p){p.setAttribute("d",linkD(1.25,5,18.75,5,STY[r].kind));styleLine(p,r);p.setAttribute("stroke","currentColor")}
+  b.addEventListener("pointerenter",ev=>{if(!touch(ev))focusRel(r)});
   b.addEventListener("pointerleave",ev=>{if(!touch(ev))focusRel(null)});
-  b.addEventListener("focus",()=>focusRel(b.dataset.rel));
+  b.addEventListener("focus",()=>{if(!mobile.matches)focusRel(r)}); /* phones: a tap only switches; lighting a kind there would hide the rest of the map */
   b.addEventListener("blur",()=>focusRel(null));
-  b.setAttribute("aria-pressed","true");
-  b.addEventListener("click",()=>{const t=b.dataset.rel,off=!relOff.has(t);off?relOff.add(t):relOff.delete(t);b.classList.toggle("off",off);b.setAttribute("aria-pressed",!off);focusRel(off?null:t)})}); /* a click switches that kind of connection off (grey) and on again */
+  b.addEventListener("click",()=>{ /* a click switches that kind off (grey) and on again; «All» switches every kind */
+    if(r==="all"){if(relOff.size)relOff.clear();else KINDS.forEach(k=>relOff.add(k))}else relOff.has(r)?relOff.delete(r):relOff.add(r);
+    const on=r==="all"?relOff.size<KINDS.length:!relOff.has(r);legendMark();focusRel(on&&!mobile.matches?r:null)})});
+legendMark();
 const entryEl=$("#mapEntry");
 const svgTop=()=>msvg.getBoundingClientRect().top-$("#v-map").getBoundingClientRect().top; /* map's offset inside its section (the 18px margin) */
 function fillEntry(){const e=byEn[mapSel];entryEl.innerHTML=`<article class="entry open" lang="${state.lang}"><div class="row" role="button" tabindex="0" aria-expanded="true"><span class="t">${esc(head(e))}</span><span class="c">${e.cat}</span><span class="d">${esc(e.def)}</span></div>${detailHTML(e)}</article>`;linkSources(entryEl)}
