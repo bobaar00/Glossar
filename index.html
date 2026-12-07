@@ -12,9 +12,11 @@
 @font-face{font-family:"GP FSL Medium Check";font-weight:500;src:local("Gerstner Programm FSL Medium"),local("GerstnerProgrammFSL-Medium")}
 .no-medium #term,.no-medium #landing h1,.no-medium #doneTitle{-webkit-text-stroke:.02em currentColor}
 :root{
+  /* --u: one Figma pixel. From the 1440px desktop frame upwards everything grows with the window, like kunstambuch.ch; below 1440 it stays at 1px */
+  --u:max(1px,100vw / 1440);
   --black:#000000;--white:#ffffff;--red:#ff5514;--grey:#989898;--mist:#f4f4f4;
   --font:"GP FSL","Gerstner Programm FSL","Helvetica Neue",Helvetica,Arial,sans-serif;
-  --ease:cubic-bezier(.2,.7,.2,1);--ease-io:cubic-bezier(.65,0,.35,1);--hdr:168px;color-scheme:light; /* expanded Top Nav height: 146px in Figma plus one line for the Decoration filter */
+  --ease:cubic-bezier(.2,.7,.2,1);--ease-io:cubic-bezier(.65,0,.35,1);--hdr:calc(168*var(--u));color-scheme:light; /* expanded Top Nav height: 146px in Figma plus one line for the Decoration filter */
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -22,7 +24,7 @@ html,body{margin:0}
 html{background:var(--white)}
 html.at-end{background:var(--red)}
 /* no body background: Safari takes its bounce colour from body, so the white lives on #site instead */
-body{min-height:100vh;min-height:100svh;color:var(--black);font-family:var(--font);font-weight:400;font-size:21px;line-height:22px}
+body{min-height:100vh;min-height:100svh;color:var(--black);font-family:var(--font);font-weight:400;font-size:calc(21*var(--u));line-height:calc(22*var(--u))}
 /* footer always sits at the bottom of the window: on short pages (e.g. a filter with few results) main grows to fill the gap */
 #site{background:var(--white);min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
 #site>main{flex:1 0 auto}
@@ -33,38 +35,38 @@ button{cursor:pointer}
 [hidden]{display:none!important}
 
 /* ---------- landing ---------- */
-#landing{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:18px 24px max(28px,env(safe-area-inset-bottom,0px));cursor:pointer;background:var(--white);z-index:50}
-#landing .handle{position:absolute;top:0;left:50%;width:81px;height:8px;margin-left:-40px;background:#d9d9d9}
-#landing h1{font:inherit;font-weight:500;font-size:22px;line-height:22px;text-align:center;margin:0}
+#landing{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:calc(18*var(--u)) calc(24*var(--u)) max(calc(28*var(--u)),env(safe-area-inset-bottom,0px));cursor:pointer;background:var(--white);z-index:50}
+#landing .handle{position:absolute;top:0;left:50%;width:calc(81*var(--u));height:calc(8*var(--u));margin-left:calc(-40*var(--u));background:#d9d9d9}
+#landing h1{font:inherit;font-weight:500;font-size:calc(22*var(--u));line-height:calc(22*var(--u));text-align:center;margin:0}
 #stage{display:flex;align-items:center;justify-content:center;min-height:0}
 #term{margin:0;text-align:center;font-weight:500;line-height:calc(248 / 265);letter-spacing:-0.01em;white-space:pre}
 .caret{display:inline-block;width:max(2px,0.012em);height:1.14em;margin-left:0.03em;vertical-align:-0.24em;background:var(--red)}
 .caret.blink{animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-#ldef{font-size:22px;line-height:22px;text-align:center;max-width:72ch;margin:0 auto;min-height:22px}
+#ldef{font-size:calc(22*var(--u));line-height:calc(22*var(--u));text-align:center;max-width:72ch;margin:0 auto;min-height:calc(22*var(--u))}
 
 /* ---------- header ---------- */
-#hdr{position:fixed;top:0;left:0;right:0;z-index:20;background:rgba(255,255,255,.96);display:flex;justify-content:space-between;padding:0 18px}
-.grp{display:flex;gap:18px;align-items:flex-start}
-.col{display:flex;flex-direction:column;align-items:flex-start;padding:18px 0;width:101px}
+#hdr{position:fixed;top:0;left:0;right:0;z-index:20;background:rgba(255,255,255,.96);display:flex;justify-content:space-between;padding:0 calc(18*var(--u))}
+.grp{display:flex;gap:calc(18*var(--u));align-items:flex-start}
+.col{display:flex;flex-direction:column;align-items:flex-start;padding:calc(18*var(--u)) 0;width:calc(101*var(--u))}
 .col button,.col a{color:var(--grey);text-decoration:none}
 .col .on{color:var(--black)}
-.logo{padding:24px 0;width:101px;color:var(--black);transition:width .4s var(--ease),padding .4s var(--ease)}
-.logo svg{width:76px;height:auto;display:block;transition:width .4s var(--ease)}
+.logo{padding:calc(24*var(--u)) 0;width:calc(101*var(--u));color:var(--black);transition:width .4s var(--ease),padding .4s var(--ease)}
+.logo svg{width:calc(76*var(--u));height:auto;display:block;transition:width .4s var(--ease)}
 /* collapsed Top Nav: one row, active items only.
    Inactive items shrink to nothing and fade, so the active ones glide up into the row
    and the header height eases from 146/168px down to 58px instead of jumping. */
-.col>*{max-height:22px;overflow:hidden;transition:max-height .4s var(--ease),opacity .35s ease .08s,transform .4s var(--ease),visibility 0s}
-#hdr.collapsed .col>:not(.on){max-height:0;opacity:0;transform:translateY(-6px);visibility:hidden;pointer-events:none;transition:max-height .45s var(--ease),opacity .3s ease,transform .45s var(--ease),visibility 0s .45s}
+.col>*{max-height:calc(22*var(--u));overflow:hidden;transition:max-height .4s var(--ease),opacity .35s ease .08s,transform .4s var(--ease),visibility 0s}
+#hdr.collapsed .col>:not(.on){max-height:0;opacity:0;transform:translateY(calc(-6*var(--u)));visibility:hidden;pointer-events:none;transition:max-height .45s var(--ease),opacity .3s ease,transform .45s var(--ease),visibility 0s .45s}
 #hdr.collapsed nav.col{width:auto}
-#hdr.collapsed .logo{width:44px;padding:13px 0}
-#hdr.collapsed .logo svg{width:44px}
+#hdr.collapsed .logo{width:calc(44*var(--u));padding:calc(13*var(--u)) 0}
+#hdr.collapsed .logo svg{width:calc(44*var(--u))}
 @media (prefers-reduced-motion:reduce){.col>*,#hdr.collapsed .col>*,.logo,.logo svg{transition:none!important}}
 #hdr .x{margin-left:.25em}
-.right{width:calc((100% - 18px) / 2)}
-.filters{width:278px}
-.search{flex:1;padding:18px 0;position:relative}
-.search input{width:100%;color:var(--black);line-height:21px;caret-color:var(--black)}
+.right{width:calc((100% - calc(18*var(--u))) / 2)}
+.filters{width:calc(278*var(--u))}
+.search{flex:1;padding:calc(18*var(--u)) 0;position:relative}
+.search input{width:100%;color:var(--black);line-height:calc(21*var(--u));caret-color:var(--black)}
 .search input::placeholder{color:var(--grey);opacity:1}
 .search input:focus::placeholder{color:var(--black)}
 #q:focus-visible{outline:none}
@@ -72,59 +74,59 @@ button{cursor:pointer}
 #veil{position:fixed;inset:0;z-index:19;background:rgba(255,255,255,.96);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .4s ease,visibility 0s .4s}
 #veil.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .6s ease}
 @media (prefers-reduced-motion:reduce){#veil,#veil.on{transition:none}}
-#results{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;max-height:calc(100vh - 80px);max-height:calc(100svh - 80px);overflow:auto} /* svh: the screen without the phone browser's toolbars; 100vh is the fallback for older browsers */
-#results li{line-height:21px;cursor:pointer;white-space:nowrap}
-#results li[aria-selected=true]{text-decoration:underline;text-underline-offset:3px}
-#results li[data-i]::after{content:"→";display:inline-block;margin-left:.3em;opacity:0;transform:translateX(-4px);transition:opacity .2s ease,transform .2s ease}
+#results{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;max-height:calc(100vh - calc(80*var(--u)));max-height:calc(100svh - calc(80*var(--u)));overflow:auto} /* svh: the screen without the phone browser's toolbars; 100vh is the fallback for older browsers */
+#results li{line-height:calc(21*var(--u));cursor:pointer;white-space:nowrap}
+#results li[aria-selected=true]{text-decoration:underline;text-underline-offset:calc(3*var(--u))}
+#results li[data-i]::after{content:"→";display:inline-block;margin-left:.3em;opacity:0;transform:translateX(calc(-4*var(--u)));transition:opacity .2s ease,transform .2s ease}
 #results li[aria-selected=true]::after{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){#results li[data-i]::after{transition:none}}
 #results mark{background:var(--red);color:var(--black)}
 #results .alt{color:var(--grey)}
 #results .none{color:var(--grey);cursor:default}
-.lang{width:41px;align-items:flex-end}
-.legend{width:278px}
-.legend button{display:flex;align-items:center;gap:9px;color:var(--black)}
+.lang{width:calc(41*var(--u));align-items:flex-end}
+.legend{width:calc(278*var(--u))}
+.legend button{display:flex;align-items:center;gap:calc(9*var(--u));color:var(--black)}
 .legend svg{flex:none;overflow:visible}
 .legend .on{color:var(--red)}
 
 /* ---------- list ---------- */
 main{padding-top:var(--hdr)}
-#v-list{display:flex;flex-direction:column;gap:0;padding:0 18px 130px}
+#v-list{display:flex;flex-direction:column;gap:0;padding:0 calc(18*var(--u)) calc(130*var(--u))}
 /* rows reveal as they scroll into view; html.reveal is only set when the browser supports it and motion is allowed */
-html.reveal #v-list .entry{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .7s var(--ease)}
+html.reveal #v-list .entry{opacity:0;transform:translateY(calc(24*var(--u)));transition:opacity .6s ease,transform .7s var(--ease)}
 html.reveal #v-list .entry.seen{opacity:1;transform:none}
 .view-in{animation:viewIn .6s var(--ease)}
-@keyframes viewIn{from{opacity:0;transform:translateY(24px)}}
+@keyframes viewIn{from{opacity:0;transform:translateY(calc(24*var(--u)))}}
 @media (prefers-reduced-motion:reduce){.view-in{animation:none}html.reveal #v-list .entry{opacity:1;transform:none;transition:none}#v-list .t,.more span,.field input,.field textarea{transition:none!important}}
-.entry{scroll-margin-top:70px;padding:9px 0;display:grid;grid-template-columns:calc((100% - 18px) / 2) 100px minmax(0,1fr);column-gap:18px}
+.entry{scroll-margin-top:calc(70*var(--u));padding:calc(9*var(--u)) 0;display:grid;grid-template-columns:calc((100% - calc(18*var(--u))) / 2) calc(100*var(--u)) minmax(0,1fr);column-gap:calc(18*var(--u))}
 .row{display:contents}
 .row>span{cursor:pointer}
-.t{font-size:68px;line-height:68px;padding-bottom:4px;overflow-wrap:anywhere}
-.c,.d{font-size:21px;line-height:21px}
-.d{min-height:42px}
+.t{font-size:calc(68*var(--u));line-height:calc(68*var(--u));padding-bottom:calc(4*var(--u));overflow-wrap:anywhere}
+.c,.d{font-size:calc(21*var(--u));line-height:calc(21*var(--u))}
+.d{min-height:calc(42*var(--u))}
 .entry.open .t,.entry.open .c,.entry.open .d{color:var(--red)}
-.detail{grid-column:1/-1;display:grid;grid-template-columns:calc((100% - 18px) / 2) 100px minmax(0,1fr);column-gap:18px}
-.icon{width:338px;height:338px;align-self:end} /* open row illustration, Figma 785:5461; sits at the foot of the column, its bottom level with the last language block (Figma 488:1634) */
+.detail{grid-column:1/-1;display:grid;grid-template-columns:calc((100% - calc(18*var(--u))) / 2) calc(100*var(--u)) minmax(0,1fr);column-gap:calc(18*var(--u))}
+.icon{width:calc(338*var(--u));height:calc(338*var(--u));align-self:end} /* open row illustration, Figma 785:5461; sits at the foot of the column, its bottom level with the last language block (Figma 488:1634) */
 .icon svg{width:100%;height:100%;display:block}
-.langs{grid-column:2/4;display:grid;grid-template-columns:100px 1fr 1fr;column-gap:18px;row-gap:15px;font-size:15px;line-height:15px;align-self:start}
+.langs{grid-column:2/4;display:grid;grid-template-columns:calc(100*var(--u)) 1fr 1fr;column-gap:calc(18*var(--u));row-gap:calc(15*var(--u));font-size:calc(15*var(--u));line-height:calc(15*var(--u));align-self:start}
 .code{font-weight:700} /* En / De / Fr sit at the left of their 100px column (Figma 488:1637) */
-.blk p{margin:0;text-indent:10px} /* first line indented 10px, the rest flush left */
+.blk p{margin:0;text-indent:calc(10*var(--u))} /* first line indented 10px, the rest flush left */
 .blk p.hw{text-indent:0}
 .src{text-decoration:underline;text-underline-offset:2px}
 /* source citations are external links: red on hover, arrow nudges up and out to show you are leaving the site */
 .ext{color:inherit;text-decoration:none}
 .ext .arr{display:inline-block;transition:transform .2s ease}
 .ext:focus-visible{color:var(--red)}
-.ext:focus-visible .arr{transform:translate(2px,-3px)}
+.ext:focus-visible .arr{transform:translate(2px,calc(-3*var(--u)))}
 @media (prefers-reduced-motion:reduce){.ext .arr{transition:none}}
 .blk.syn{color:var(--grey)}
 .sum,.more,#pills,#mtitle,#menuBtn,#menu,nav.col .ph{display:none}
-.empty{color:var(--grey);padding:40px 0}
+.empty{color:var(--grey);padding:calc(40*var(--u)) 0}
 /* A–Z pill (Figma 665:3111): sticks 36px above the window bottom while the list scrolls, then rests at the end of the list instead of covering the footer. It slides in once you start scrolling. The negative top margin tucks it into the list's bottom padding so it adds no extra height. */
 /* A–Z bar (Figma 665:3111): a frosted white pill. White glow from the left, a faint grey tint, the page blurred behind it, fine grain on top, 1.5px white edge */
-#az{position:sticky;bottom:36px;width:max-content;margin:-91px auto 36px;z-index:15;transform:translateY(calc(100% + 36px));opacity:0;pointer-events:none;transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .3s;display:flex;gap:2px;padding:4px 18px 8px;border-radius:999px;border:1.5px solid var(--white);
-  background:linear-gradient(rgba(0,0,0,.03),rgba(0,0,0,.03)),radial-gradient(760px 90px at 15% 20%,rgba(255,255,255,.98),rgba(255,255,255,.22) 77%,rgba(255,255,255,0));
-  -webkit-backdrop-filter:blur(12.5px);backdrop-filter:blur(12.5px)}
+#az{position:sticky;bottom:calc(36*var(--u));width:max-content;margin:calc(-91*var(--u)) auto calc(36*var(--u));z-index:15;transform:translateY(calc(100% + calc(36*var(--u))));opacity:0;pointer-events:none;transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .3s;display:flex;gap:2px;padding:calc(4*var(--u)) calc(18*var(--u)) calc(8*var(--u));border-radius:calc(999*var(--u));border:1.5px solid var(--white);
+  background:linear-gradient(rgba(0,0,0,.03),rgba(0,0,0,.03)),radial-gradient(calc(760*var(--u)) calc(90*var(--u)) at 15% 20%,rgba(255,255,255,.98),rgba(255,255,255,.22) 77%,rgba(255,255,255,0));
+  -webkit-backdrop-filter:blur(calc(12.5*var(--u)));backdrop-filter:blur(calc(12.5*var(--u)))}
 #az::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;mix-blend-mode:overlay;opacity:.08;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")} /* grain, drawn rather than stored, so the page stays light and offline */
 #az.in,#az:focus-within{transform:none;opacity:1;pointer-events:auto}
@@ -134,11 +136,11 @@ html.reveal #v-list .entry.seen{opacity:1;transform:none}
 #hdr,#pills,footer{transition:opacity .8s var(--ease-io)}
 html.playing #hdr,html.playing #az,html.playing #pills,html.playing footer{opacity:0!important;pointer-events:none!important}
 html.playing,html.playing *{cursor:none!important}
-#az button{font-size:40px;line-height:40px;color:#989898;transition:color .3s ease} /* letters fade between inactive (grey), hover (dark grey) and current (black) */
+#az button{font-size:calc(40*var(--u));line-height:calc(40*var(--u));color:#989898;transition:color .3s ease} /* letters fade between inactive (grey), hover (dark grey) and current (black) */
 #az button.on,#az button.on:hover{color:var(--black)}
 
 /* ---------- map ---------- */
-#v-map{height:calc(100vh - var(--hdr));min-height:560px;padding:18px;position:relative} /* 18px above and below the map */
+#v-map{height:calc(100vh - var(--hdr));min-height:calc(560*var(--u));padding:calc(18*var(--u));position:relative} /* 18px above and below the map */
 #map{width:100%;height:100%;display:block}
 #map:focus{outline:none} /* clicking the empty map focuses the drawing itself; no browser ring round it (terms keep their own focus style) */
 #map{touch-action:none}
@@ -156,61 +158,61 @@ html.playing,html.playing *{cursor:none!important}
 #sat .satp rect{fill:var(--white);stroke:var(--red);stroke-width:1}
 @keyframes satIn{from{opacity:0}}
 /* selected term (Figma 774:11925 → 774:12082): its entry slides up from the bottom, as tall as its content, and the map squashes into the space above */
-#mapEntry{position:absolute;left:18px;right:18px;padding:18px 0 36px;background:var(--white);transition:top .7s var(--ease)}
+#mapEntry{position:absolute;left:calc(18*var(--u));right:calc(18*var(--u));padding:calc(18*var(--u)) 0 calc(36*var(--u));background:var(--white);transition:top .7s var(--ease)}
 #mapEntry .entry{padding:0;animation:entryIn .7s var(--ease) both}
-#mapEntry.sheet{position:fixed;left:0;right:0;top:auto!important;bottom:0;z-index:17;max-height:50svh;overflow:auto;overscroll-behavior:contain;padding:12px 16px 36px;transform:translateY(100%);transition:transform .45s var(--ease)}
+#mapEntry.sheet{position:fixed;left:0;right:0;top:auto!important;bottom:0;z-index:17;max-height:50svh;overflow:auto;overscroll-behavior:contain;padding:calc(12*var(--u)) calc(16*var(--u)) calc(36*var(--u));transform:translateY(100%);transition:transform .45s var(--ease)}
 #mapEntry.sheet.up{transform:none}
 #mapEntry.sheet .entry{animation:none}
 #mapNodes .node{transition:opacity .3s var(--ease-io)} /* phones: unrelated terms fade out as the lit ones fade in */
-@keyframes entryIn{from{opacity:0;transform:translateY(24px)}}
+@keyframes entryIn{from{opacity:0;transform:translateY(calc(24*var(--u)))}}
 @media (prefers-reduced-motion:reduce){#sat>*,#mapEntry .entry{animation:none}#mapEntry,#map text,#mapLines path,#mapVeil,#lit use{transition:none}}
 
 /* ---------- about & submit ---------- */
-.big{font-size:68px;line-height:68px;margin:0 0 72px}
-#v-about{padding:0 18px 118px;margin-top:-65px} /* header on About is 103px (Figma); --hdr is 168px */
+.big{font-size:calc(68*var(--u));line-height:calc(68*var(--u));margin:0 0 calc(72*var(--u))}
+#v-about{padding:0 calc(18*var(--u)) calc(118*var(--u));margin-top:calc(-65*var(--u))} /* header on About is 103px (Figma); --hdr is 168px */
 #v-about .big{margin:0}
-#v-about .big+.big{margin-top:68px}
-#v-about a{color:inherit;text-decoration-thickness:4px;text-underline-offset:10%}
+#v-about .big+.big{margin-top:calc(68*var(--u))}
+#v-about a{color:inherit;text-decoration-thickness:calc(4*var(--u));text-underline-offset:10%}
 #v-about a:focus-visible{color:var(--red)}
 .pair h2{grid-column:2;font:inherit;margin:0}
-.pair p{grid-column:3;margin:0 0 22px}
-#v-submit{padding:0 18px 118px;margin-top:-22px} /* keeps Submit where it was before --hdr grew by 22px */
-#v-submit .big{margin-bottom:100px}
-.form{display:flex;flex-direction:column;gap:9px}
-.field{display:grid;grid-template-columns:calc((100% - 18px) / 2) minmax(0,1fr);column-gap:18px;align-items:stretch}
-.field label{font-size:68px;line-height:68px;font-weight:400;cursor:text}
-.field input,.field textarea{background:#f5f5f5;padding:12px;width:100%;font-size:21px;line-height:21px;resize:vertical}
-.field textarea{height:136px}
+.pair p{grid-column:3;margin:0 0 calc(22*var(--u))}
+#v-submit{padding:0 calc(18*var(--u)) calc(118*var(--u));margin-top:calc(-22*var(--u))} /* keeps Submit where it was before --hdr grew by 22px */
+#v-submit .big{margin-bottom:calc(100*var(--u))}
+.form{display:flex;flex-direction:column;gap:calc(9*var(--u))}
+.field{display:grid;grid-template-columns:calc((100% - calc(18*var(--u))) / 2) minmax(0,1fr);column-gap:calc(18*var(--u));align-items:stretch}
+.field label{font-size:calc(68*var(--u));line-height:calc(68*var(--u));font-weight:400;cursor:text}
+.field input,.field textarea{background:#f5f5f5;padding:calc(12*var(--u));width:100%;font-size:calc(21*var(--u));line-height:calc(21*var(--u));resize:vertical}
+.field textarea{height:calc(136*var(--u))}
 .field input::placeholder,.field textarea::placeholder{color:var(--grey);opacity:1}
 .field.err input{outline:1px solid var(--red)}
 /* field states: dark grey on hover, red while typing */
 .field input,.field textarea{transition:background .2s ease}
 .field input:focus,.field textarea:focus{background:var(--red);outline:none}
-.sendrow{display:grid;grid-template-columns:calc((100% - 18px) / 2) auto;column-gap:18px;justify-content:start;margin-top:63px}
-.send{grid-column:2;font-size:68px;line-height:68px;font-weight:400;background:var(--black);color:var(--white);border-radius:999px;padding:6px 28px 4px}
-.thanks{grid-column:2;font-size:21px;line-height:22px;margin:18px 0 0}
+.sendrow{display:grid;grid-template-columns:calc((100% - calc(18*var(--u))) / 2) auto;column-gap:calc(18*var(--u));justify-content:start;margin-top:calc(63*var(--u))}
+.send{grid-column:2;font-size:calc(68*var(--u));line-height:calc(68*var(--u));font-weight:400;background:var(--black);color:var(--white);border-radius:calc(999*var(--u));padding:calc(6*var(--u)) calc(28*var(--u)) calc(4*var(--u))}
+.thanks{grid-column:2;font-size:calc(21*var(--u));line-height:calc(22*var(--u));margin:calc(18*var(--u)) 0 0}
 /* success pop-up after a term is submitted */
-#done{border:0;padding:18px 24px max(28px,env(safe-area-inset-bottom,0px));margin:0;background:none;color:var(--black);width:100%;height:100%;max-width:none;max-height:none;cursor:pointer}
+#done{border:0;padding:calc(18*var(--u)) calc(24*var(--u)) max(calc(28*var(--u)),env(safe-area-inset-bottom,0px));margin:0;background:none;color:var(--black);width:100%;height:100%;max-width:none;max-height:none;cursor:pointer}
 #done[open]{display:grid;grid-template-rows:1fr auto}
 /* same type as the landing term (#term) and definition (#ldef) */
 #doneTitle{margin:0;align-self:center;text-align:center;font-weight:500;line-height:calc(248 / 265);letter-spacing:-0.01em;white-space:pre}
-#doneSub{font-size:22px;line-height:22px;text-align:center;max-width:72ch;margin:0 auto;min-height:22px}
+#doneSub{font-size:calc(22*var(--u));line-height:calc(22*var(--u));text-align:center;max-width:72ch;margin:0 auto;min-height:calc(22*var(--u))}
 #done::backdrop{background:rgba(255,255,255,.96)}
 #done[open]{animation:popIn .4s var(--ease)}
 #done[open]::backdrop{animation:fadeIn .3s ease}
-@keyframes popIn{from{opacity:0;transform:translateY(16px)}}
+@keyframes popIn{from{opacity:0;transform:translateY(calc(16*var(--u)))}}
 @keyframes fadeIn{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){#done[open],#done[open]::backdrop{animation:none}}
 
 /* ---------- footer ---------- */
-footer{background:var(--red);color:var(--white);display:flex;gap:18px;padding:27px 18px 37px;overflow:hidden}
+footer{background:var(--red);color:var(--white);display:flex;gap:calc(18*var(--u));padding:calc(27*var(--u)) calc(18*var(--u)) calc(37*var(--u));overflow:hidden}
 footer>*{transform:translateY(var(--fp,0px));will-change:transform}
-footer .flogo{flex:1;padding:9px 7px;color:var(--white)}
-footer .flogo svg{width:232px;height:auto;display:block}
-footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;justify-content:space-between;gap:60px}
-.mail{align-self:flex-start;background:var(--white);color:var(--red);border-radius:999px;padding:6px 28px 4px;font-size:68px;line-height:68px;font-weight:400;text-decoration:none}
+footer .flogo{flex:1;padding:calc(9*var(--u)) calc(7*var(--u));color:var(--white)}
+footer .flogo svg{width:calc(232*var(--u));height:auto;display:block}
+footer .fr{width:calc((100% - calc(18*var(--u))) / 2);display:flex;flex-direction:column;justify-content:space-between;gap:calc(60*var(--u))}
+.mail{align-self:flex-start;background:var(--white);color:var(--red);border-radius:calc(999*var(--u));padding:calc(6*var(--u)) calc(28*var(--u)) calc(4*var(--u));font-size:calc(68*var(--u));line-height:calc(68*var(--u));font-weight:400;text-decoration:none}
 .mail:focus-visible{background:var(--black);color:var(--red)}
-.legal{display:flex;gap:18px}
+.legal{display:flex;gap:calc(18*var(--u))}
 .legal a{color:var(--white);text-decoration:none}
 
 /* ---------- hover ----------
@@ -219,11 +221,11 @@ footer .fr{width:calc((100% - 18px) / 2);display:flex;flex-direction:column;just
   .col button:hover,.col a:hover{color:var(--black)}
   .legend button:hover{color:var(--red)}
   .search:hover input::placeholder{color:var(--black)}
-  #results li:hover{text-decoration:underline;text-underline-offset:3px}
+  #results li:hover{text-decoration:underline;text-underline-offset:calc(3*var(--u))}
   #results li[data-i]:hover::after{opacity:1;transform:none}
   .entry:hover .t,.entry:hover .c,.entry:hover .d{color:var(--red)}
   .ext:hover{color:var(--red)}
-  .ext:hover .arr{transform:translate(2px,-3px)}
+  .ext:hover .arr{transform:translate(2px,calc(-3*var(--u)))}
   #az button:hover{color:#606060}
   #v-about a:hover{color:var(--red)}
   .field input:hover,.field textarea:hover{background:var(--grey)}
@@ -649,11 +651,12 @@ function blocks(e){
   <div class="code">De</div><div class="blk"><p class="hw"><b>${esc(e.de)}</b> <i>${e.g}</i></p><p><span class="src">Etherington/Roberts (1982)</span> ↗</p></div><div class="blk syn">${synBlk("De")}</div>`;
 }
 function sorted(){return ENTRIES.filter(visible).sort((a,b)=>head(a).localeCompare(head(b),state.lang))}
-/* lazy reveal: each row fades in the first time it scrolls into view; rows already seen stay visible when the list re-renders (opening an entry, filtering) */
+/* lazy reveal: each row fades in the first time it scrolls into view; rows already seen stay visible when the list re-renders for the same category (opening an entry) */
 const seenRows=new Set();
 const rowObs=("IntersectionObserver" in window&&!reduce)?new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;en.target.classList.add("seen");seenRows.add(en.target.id);rowObs.unobserve(en.target)}),{rootMargin:"0px 0px 24px 0px"}):null; /* any row peeking in at the bottom shows, so the list bleeds off the screen and invites a scroll; 24px covers the row's own 24px drop before it rises */
 if(rowObs)document.documentElement.classList.add("reveal");
-function revealRows(){if(!rowObs)return;rowObs.disconnect();$$("#v-list .entry").forEach(el=>{if(seenRows.has(el.id))el.classList.add("seen");else rowObs.observe(el)})}
+let seenCat=null; /* a new category starts the reveal afresh, so its rows fade in as they scroll into view */
+function revealRows(){if(!rowObs)return;rowObs.disconnect();if(state.cat!==seenCat){seenRows.clear();seenCat=state.cat}$$("#v-list .entry").forEach(el=>{if(seenRows.has(el.id))el.classList.add("seen");else rowObs.observe(el)})}
 function renderList(){
   const list=sorted();
   $("#v-list").innerHTML=list.length?list.map(e=>{
@@ -870,7 +873,7 @@ function sizeMap(alpha){
     const A=NODES.reduce((s,n)=>s+n.u.w*n.u.h,0)*PK*PK;scrH=r.height;msvg.style.height=(phoneH||Math.max(r.height,Math.round(A/(PCOV*MW)*1.4)))+"px";r=msvg.getBoundingClientRect()}
   MW=r.width;msvg.setAttribute("viewBox",`0 0 ${MW} ${r.height}`);
   MH=mapT??r.height; /* with an entry open, terms keep to the space above it */
-  const K0=mobile.matches?.7:Math.max(0.55,Math.min(1.25,Math.sqrt((MW*r.height)/(1440*730))));
+  const K0=mobile.matches?.7:Math.max(0.55,Math.min(1.25*Math.max(1,innerWidth/1440),Math.sqrt((MW*r.height)/(1440*730))));
   K0now=K0;const first=!kReady;Kt=K0*KM;if(!kReady||reduce){K=Kt;kReady=true} /* squashing moves terms, never resizes them */
   NODES.forEach(measure);
   if(AUTOK){Kt=autoK(K0);if(K!==Kt&&(reduce||first)){K=Kt;NODES.forEach(apply)}}
