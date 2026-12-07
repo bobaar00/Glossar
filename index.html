@@ -88,7 +88,7 @@ button{cursor:pointer}
 .legend button{display:flex;align-items:center;gap:calc(9*var(--u));color:var(--black)}
 .legend svg{flex:none;overflow:visible}
 .legend .on{color:var(--red)}
-#hdr.onmap .filters,#hdr.onmap .legend{width:auto} /* the Map shows the categories and the legend side by side */
+.legend .off{color:var(--grey)} /* a kind switched off */
 
 /* ---------- list ---------- */
 main{padding-top:var(--hdr)}
@@ -108,8 +108,8 @@ html.reveal #v-list .entry.seen{opacity:1;transform:none}
 .entry.open .t,.entry.open .c,.entry.open .d{color:var(--red)}
 .entry.open{margin-top:calc(18*var(--u));padding-bottom:calc(45*var(--u))} /* 18px clear space above an open term, so the row above slides up behind the top bar instead of touching it; Figma 488:1628: 45px clear below before the next row */
 .detail{grid-column:1/-1;display:grid;grid-template-columns:calc((100% - calc(18*var(--u))) / 2) calc(100*var(--u)) minmax(0,1fr);column-gap:calc(18*var(--u))}
-.icon{width:calc(338*var(--u));height:calc(338*var(--u));align-self:end} /* open row illustration, Figma 785:5461; sits at the foot of the column, its bottom level with the last language block (Figma 488:1634) */
-.icon svg{width:100%;height:100%;display:block}
+.icon{width:calc(338*var(--u));align-self:end} /* open row illustration, Figma 785:5461; sits at the foot of the column, its bottom level with the last language block (Figma 488:1634) */
+.icon svg{width:100%;height:auto;display:block} /* height from each drawing's trimmed viewBox, so its lower edge is the row's lower edge */
 .langs{grid-column:2/4;display:grid;grid-template-columns:calc(100*var(--u)) 1fr 1fr;column-gap:calc(18*var(--u));row-gap:calc(15*var(--u));font-size:calc(15*var(--u));line-height:calc(15*var(--u));align-self:start}
 .code{font-weight:700} /* En / De / Fr sit at the left of their 100px column (Figma 488:1637) */
 .blk p{margin:0;text-indent:calc(10*var(--u))} /* first line indented 10px, the rest flush left */
@@ -166,7 +166,7 @@ html.playing,html.playing *{cursor:none!important}
 #mapEntry.sheet{position:fixed;left:0;right:0;top:auto!important;bottom:0;z-index:17;max-height:50svh;overflow:auto;overscroll-behavior:contain;padding:calc(12*var(--u)) calc(16*var(--u)) calc(36*var(--u));transform:translateY(100%);transition:transform .45s var(--ease)}
 #mapEntry.sheet.up{transform:none}
 #mapEntry.sheet .entry{animation:none}
-#mapNodes .node{transition:opacity .3s var(--ease-io)} /* phones: unrelated terms fade out as the lit ones fade in; terms of a category switched off fade out */
+#mapNodes .node{transition:opacity .3s var(--ease-io)} /* phones: unrelated terms fade out as the lit ones fade in */
 @keyframes entryIn{from{opacity:0;transform:translateY(calc(24*var(--u)))}}
 @media (prefers-reduced-motion:reduce){#sat>*,#mapEntry .entry{animation:none}#mapEntry,#map text,#mapLines path,#mapVeil,#lit use{transition:none}}
 
@@ -321,7 +321,7 @@ footer .fr{width:calc((100% - calc(18*var(--u))) / 2);display:flex;flex-directio
   .sum{display:block;color:var(--red)}
   .tag{float:left;margin:2px 4px 0 0;background:var(--red);color:var(--white);font-size:12px;line-height:13px;letter-spacing:.02em;padding:1px 3px 2px}
   .sum p{margin:0;font-size:18px;line-height:18px}
-  .icon{width:100%;height:auto;aspect-ratio:1;margin:18px 0 0;align-self:auto}
+  .icon{width:100%;height:auto;margin:18px 0 0;align-self:auto}
   .langs{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;row-gap:0;margin-top:18px;font-size:12px;line-height:13px}
   .langs .code{grid-column:1/-1;width:41px;text-align:right}
   .langs .code~.code{margin-top:18px}
@@ -557,6 +557,12 @@ const ENTRIES=[
 /* illustrations (Assets, 261204): only drawings made for a term are included, each on its own term. Terms still without one show no picture */
 {const OWN={"board": "BOARD", "calfskin": "CALFSKIN", "cord": "CORD", "endleaf": "ENDLEAF", "endpaper": "ENDPAPER", "flyleaf": "FLYLEAF", "folio": "FOLIO", "front board": "FRONT BOARD", "gilt edges": "GILT EDGES", "goatskin": "GOATSKIN", "leather endband": "LEATHER ENDBAND", "paper boards": "PAPER BOARDS", "paring": "PARING_2", "pigskin": "PIGSKIN", "slipcase": "SLIPCASE", "spine inlay": "SPINE INLAY", "spine title": "SPINE TITLE", "spine": "SPINE", "textblock": "TEXT BLOCK", "top edge gilt": "TOP EDGE GILT"};
   ENTRIES.forEach(e=>{e.icon=OWN[e.en]||null})}
+/* landscape drawings sit in the middle of a square with empty space below; trim that space once, so every drawing's lower edge meets the open row's lower edge (Figma 488:1634) */
+(()=>{const box=document.createElement("div");box.style.cssText="position:absolute;left:-9999px;top:0;width:210px;height:210px;visibility:hidden";document.body.appendChild(box);
+  Object.keys(ICONS).forEach(k=>{box.innerHTML=ICONS[k];const sv=box.querySelector("svg"),vb=sv&&sv.viewBox.baseVal;if(!vb||!vb.height)return;let y1=-1e9;
+    try{[...sv.children].forEach(c=>{if(c.getBBox&&!/^(defs|style|title)$/i.test(c.tagName)){const b=c.getBBox();y1=Math.max(y1,b.y+b.height)}})}catch(e){return}
+    if(y1>vb.y&&y1<vb.y+vb.height-2){const h=Math.ceil(y1-vb.y+1);ICONS[k]=ICONS[k].replace(/viewBox="[^"]*"/,`viewBox="${vb.x} ${vb.y} ${vb.width} ${h}"`)}}); /* +1 keeps the half-width stroke */
+  box.remove()})();
 const LANDING=[
   {parts:["Kopfgold","schnitt"],mob:["Kopf","gold","schnitt"],def:"Goldschnitt nur am Kopfschnitt."},
   {parts:["Ganzfranz","band"],mob:["Ganz","franz","band"],def:"Franzband, bei dem Rücken und Deckel vollständig mit Leder bezogen sind (im Gegensatz zum Halbfranzband)."},
@@ -798,8 +804,9 @@ function mapLabels(){NODES.forEach(n=>n.el.textContent=mapLabel(n));if(mapSel){f
    its connected terms a grey pill); type size set automatically by how full the map is (desktop) or fixed with a scrolling map (phones) */
 let SIZEMODE="deg",KM=.8,DOTS=false,PILLS=true,PUSH="calm",GROW_HOV=1.2,GROW_NB=1.14,calmOn=false,AUTOK=true,COVER=.13,NBSTYLE="pill",SCROLLM=true,PK=.85,PCOV=.16;
 const PHONE=()=>mobile.matches&&SCROLLM;
-const shownN=n=>{const e=byEn[n.id];return !e||visible(e)}; /* a term whose category is switched off leaves the map, with its lines */
-const shownL=l=>shownN(l.source)&&shownN(l.target); /* phones: a fixed, readable type size and a map as tall as the terms need, scrolled with the page */
+const relOff=new Set(); /* kinds of connection switched off in the legend: their lines leave the map, and terms joined only by them are not lit together */
+const shownL=l=>!relOff.has(l.type);
+const nbOn=en=>{const s=new Set();if(en)LINKS.forEach(l=>{if(!shownL(l))return;if(l.source.id===en)s.add(l.target.id);else if(l.target.id===en)s.add(l.source.id)});return s}; /* phones: a fixed, readable type size and a map as tall as the terms need, scrolled with the page */
 /* automatic type size: pills (measured at full size) are scaled so together they cover COVER of the map, whatever the number of terms, label lengths or screen.
    Area grows with the square of the scale, so the scale is the square root of target area over measured area; kept between 50% (smallest labels about 9px) and the live size */
 function autoK(K0){const H=msvg.getBoundingClientRect().height,A=NODES.reduce((s,n)=>s+n.u.w*n.u.h,0);return Math.max(.5,Math.min(K0,Math.sqrt(COVER*MW*H/A)))}
@@ -978,11 +985,11 @@ function paint(active,termOn,linkOn,red){
   NODES.forEach(n=>{const e=byEn[n.id],on=red(n),lit=!!(active&&(termOn(n)||on));if(DOTS&&lit!==!!n.lit){n.lit=lit;measure(n);re=true}else n.lit=lit;
     const dot=isDot(n),nb=lit&&!on,pillOn=PILLS||dot||on||(nb&&NBSTYLE==="pill"); /* no pills at rest: the hovered term shows a red pill, its connected terms a grey one (or grey type) */
     /* hover pills only show in the lit copies above the veil (--lp is 1 there), so pill, type and lines fade in and out together; hidden pills stay in place, invisible, so plain type can still be hovered */
-    n.bg.style.opacity=PILLS||dot?"":pillOn?"var(--lp,0)":"0";n.bg.style.fill=on?"#ff5514":dot?"#989898":"";n.el.style.fill=on?(PILLS?"#fff":"var(--ht,#111)"):nb&&NBSTYLE==="type"&&!PILLS?"#989898":"#111";const gone=(PHONE()&&active&&!lit)||!shownN(n);n.g.style.opacity=gone?"0":"";n.g.style.pointerEvents=gone?"none":""});
+    n.bg.style.opacity=PILLS||dot?"":pillOn?"var(--lp,0)":"0";n.bg.style.fill=on?"#ff5514":dot?"#989898":"";n.el.style.fill=on?(PILLS?"#fff":"var(--ht,#111)"):nb&&NBSTYLE==="type"&&!PILLS?"#989898":"#111";const gone=PHONE()&&active&&!lit;n.g.style.opacity=gone?"0":"";n.g.style.pointerEvents=gone?"none":""});
   if(re)sim.force("collide").radius(collR);
   LINKS.forEach((l,i)=>{lineEls[i].style.stroke=linkOn(l)===2?"#ff5514":"#000";lineEls[i].style.opacity=shownL(l)?"":"0"})};
-  if(active){styles();setLit(new Set([...LINKS.flatMap((l,i)=>linkOn(l)&&shownL(l)?["ml"+i]:[]),...NODES.flatMap((n,i)=>(termOn(n)||red(n))&&shownN(n)?["mn"+i]:[])]))}
-  else{setLit(new Set());NODES.forEach(n=>{const on=shownN(n);n.g.style.opacity=on?"":"0";n.g.style.pointerEvents=on?"":"none"});LINKS.forEach((l,i)=>lineEls[i].style.opacity=shownL(l)?"":"0"); /* the other terms come back as the lit ones fade (phones), and categories switch on and off at once */
+  if(active){styles();setLit(new Set([...LINKS.flatMap((l,i)=>linkOn(l)&&shownL(l)?["ml"+i]:[]),...NODES.flatMap((n,i)=>termOn(n)||red(n)?["mn"+i]:[])]))}
+  else{setLit(new Set());if(PHONE())NODES.forEach(n=>{n.g.style.opacity="";n.g.style.pointerEvents=""});LINKS.forEach((l,i)=>lineEls[i].style.opacity=shownL(l)?"":"0"); /* phones: the other terms come back as the lit ones fade; a kind switched off in the legend goes at once */
     litT=setTimeout(styles,reduce?0:320)} /* leaving: pills and lines fade out as one, colours reset once they have gone */
   mapVeil.style.opacity=active&&!PHONE()?.92:0; /* phones: no white veil, unrelated terms disappear instead */
 }
@@ -997,8 +1004,9 @@ function setSats(en){
 function focusMap(en){
   if(!en&&mapSel)en=mapSel; /* leaving a hovered term goes back to the selected one */
   hovered=en;relOn=null;legendMark();
-  paint(!!en,n=>n.id===en||NB[en]?.has(n.id),l=>l.source.id===en||l.target.id===en?2:0,n=>n.id===en);
-  scaleTo(n=>!en?1:n.id===en?GROW_HOV:NB[en]?.has(n.id)?GROW_NB:1);
+  const nb=nbOn(en);
+  paint(!!en,n=>n.id===en||nb.has(n.id),l=>l.source.id===en||l.target.id===en?2:0,n=>n.id===en);
+  scaleTo(n=>!en?1:n.id===en?GROW_HOV:nb.has(n.id)?GROW_NB:1);
   setSats(en);
 }
 /* the lit term grows by half and its neighbours by a fifth; the layout wakes gently so they push other pills aside */
@@ -1043,7 +1051,7 @@ let relOn=null;
 const legendMark=()=>$$("#legend [data-rel]").forEach(b=>b.classList.toggle("on",b.dataset.rel===relOn));
 function focusRel(type){
   clearTimeout(hoverT); /* a term's delayed «leave» must not wipe the key highlight */
-  if(!type){focusMap(null);return}
+  if(!type||relOff.has(type)){focusMap(null);return} /* a kind switched off stays hidden */
   hovered=null;setSats(null);scaleTo(()=>1);relOn=type;legendMark();
   const ends=new Set();LINKS.forEach(l=>{if(l.type===type){ends.add(l.source.id);ends.add(l.target.id)}});
   paint(true,n=>ends.has(n.id),l=>l.type===type?1:0,()=>false); /* key: that kind of connection in black */
@@ -1054,7 +1062,8 @@ $$("#legend [data-rel]").forEach(b=>{const t=STY[b.dataset.rel],p=b.querySelecto
   b.addEventListener("pointerleave",ev=>{if(!touch(ev))focusRel(null)});
   b.addEventListener("focus",()=>focusRel(b.dataset.rel));
   b.addEventListener("blur",()=>focusRel(null));
-  b.addEventListener("click",()=>focusRel(b.dataset.rel))});
+  b.setAttribute("aria-pressed","true");
+  b.addEventListener("click",()=>{const t=b.dataset.rel,off=!relOff.has(t);off?relOff.add(t):relOff.delete(t);b.classList.toggle("off",off);b.setAttribute("aria-pressed",!off);focusRel(off?null:t)})}); /* a click switches that kind of connection off (grey) and on again */
 const entryEl=$("#mapEntry");
 const svgTop=()=>msvg.getBoundingClientRect().top-$("#v-map").getBoundingClientRect().top; /* map's offset inside its section (the 18px margin) */
 function fillEntry(){const e=byEn[mapSel];entryEl.innerHTML=`<article class="entry open" lang="${state.lang}"><div class="row" role="button" tabindex="0" aria-expanded="true"><span class="t">${esc(head(e))}</span><span class="c">${e.cat}</span><span class="d">${esc(e.def)}</span></div>${detailHTML(e)}</article>`;linkSources(entryEl)}
@@ -1079,7 +1088,7 @@ function squash(en){
       NODES.forEach((n,i)=>{n.x=S[i][0]+(n.px-S[i][0])*e;n.y=S[i][1]+(n.py-S[i][1])*e;n.vx=n.vy=0});sim.stop();draw();
       if(p<1)requestAnimationFrame(step);else{homeSnap=false;calmOff();sim.alpha(0)}};
     requestAnimationFrame(step);return}
-  const lit=NODES.filter(n=>n.id===en||NB[en]?.has(n.id)),hh=n=>(n.u.h*K*n.st+4)/2;
+  const nb=nbOn(en),lit=NODES.filter(n=>n.id===en||nb.has(n.id)),hh=n=>(n.u.h*K*n.st+4)/2;
   const top=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--mnav"))||61)+12,bot=innerHeight-entryEl.offsetHeight-12,Ha=Math.max(120,bot-top);
   const y0=Math.min(...lit.map(n=>n.cy)),y1=Math.max(...lit.map(n=>n.cy)),c=(y0+y1)/2;
   const edge=Math.max(...lit.filter(n=>n.cy===y0||n.cy===y1).map(hh))*2,f=Math.min(1,Math.max(.2,(Ha-edge)/((y1-y0)||1)));
@@ -1174,7 +1183,7 @@ function filterPill(){
 }
 
 /* ===== header controls ===== */
-$("#filters").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;state.cat=(b.dataset.cat===state.cat&&state.cat!=="All")?"All":b.dataset.cat;update()});
+$("#filters").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;state.cat=(b.dataset.cat===state.cat&&state.cat!=="All")?"All":b.dataset.cat;scrollTo(0,0);update()}); /* a new filter refreshes the list from the top */
 /* Top Nav collapse: collapses once you scroll, opens again while the pointer or keyboard focus is in it */
 const hdr=$("#hdr");let overHdr=false;
 function setCollapse(){hdr.classList.toggle("collapsed",!mobile.matches&&scrollY>40&&!overHdr&&!hdr.querySelector(":focus-visible")&&!(document.activeElement===qEl&&searching()))}
@@ -1303,7 +1312,7 @@ function route(){
   const glossary=["liste","karte"].includes(state.view);
   $("#views").style.visibility=glossary?"visible":"hidden";
   $("#searchCol").style.visibility=glossary&&state.view!=="karte"?"visible":"hidden";
-  $("#filters").hidden=!glossary;hdr.classList.toggle("onmap",state.view==="karte");
+  $("#filters").hidden=!glossary||state.view==="karte";
   $("#legend").hidden=state.view!=="karte";
   $("#az").hidden=state.view!=="liste";$("#pills").hidden=!glossary;
   const vb=$("#vbtn");vb.textContent=state.view==="karte"?"List":"Map";vb.setAttribute("aria-label",state.view==="karte"?"Liste zeigen":"Karte zeigen");
