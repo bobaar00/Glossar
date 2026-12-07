@@ -189,3 +189,4 @@ Add new decisions below with the date.
   - A source and its ↗ arrow always appear as a pair: the source's last word and the arrow sit in one unbreakable span, so the arrow never ends up alone on a line. Also fixed: the arrow took on the paragraph's 10px first-line indent, which widened it and pushed sources onto two lines on phones.
   - Phones: 18px clear space above an open term (Figma 750:3822). The row above slides up behind the top bar, so its descenders no longer touch the term.
   - Desktop: 45px clear below an open entry before the next row (Figma 488:1628), up from 18px. Phones already matched Figma at 18px.
+  - Desktop gets the same 18px clear space above an open term (Aaron, 2026-12-07: «desktop too»); the row above now ends behind the collapsed top bar.
