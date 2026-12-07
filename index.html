@@ -88,6 +88,7 @@ button{cursor:pointer}
 .legend button{display:flex;align-items:center;gap:calc(9*var(--u));color:var(--black)}
 .legend svg{flex:none;overflow:visible}
 .legend .on{color:var(--red)}
+#hdr.onmap .filters,#hdr.onmap .legend{width:auto} /* the Map shows the categories and the legend side by side */
 
 /* ---------- list ---------- */
 main{padding-top:var(--hdr)}
@@ -122,7 +123,7 @@ html.reveal #v-list .entry.seen{opacity:1;transform:none}
 .ext:focus-visible .arr{transform:translate(2px,calc(-3*var(--u)))}
 @media (prefers-reduced-motion:reduce){.ext .arr{transition:none}}
 .blk.syn{color:var(--grey)}
-.sum,.more,#pills,#mtitle,#menuBtn,#menu,nav.col .ph{display:none}
+.sum,.more,#pills,#mtitle,#menuBtn,#menu{display:none}
 .empty{color:var(--grey);padding:calc(40*var(--u)) 0}
 /* A–Z pill (Figma 665:3111): sticks 36px above the window bottom while the list scrolls, then rests at the end of the list instead of covering the footer. It slides in once you start scrolling. The negative top margin tucks it into the list's bottom padding so it adds no extra height. */
 /* A–Z bar (Figma 665:3111): a frosted white pill. White glow from the left, a faint grey tint, the page blurred behind it, fine grain on top, 1.5px white edge */
@@ -148,7 +149,7 @@ html.playing,html.playing *{cursor:none!important}
 #map{touch-action:none}
 #map .node{cursor:grab;outline:none}
 #map text{transition:fill .45s var(--ease-io)}
-#mapLines path{transition:stroke .45s var(--ease-io)}
+#mapLines path{transition:stroke .45s var(--ease-io),opacity .3s var(--ease-io)}
 /* highlight: one white veil over the whole web, with copies of the lit lines and terms drawn above it (no see-through pills) */
 #mapVeil{fill:var(--white);opacity:0;pointer-events:none;transition:opacity .45s var(--ease-io)}
 #lit{pointer-events:none;--lp:1;--ht:#fff}
@@ -165,7 +166,7 @@ html.playing,html.playing *{cursor:none!important}
 #mapEntry.sheet{position:fixed;left:0;right:0;top:auto!important;bottom:0;z-index:17;max-height:50svh;overflow:auto;overscroll-behavior:contain;padding:calc(12*var(--u)) calc(16*var(--u)) calc(36*var(--u));transform:translateY(100%);transition:transform .45s var(--ease)}
 #mapEntry.sheet.up{transform:none}
 #mapEntry.sheet .entry{animation:none}
-#mapNodes .node{transition:opacity .3s var(--ease-io)} /* phones: unrelated terms fade out as the lit ones fade in */
+#mapNodes .node{transition:opacity .3s var(--ease-io)} /* phones: unrelated terms fade out as the lit ones fade in; terms of a category switched off fade out */
 @keyframes entryIn{from{opacity:0;transform:translateY(calc(24*var(--u)))}}
 @media (prefers-reduced-motion:reduce){#sat>*,#mapEntry .entry{animation:none}#mapEntry,#map text,#mapLines path,#mapVeil,#lit use{transition:none}}
 
@@ -265,10 +266,10 @@ footer .fr{width:calc((100% - calc(18*var(--u))) / 2);display:flex;flex-directio
   /* frosted glass (Figma «Mobile / UI / TopNavigation» 770:11279, Filter and Search pills 756:8846): white 2px edge, a soft white highlight from the
      top left, 12.5px backdrop blur, a wash (65% white on the nav; 4% black on the pills so they show on a white page) and a faint grain (Figma's texture redrawn as a small generated noise, overlay 8%) */
   :root{--mnav:67px;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-  #hdr,#fpill,#sbtn{border:2px solid var(--white);-webkit-backdrop-filter:blur(12.5px);backdrop-filter:blur(12.5px)}
-  #hdr::after,#fpill::after,#sbtn::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--grain);mix-blend-mode:overlay;opacity:.08;pointer-events:none}
+  #hdr,#fpill,#vbtn,#sbtn{border:2px solid var(--white);-webkit-backdrop-filter:blur(12.5px);backdrop-filter:blur(12.5px)}
+  #hdr::after,#fpill::after,#vbtn::after,#sbtn::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--grain);mix-blend-mode:overlay;opacity:.08;pointer-events:none}
   #fpill{display:none!important} /* categories moved to the top bar (Figma 746:2835) */
-  #fpill,#sbtn{position:relative;background:linear-gradient(rgba(0,0,0,.04),rgba(0,0,0,.04)),radial-gradient(115px 92px at 18px 10px,rgba(255,255,255,.98),rgba(255,255,255,.22) 77%,rgba(255,255,255,0))}
+  #fpill,#vbtn,#sbtn{position:relative;background:linear-gradient(rgba(0,0,0,.04),rgba(0,0,0,.04)),radial-gradient(115px 92px at 18px 10px,rgba(255,255,255,.98),rgba(255,255,255,.22) 77%,rgba(255,255,255,0))}
   /* Top Nav (Figma 746:2835, 756:5432): logo, the pages centred at 20px, the language on the right (tapping it opens the menu); on the A–Z list a second row
      of categories that scrolls sideways, fading out at the right edge. 67px tall, 108px with the categories */
   :root:has(#filters:not([hidden])){--mnav:108px}
@@ -343,8 +344,11 @@ footer .fr{width:calc((100% - calc(18*var(--u))) / 2);display:flex;flex-directio
   #pills.in.out{opacity:0;pointer-events:none} /* quick fade out at the footer, as before */
   #fpill{display:block;min-width:0;border-radius:25px;padding:4px 18px 6px}
   #fpill button{font-size:36px;line-height:36px;text-align:left}
-  #sbtn{display:flex;align-items:center;justify-content:center;flex:none;width:65px;height:50px;padding:0;border-radius:999px}
-  #sbtn svg{display:block}
+  #sbtn{display:flex;align-items:center;justify-content:center;flex:none;width:53px;height:50px;padding:0;border-radius:999px} /* Figma 756:8846: 53×50, 26px glass */
+  #sbtn svg{display:block;width:26px;height:26px}
+  /* List / Map switch (Figma 756:8846): a pill like Filter, 36/36px, 12px either side; says where it takes you */
+  #vbtn{display:block;flex:none;border-radius:999px;padding:4px 12px 6px;font-size:36px;line-height:36px;color:var(--black)}
+  :root:has(#mapEntry.sheet.up) #pills{opacity:0;pointer-events:none} /* the term row rolling up takes the bottom of the screen */
   .frow{display:flex;justify-content:space-between;gap:18px}
   .fopts{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease)}
   #fpill.open .fopts{grid-template-rows:1fr}
@@ -391,7 +395,6 @@ footer .fr{width:calc((100% - calc(18*var(--u))) / 2);display:flex;flex-directio
       <a class="logo" href="#start" aria-label="Zur Startseite"><svg viewBox="0 0 244 182" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M213.943 26.9509V149.747L121.696 164.268L29.45 149.747H29.4184V26.9193M121.696 164.268V21.4157M121.696 21.4157L29.4184 6.86572V26.9193M121.696 21.4157V21.386L213.943 6.86572V26.9509M29.4184 26.9193H5.86819V175.866H237.524V26.9509H213.943" stroke-width="11.7361" stroke-miterlimit="10" stroke="currentColor"/></svg></a>
       <nav class="col" aria-label="Bereiche">
         <a href="#liste" data-sec="liste">A–Z</a>
-        <a href="#karte" data-sec="karte" class="ph">Map</a>
         <a href="#ueber" data-sec="ueber">About</a>
         <a href="#vorschlag" data-sec="vorschlag">Submit</a>
       </nav>
@@ -429,7 +432,6 @@ footer .fr{width:calc((100% - calc(18*var(--u))) / 2);display:flex;flex-directio
     <div class="mtop"><a class="logo" href="#start" aria-label="Zur Startseite"><svg viewBox="0 0 244 182" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M213.943 26.9509V149.747L121.696 164.268L29.45 149.747H29.4184V26.9193M121.696 164.268V21.4157M121.696 21.4157L29.4184 6.86572V26.9193M121.696 21.4157V21.386L213.943 6.86572V26.9509M29.4184 26.9193H5.86819V175.866H237.524V26.9509H213.943" stroke-width="11.7361" stroke-miterlimit="10" stroke="currentColor"/></svg></a><button type="button" id="menuX" aria-label="Menü schliessen"><svg viewBox="0 0 34 24.44" fill="none" aria-hidden="true"><path d="M33.5 23.72L.5.72M.5 23.72L33.5.72" stroke="currentColor" stroke-width="1.75"/></svg></button></div>
     <div class="mlinks">
       <a href="#liste" data-v="liste">A–Z</a>
-      <a href="#karte" data-v="karte">Map</a>
       <a href="#ueber" data-v="ueber">About</a>
       <a href="#vorschlag" data-v="vorschlag">Submit</a>
     </div>
@@ -456,7 +458,7 @@ footer .fr{width:calc((100% - calc(18*var(--u))) / 2);display:flex;flex-directio
       </form>
     </section>
     <nav id="az" aria-label="Alphabet"></nav>
-    <div id="pills" hidden><div id="fpill"><div class="fopts"><div id="fopts" role="group" aria-label="Kategorie"></div></div><div class="frow"><button type="button" id="fbtn" aria-expanded="false" aria-controls="fopts">Filter</button><button type="button" id="fclear" aria-label="Filter entfernen" hidden>×</button></div></div><button type="button" id="sbtn" aria-label="Suche"><svg width="28.3453" height="28.3471" viewBox="0 0 28.3453 28.3471" fill="none" aria-hidden="true"><path d="M2.2093 15.9435C2.74721 17.2092 3.52914 18.3565 4.51046 19.32C5.49178 20.2836 6.65327 21.0443 7.9286 21.559C9.20394 22.0736 10.5682 22.332 11.9434 22.3194C13.3185 22.3068 14.6778 22.0234 15.9435 21.4855C17.2092 20.9476 18.3565 20.1657 19.32 19.1844C20.2835 18.203 21.0443 17.0415 21.5589 15.7662C22.0736 14.4909 22.3319 13.1267 22.3193 11.7515C22.3067 10.3763 22.0234 9.01701 21.4855 7.75132C20.9476 6.48562 20.1656 5.33827 19.1843 4.37476C18.203 3.41126 17.0415 2.65048 15.7662 2.13585C14.4908 1.62123 13.1266 1.36284 11.7514 1.37544C10.3762 1.38804 9.01698 1.67138 7.75129 2.20929C6.48559 2.7472 5.33824 3.52913 4.37474 4.51046C3.41124 5.49178 2.65046 6.65327 2.13584 7.92861C1.62122 9.20395 1.36284 10.5682 1.37544 11.9434C1.38804 13.3186 1.67139 14.6778 2.2093 15.9435Z" stroke-width="2.75" stroke-linejoin="round" stroke="currentColor"/><path d="M19.2509 19.2517L27.373 27.3749" stroke-width="2.75" stroke-linejoin="round" stroke="currentColor"/></svg></button></div>
+    <div id="pills" hidden><div id="fpill"><div class="fopts"><div id="fopts" role="group" aria-label="Kategorie"></div></div><div class="frow"><button type="button" id="fbtn" aria-expanded="false" aria-controls="fopts">Filter</button><button type="button" id="fclear" aria-label="Filter entfernen" hidden>×</button></div></div><button type="button" id="vbtn"></button><button type="button" id="sbtn" aria-label="Suche"><svg width="28.3453" height="28.3471" viewBox="0 0 28.3453 28.3471" fill="none" aria-hidden="true"><path d="M2.2093 15.9435C2.74721 17.2092 3.52914 18.3565 4.51046 19.32C5.49178 20.2836 6.65327 21.0443 7.9286 21.559C9.20394 22.0736 10.5682 22.332 11.9434 22.3194C13.3185 22.3068 14.6778 22.0234 15.9435 21.4855C17.2092 20.9476 18.3565 20.1657 19.32 19.1844C20.2835 18.203 21.0443 17.0415 21.5589 15.7662C22.0736 14.4909 22.3319 13.1267 22.3193 11.7515C22.3067 10.3763 22.0234 9.01701 21.4855 7.75132C20.9476 6.48562 20.1656 5.33827 19.1843 4.37476C18.203 3.41126 17.0415 2.65048 15.7662 2.13585C14.4908 1.62123 13.1266 1.36284 11.7514 1.37544C10.3762 1.38804 9.01698 1.67138 7.75129 2.20929C6.48559 2.7472 5.33824 3.52913 4.37474 4.51046C3.41124 5.49178 2.65046 6.65327 2.13584 7.92861C1.62122 9.20395 1.36284 10.5682 1.37544 11.9434C1.38804 13.3186 1.67139 14.6778 2.2093 15.9435Z" stroke-width="2.75" stroke-linejoin="round" stroke="currentColor"/><path d="M19.2509 19.2517L27.373 27.3749" stroke-width="2.75" stroke-linejoin="round" stroke="currentColor"/></svg></button></div>
   </main>
   <dialog id="done" aria-labelledby="doneTitle">
     <p id="doneTitle" aria-label="Danke"></p>
@@ -746,7 +748,7 @@ addEventListener("scroll",spy,{passive:true});
 const azEl=$("#az");function azIn(){
   const atFoot=footEl.getBoundingClientRect().top<innerHeight;
   azEl.classList.toggle("in",scrollY>40);azEl.classList.toggle("out",atFoot);
-  pillsEl.classList.toggle("in",scrollY>40||state.cat!=="All"||fpill.classList.contains("open"));pillsEl.classList.toggle("out",atFoot);
+  pillsEl.classList.toggle("in",state.view==="karte"||scrollY>40||state.cat!=="All"||fpill.classList.contains("open"));pillsEl.classList.toggle("out",atFoot);
 }
 addEventListener("scroll",azIn,{passive:true});
 /* phones: like iOS, the list bottoms out at its last term. Letters near the end can't reach the top of the screen, so they stop just short of
@@ -795,7 +797,9 @@ function mapLabels(){NODES.forEach(n=>n.el.textContent=mapLabel(n));if(mapSel){f
 /* map settings, chosen in the map-iteration.html tests: calm push, hover grow 1.2×, neighbours 1.14×; grey pills at rest (a hovered term shows its red pill,
    its connected terms a grey pill); type size set automatically by how full the map is (desktop) or fixed with a scrolling map (phones) */
 let SIZEMODE="deg",KM=.8,DOTS=false,PILLS=true,PUSH="calm",GROW_HOV=1.2,GROW_NB=1.14,calmOn=false,AUTOK=true,COVER=.13,NBSTYLE="pill",SCROLLM=true,PK=.85,PCOV=.16;
-const PHONE=()=>mobile.matches&&SCROLLM; /* phones: a fixed, readable type size and a map as tall as the terms need, scrolled with the page */
+const PHONE=()=>mobile.matches&&SCROLLM;
+const shownN=n=>{const e=byEn[n.id];return !e||visible(e)}; /* a term whose category is switched off leaves the map, with its lines */
+const shownL=l=>shownN(l.source)&&shownN(l.target); /* phones: a fixed, readable type size and a map as tall as the terms need, scrolled with the page */
 /* automatic type size: pills (measured at full size) are scaled so together they cover COVER of the map, whatever the number of terms, label lengths or screen.
    Area grows with the square of the scale, so the scale is the square root of target area over measured area; kept between 50% (smallest labels about 9px) and the live size */
 function autoK(K0){const H=msvg.getBoundingClientRect().height,A=NODES.reduce((s,n)=>s+n.u.w*n.u.h,0);return Math.max(.5,Math.min(K0,Math.sqrt(COVER*MW*H/A)))}
@@ -932,10 +936,29 @@ sim.on("tick",()=>{
   if(sim.alpha()<0.3)for(let k=0;k<(mobile.matches?6:3);k++){noOverlap();NODES.forEach(keepIn)} /* once the web has untangled, pills stop overlapping; those pushed against an edge push their neighbours away instead */
   NODES.forEach(keepIn);
   if(warming)return; /* worked out out of sight: draw only once settled */
-  LINKS.forEach((l,i)=>lineEls[i].setAttribute("d",linkD(l.source.x,l.source.y,l.target.x,l.target.y,STY[l.type].kind)));
-  NODES.forEach(n=>n.g.setAttribute("transform",`translate(${f1(n.x)} ${f1(n.y)})`));
-  placeSats();
+  drawMap();
 });
+/* float: every pill drifts a couple of pixels on its own slow loop, and at rest eases a few pixels away from the mouse.
+   It is drawn on top of the layout and never fed back into it, so nothing it does can make the web shuffle or jitter:
+   distances to the mouse are measured from where each pill rests, not from where it is drawn */
+const DRIFT=2,PUSHR=150,PUSHMAX=9;let mouse=null,under=null,floatRaf=0;
+NODES.forEach(n=>{n.ox=n.oy=n.mx=n.my=0;n.p1=Math.random()*6.283;n.p2=Math.random()*6.283;n.w1=6.283/(7+Math.random()*5);n.w2=6.283/(8+Math.random()*5)});
+function drawMap(){
+  LINKS.forEach((l,i)=>{const a=l.source,b=l.target;lineEls[i].setAttribute("d",linkD(a.x+a.ox,a.y+a.oy,b.x+b.ox,b.y+b.oy,STY[l.type].kind))});
+  NODES.forEach(n=>n.g.setAttribute("transform",`translate(${f1(n.x+n.ox)} ${f1(n.y+n.oy)})`));
+  placeSats();
+}
+function floatStep(t){
+  if(state.view!=="karte"||document.hidden||reduce){floatRaf=0;return}
+  const s=t/1000,k=PHONE()?1:K/.8,rest=!hovered&&!dragging&&!mapSel&&mouse;
+  NODES.forEach(n=>{let tx=0,ty=0;
+    if(rest&&n!==under){const dx=n.x-mouse[0],dy=n.y-mouse[1],d=Math.hypot(dx,dy);if(d<PUSHR&&d>.5){const f=(1-d/PUSHR)**2*PUSHMAX*k;tx=dx/d*f;ty=dy/d*f}}
+    n.mx+=(tx-n.mx)*.05;n.my+=(ty-n.my)*.05; /* eased, so the push swells and settles rather than following every twitch of the mouse */
+    n.ox=Math.sin(s*n.w1+n.p1)*DRIFT*k+n.mx;n.oy=Math.cos(s*n.w2+n.p2)*DRIFT*k+n.my});
+  if(!warming)drawMap();floatRaf=requestAnimationFrame(floatStep);
+}
+const startFloat=()=>{if(!floatRaf&&!reduce&&state.view==="karte")floatRaf=requestAnimationFrame(floatStep)};
+document.addEventListener("visibilitychange",startFloat);
 /* colours: lit term red, its connections red, its neighbours black, everything else grey */
 /* active: the veil fades in and live copies (<use>) of the lit lines and terms sit above it; the originals stay put, so pointer, focus and drag are untouched */
 let litT;
@@ -955,11 +978,11 @@ function paint(active,termOn,linkOn,red){
   NODES.forEach(n=>{const e=byEn[n.id],on=red(n),lit=!!(active&&(termOn(n)||on));if(DOTS&&lit!==!!n.lit){n.lit=lit;measure(n);re=true}else n.lit=lit;
     const dot=isDot(n),nb=lit&&!on,pillOn=PILLS||dot||on||(nb&&NBSTYLE==="pill"); /* no pills at rest: the hovered term shows a red pill, its connected terms a grey one (or grey type) */
     /* hover pills only show in the lit copies above the veil (--lp is 1 there), so pill, type and lines fade in and out together; hidden pills stay in place, invisible, so plain type can still be hovered */
-    n.bg.style.opacity=PILLS||dot?"":pillOn?"var(--lp,0)":"0";n.bg.style.fill=on?"#ff5514":dot?"#989898":"";n.el.style.fill=on?(PILLS?"#fff":"var(--ht,#111)"):nb&&NBSTYLE==="type"&&!PILLS?"#989898":"#111";const gone=PHONE()&&active&&!lit;n.g.style.opacity=gone?"0":!e||visible(e)?"":.18;n.g.style.pointerEvents=gone?"none":""});
+    n.bg.style.opacity=PILLS||dot?"":pillOn?"var(--lp,0)":"0";n.bg.style.fill=on?"#ff5514":dot?"#989898":"";n.el.style.fill=on?(PILLS?"#fff":"var(--ht,#111)"):nb&&NBSTYLE==="type"&&!PILLS?"#989898":"#111";const gone=(PHONE()&&active&&!lit)||!shownN(n);n.g.style.opacity=gone?"0":"";n.g.style.pointerEvents=gone?"none":""});
   if(re)sim.force("collide").radius(collR);
-  LINKS.forEach((l,i)=>{lineEls[i].style.stroke=linkOn(l)===2?"#ff5514":"#000"})};
-  if(active){styles();setLit(new Set([...LINKS.flatMap((l,i)=>linkOn(l)?["ml"+i]:[]),...NODES.flatMap((n,i)=>termOn(n)||red(n)?["mn"+i]:[])]))}
-  else{setLit(new Set());if(PHONE())NODES.forEach(n=>{const e=byEn[n.id];n.g.style.opacity=!e||visible(e)?"":.18;n.g.style.pointerEvents=""}); /* phones: the other terms come back as the lit ones fade */
+  LINKS.forEach((l,i)=>{lineEls[i].style.stroke=linkOn(l)===2?"#ff5514":"#000";lineEls[i].style.opacity=shownL(l)?"":"0"})};
+  if(active){styles();setLit(new Set([...LINKS.flatMap((l,i)=>linkOn(l)&&shownL(l)?["ml"+i]:[]),...NODES.flatMap((n,i)=>(termOn(n)||red(n))&&shownN(n)?["mn"+i]:[])]))}
+  else{setLit(new Set());NODES.forEach(n=>{const on=shownN(n);n.g.style.opacity=on?"":"0";n.g.style.pointerEvents=on?"":"none"});LINKS.forEach((l,i)=>lineEls[i].style.opacity=shownL(l)?"":"0"); /* the other terms come back as the lit ones fade (phones), and categories switch on and off at once */
     litT=setTimeout(styles,reduce?0:320)} /* leaving: pills and lines fade out as one, colours reset once they have gone */
   mapVeil.style.opacity=active&&!PHONE()?.92:0; /* phones: no white veil, unrelated terms disappear instead */
 }
@@ -1117,8 +1140,10 @@ const touch=ev=>ev.pointerType==="touch";
    leaving waits 250ms, so crossing the gap between two pills keeps the veil up instead of dropping and raising it */
 let hoverT;
 function hoverTo(n){clearTimeout(hoverT);if(n&&n.id===hovered)return;hoverT=setTimeout(()=>{if(dragging)return;if(n){pin(n);focusMap(n.id)}else{pin(null);focusMap(null)}},n?80:120)} /* leaving waits 120ms (was 250ms): long enough to cross the gap to the next term without the map dropping back to rest in between */
-msvg.addEventListener("pointerover",ev=>{const n=ev.target.__node;if(n&&!dragging&&!touch(ev))hoverTo(n)});
-msvg.addEventListener("pointerout",ev=>{if(ev.target.__node&&!dragging&&!touch(ev))hoverTo(null)});
+msvg.addEventListener("pointerover",ev=>{const n=ev.target.__node;if(n&&!touch(ev))under=n;if(n&&!dragging&&!touch(ev))hoverTo(n)});
+msvg.addEventListener("pointermove",ev=>{if(!touch(ev))mouse=pt(ev)}); /* float: where the mouse is, in map units */
+msvg.addEventListener("pointerleave",()=>{mouse=null;under=null});
+msvg.addEventListener("pointerout",ev=>{if(ev.target.__node&&!touch(ev))under=null;if(ev.target.__node&&!dragging&&!touch(ev))hoverTo(null)});
 msvg.addEventListener("focusin",ev=>{const n=ev.target.__node;if(n)focusMap(n.id)});
 msvg.addEventListener("keydown",ev=>{const n=ev.target.__node;if(n&&ev.key==="Enter")openFromMap(n.id)});
 msvg.addEventListener("pointerdown",ev=>{const n=ev.target.__node;if(!n||touch(ev))return;dragging=n;moved=0;msvg.setPointerCapture(ev.pointerId);calm();sim.alphaTarget(0.3).restart();[n.fx,n.fy]=[n.x,n.y];focusMap(n.id)});
@@ -1184,6 +1209,7 @@ function pick(i){
 }
 qEl.addEventListener("focus",openSearch);
 /* phones: the Search pill shows the field under the Top Nav and focuses it (which opens search as above) */
+$("#vbtn").addEventListener("click",()=>{setFilterOpen(false);location.hash=state.view==="karte"?"liste":"karte"});
 $("#sbtn").addEventListener("click",()=>{setFilterOpen(false);document.documentElement.classList.add("msearch");qEl.focus()});
 qEl.addEventListener("input",()=>{runSearch();clearTimeout(playT);if(fold(qEl.value.trim())==="play")playT=setTimeout(play,600)}); /* a short pause, in case «play» is the start of something longer */
 qEl.addEventListener("keydown",e=>{
@@ -1277,16 +1303,17 @@ function route(){
   const glossary=["liste","karte"].includes(state.view);
   $("#views").style.visibility=glossary?"visible":"hidden";
   $("#searchCol").style.visibility=glossary&&state.view!=="karte"?"visible":"hidden";
-  $("#filters").hidden=!glossary||state.view==="karte";
+  $("#filters").hidden=!glossary;hdr.classList.toggle("onmap",state.view==="karte");
   $("#legend").hidden=state.view!=="karte";
-  $("#az").hidden=$("#pills").hidden=state.view!=="liste";
+  $("#az").hidden=state.view!=="liste";$("#pills").hidden=!glossary;
+  const vb=$("#vbtn");vb.textContent=state.view==="karte"?"List":"Map";vb.setAttribute("aria-label",state.view==="karte"?"Liste zeigen":"Karte zeigen");
   $$("#views a").forEach(a=>a.classList.toggle("on",a.dataset.view===state.view));
-  $$("nav.col a").forEach(a=>a.classList.toggle("on",a.dataset.sec===(glossary?(mobile.matches&&state.view==="karte"?"karte":"liste"):state.view))); /* phones list the Map on its own */
+  $$("nav.col a").forEach(a=>a.classList.toggle("on",a.dataset.sec===(glossary?"liste":state.view))); /* List and Map are both A–Z; phones switch between them in the bottom bar */
   $("#mtitle").textContent={liste:"A–Z",karte:"Map",ueber:"About",vorschlag:"Submit"}[state.view];
-  $$("#menu a").forEach(a=>a.classList.toggle("on",a.dataset.v===state.view));setMenu(false);
+  $$("#menu a").forEach(a=>a.classList.toggle("on",a.dataset.v===(glossary?"liste":state.view)));setMenu(false);
   if(state.view!=="karte")closeEntry(true);
   update();
-  if(state.view==="karte")requestAnimationFrame(()=>sizeMap());
+  if(state.view==="karte")requestAnimationFrame(()=>{sizeMap();startFloat()});
   if(jump){const el=$("#"+jump);jump=null;if(el)scrollTo(0,entryTop(el))}
   else if(prev!==state.view)scrollTo(0,0);
   setCollapse();
