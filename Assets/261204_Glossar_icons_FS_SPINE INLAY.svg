@@ -6,25 +6,32 @@
         isolation: isolate;
       }
 
-      .cls-2, .cls-3 {
+      .cls-2, .cls-3, .cls-4 {
         fill: none;
       }
 
-      .cls-2, .cls-3, .cls-4 {
+      .cls-2, .cls-3, .cls-4, .cls-5 {
         stroke: #000;
-        stroke-linejoin: round;
         stroke-width: .5px;
       }
 
+      .cls-2, .cls-4, .cls-5 {
+        stroke-linejoin: round;
+      }
+
       .cls-3 {
-        stroke-linecap: round;
+        stroke-miterlimit: 10;
       }
 
       .cls-4 {
-        fill: #fff;
+        stroke-linecap: round;
       }
 
       .cls-5 {
+        fill: #fff;
+      }
+
+      .cls-6 {
         fill: #ff5514;
         mix-blend-mode: multiply;
       }
@@ -32,14 +39,15 @@
   </defs>
   <g class="cls-1">
     <g id="Layer_1" data-name="Layer 1">
-      <polygon class="cls-4" points="35.83 170.91 48.81 161.78 49.19 14.84 36.22 22.6 35.83 170.91"/>
-      <polygon class="cls-4" points="1.75 210 2.14 61.66 36.22 22.57 35.83 170.91 1.75 210"/>
+      <polygon class="cls-5" points="35.83 170.91 48.81 161.78 49.19 14.84 36.22 22.6 35.83 170.91"/>
+      <polygon class="cls-5" points="1.75 210 2.14 61.66 36.22 22.57 35.83 170.91 1.75 210"/>
       <path class="cls-2" d="M1.75,210s-1.85-.95-1.75-1L.39,60.65,34.47,21.57l12.97-8.24L156,0l1.7,1.52"/>
-      <polygon class="cls-4" points="48.8 161.98 49.19 14.84 157.75 1.52 157.36 148.65 48.8 161.98"/>
+      <polygon class="cls-5" points="48.8 161.98 49.19 14.84 157.75 1.52 157.36 148.65 48.8 161.98"/>
       <g>
-        <polygon class="cls-5" points="48.78 161.8 35.83 170.91 36.29 22.56 49.11 14.84 48.78 161.8"/>
-        <polygon class="cls-3" points="48.78 161.8 35.83 170.91 36.29 22.56 49.11 14.84 48.78 161.8"/>
+        <polygon class="cls-6" points="48.78 161.8 35.83 170.91 36.29 22.56 49.11 14.84 48.78 161.8"/>
+        <polygon class="cls-4" points="48.78 161.8 35.83 170.91 36.29 22.56 49.11 14.84 48.78 161.8"/>
       </g>
+      <line class="cls-3" x1="2.14" y1="61.66" x2=".39" y2="60.65"/>
     </g>
   </g>
 </svg>
