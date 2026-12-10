@@ -39,7 +39,7 @@
         fill: url(#New_Pattern_5-2);
       }
     </style>
-    <pattern id="New_Pattern_5" data-name="New Pattern 5" x="0" y="0" width="117.7" height="120.5" patternTransform="translate(-5143.0104 -3314.4845)" patternUnits="userSpaceOnUse" viewBox="0 0 117.7 120.5">
+    <pattern id="New_Pattern_5" data-name="New Pattern 5" x="0" y="0" width="117.7" height="120.5" patternTransform="translate(-5143.0104 -3193.9845)" patternUnits="userSpaceOnUse" viewBox="0 0 117.7 120.5">
       <g>
         <rect class="cls-1" width="117.7" height="120.5"/>
         <circle class="cls-4" cx="91.94" cy="83.1" r=".23"/>
@@ -304,7 +304,7 @@
         <circle class="cls-4" cx="84.28" cy="1.44" r=".3"/>
       </g>
     </pattern>
-    <pattern id="New_Pattern_5-2" data-name="New Pattern 5" patternTransform="translate(-5161.6517 -3185.5901)" xlink:href="#New_Pattern_5"/>
+    <pattern id="New_Pattern_5-2" data-name="New Pattern 5" patternTransform="translate(-5161.6517 -3065.0901)" xlink:href="#New_Pattern_5"/>
   </defs>
   <path class="cls-3" d="M0,210h210v-76.34h-77.59l-2.01-.97-3.07-1.48H0"/>
   <path class="cls-2" d="M169.69,113.68l-42.02,17.45c-.19.11,4.52,2.56,4.74,2.53l51.14-6.36h0S882.54-167.14,882.54-167.14c.14-.05.17-.22.07-.32l-13.45-13.45c-.06-.06-.14-.07-.22-.04L169.69,113.68H169.69Z"/>
