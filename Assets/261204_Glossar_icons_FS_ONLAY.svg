@@ -290,9 +290,9 @@
         <circle class="cls-3" cx="84.28" cy="1.44" r=".3"/>
       </g>
     </pattern>
-    <pattern id="New_Pattern_5-2" data-name="New Pattern 5" patternTransform="translate(-5163.5961 -3445.1112)" xlink:href="#New_Pattern_5"/>
+    <pattern id="New_Pattern_5-2" data-name="New Pattern 5" patternTransform="translate(-5163.5961 -7339.1773) scale(1 .5)" xlink:href="#New_Pattern_5"/>
   </defs>
-  <path class="cls-2" d="M0,210h210v-78.79s-27.54,0-27.54,0v37.45H27.54v-37.45s-27.54,0-27.54,0"/>
-  <rect class="cls-5" x="27.54" y="139.21" width="154.93" height="29.45"/>
-  <rect class="cls-4" x="27.54" y="139.21" width="154.93" height="29.45"/>
+  <path class="cls-2" d="M0,210h210v-78.79s-27.54,0-27.54,0H27.54h0H0"/>
+  <rect class="cls-5" x="27.54" y="116.49" width="154.93" height="14.73"/>
+  <rect class="cls-4" x="27.54" y="116.49" width="154.93" height="14.73"/>
 </svg>
