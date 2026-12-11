@@ -106,7 +106,7 @@ html.reveal #v-list .entry.seen{opacity:1;transform:none}
 .d{min-height:calc(42*var(--u))}
 .entry.open .t,.entry.open .c,.entry.open .d{color:var(--red)}
 .entry.open{margin-top:calc(18*var(--u));padding-bottom:calc(45*var(--u))} /* 18px clear space above an open term, so the row above slides up behind the top bar instead of touching it; Figma 488:1628: 45px clear below before the next row */
-.detail{grid-column:1/-1;display:grid;grid-template-columns:calc((100% - calc(18*var(--u))) / 2) calc(100*var(--u)) minmax(0,1fr);column-gap:calc(18*var(--u))}
+.detail{grid-column:1/-1;display:grid;grid-template-columns:calc((100% - calc(18*var(--u))) / 2) calc(100*var(--u)) minmax(0,1fr);column-gap:calc(18*var(--u));padding-top:calc(9*var(--u))} /* Figma 488:1628: 9px between the open term line and the drawing and languages below (phones keep their own 18px) */
 .icon{width:calc(338*var(--u));align-self:end} /* open row illustration, Figma 785:5461; sits at the foot of the column, its bottom level with the last language block (Figma 488:1634) */
 .icon svg{width:100%;height:auto;display:block} /* height from each drawing's trimmed viewBox, so its lower edge is the row's lower edge */
 .langs{grid-column:2/4;display:grid;grid-template-columns:calc(100*var(--u)) 1fr 1fr;column-gap:calc(18*var(--u));row-gap:calc(15*var(--u));font-size:calc(15*var(--u));line-height:calc(15*var(--u));align-self:start}
