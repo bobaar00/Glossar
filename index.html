@@ -36,7 +36,6 @@ button{cursor:pointer}
 
 /* ---------- landing ---------- */
 #landing{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:calc(18*var(--u)) calc(24*var(--u)) max(calc(28*var(--u)),env(safe-area-inset-bottom,0px));cursor:pointer;background:var(--white);z-index:50}
-#landing .handle{position:absolute;top:0;left:50%;width:calc(81*var(--u));height:calc(8*var(--u));margin-left:calc(-40*var(--u));background:#d9d9d9}
 #landing h1{font:inherit;font-weight:500;font-size:calc(22*var(--u));line-height:calc(22*var(--u));text-align:center;margin:0}
 #stage{display:flex;align-items:center;justify-content:center;min-height:0}
 #term{margin:0;text-align:center;font-weight:500;line-height:calc(248 / 265);letter-spacing:-0.01em;white-space:pre}
@@ -389,7 +388,6 @@ footer .fr{width:calc((100% - calc(18*var(--u))) / 2);display:flex;flex-directio
 <body>
 
 <section id="landing" aria-label="Startseite">
-  <div class="handle" aria-hidden="true"></div>
   <h1>Terminologiedatenbank rund um Buch und Buchbinden</h1>
   <div id="stage" aria-hidden="true"><p id="term"></p></div>
   <p id="ldef" aria-hidden="true"></p>
