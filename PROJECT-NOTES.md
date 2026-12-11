@@ -209,3 +209,4 @@ Add new decisions below with the date.
 - 2026-12-10: Aaron renamed «LEATHER ENDBAND copy.svg» to «ENDBAND.svg», so the two are now distinct: the simpler drawing shows on «Endband», and «Leather endband» keeps its own (supersedes the note above about the copy).
 - 2026-12-11: Illustrations refreshed from Assets: endband, inlay and leather endband redrawn; Onlay added. Inlay's file is now «INLAY.svg» (upper case, like the rest).
 - 2026-12-11: Landing page: the small grey bar at the top centre (the «handle») is removed at every size, markup and styles both.
+- 2026-12-11: Landing definition: no 72-character cap, so the line runs to the site's general side margin (the landing's sides are now 18 units like the rest of the site, was 24). Erasing a definition always ends with it empty; before, it erased three letters at a time and could leave the first letter standing until the next definition replaced it.

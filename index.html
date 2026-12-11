@@ -35,14 +35,14 @@ button{cursor:pointer}
 [hidden]{display:none!important}
 
 /* ---------- landing ---------- */
-#landing{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:calc(18*var(--u)) calc(24*var(--u)) max(calc(28*var(--u)),env(safe-area-inset-bottom,0px));cursor:pointer;background:var(--white);z-index:50}
+#landing{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:calc(18*var(--u)) calc(18*var(--u)) max(calc(28*var(--u)),env(safe-area-inset-bottom,0px));cursor:pointer;background:var(--white);z-index:50}
 #landing h1{font:inherit;font-weight:500;font-size:calc(22*var(--u));line-height:calc(22*var(--u));text-align:center;margin:0}
 #stage{display:flex;align-items:center;justify-content:center;min-height:0}
 #term{margin:0;text-align:center;font-weight:500;line-height:calc(248 / 265);letter-spacing:-0.01em;white-space:pre}
 .caret{display:inline-block;width:max(2px,0.012em);height:1.14em;margin-left:0.03em;vertical-align:-0.24em;background:var(--red)}
 .caret.blink{animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-#ldef{font-size:calc(22*var(--u));line-height:calc(22*var(--u));text-align:center;max-width:72ch;margin:0 auto;min-height:calc(22*var(--u))}
+#ldef{font-size:calc(22*var(--u));line-height:calc(22*var(--u));text-align:center;margin:0;min-height:calc(22*var(--u))} /* runs to the landing margins */
 
 /* ---------- header ---------- */
 #hdr{position:fixed;top:0;left:0;right:0;z-index:20;background:rgba(255,255,255,.96);display:flex;justify-content:space-between;padding:0 calc(18*var(--u))}
@@ -609,7 +609,7 @@ function draw(t,blink){drawn=t;termEl.innerHTML=esc(t).replaceAll("\n","<br>")+`
 async function hold(){while(state.view!=="start"||leaving)await wait(300)}
 async function typeTerm(seq){for(let i=1;i<=seq.length;i++){await hold();draw(seq.slice(0,i),false);const c=seq[i-1];await wait(c==="-"?rand(260,380):c==="\n"?40:rand(70,150))}}
 async function typeDef(t,step){for(let i=1;i<=t.length;i++){await hold();ldefEl.textContent=t.slice(0,i);await wait(step*rand(.8,1.2))}}
-async function erase(seq,t){for(let i=t.length;i>=0;i-=3){await hold();ldefEl.textContent=t.slice(0,Math.max(0,i));await wait(10)}for(let i=seq.length-1;i>=0;i--){await hold();draw(seq.slice(0,i),false);await wait(rand(28,48))}}
+async function erase(seq,t){for(let i=t.length;i>0;i-=3){await hold();ldefEl.textContent=t.slice(0,i);await wait(10)}ldefEl.textContent=""; /* always ends empty, so no stray first letter is left before the next definition */for(let i=seq.length-1;i>=0;i--){await hold();draw(seq.slice(0,i),false);await wait(rand(28,48))}}
 async function landing(){
   for(let n=0;;n++){
     await hold();
