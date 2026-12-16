@@ -292,7 +292,7 @@
     </pattern>
     <pattern id="New_Pattern_5-2" data-name="New Pattern 5" patternTransform="translate(-5161.6517 -3495.6186)" xlink:href="#New_Pattern_5"/>
   </defs>
-  <path class="cls-2" d="M0,210h210v-78.79s-27.54,0-27.54,0v20.4H27.54v-20.4s-27.54,0-27.54,0"/>
+  <path class="cls-2" d="M0,210h210v-78.79s-27.54,0-27.54,0v20.4H27.54v-20.4s-27.54,0-27.54,0V210Z"/>
   <rect class="cls-5" x="27.54" y="136.88" width="154.93" height="14.73"/>
   <rect class="cls-4" x="27.54" y="136.88" width="154.93" height="14.73"/>
 </svg>
