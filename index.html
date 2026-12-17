@@ -372,12 +372,12 @@ footer .fr{width:calc((100% - calc(18*var(--u))) / 2);display:flex;flex-directio
   .field label,.send{font-size:36px;line-height:36px}
   .field input{height:46px}
   .sendrow{margin-top:0}
-  .send{padding:2px 18px 5px;justify-self:start}
+  .send{padding:4px 18px 3px;justify-self:start} /* text optically centred in the pill (was 2px over 5px) */
   /* footer (Figma 806:1756): mail pill on top, the book drawing full width, © and Privacy spread along the bottom */
   footer{min-height:500px;padding:18px;gap:0;justify-content:space-between;align-items:center}
   footer .fr{display:contents}
   footer .mail,footer .legal{transform:translateY(var(--fp,0px));will-change:transform}
-  footer .mail{order:-1;align-self:center;font-size:36px;line-height:36px;padding:2px 18px 5px}
+  footer .mail{order:-1;align-self:center;font-size:36px;line-height:36px;padding:4px 18px 3px} /* text optically centred in the pill (was 2px over 5px) */
   footer .flogo{flex:none;width:100%;padding:0;margin:auto 0 27px}
   footer .flogo svg{width:100%}
   footer .legal{width:100%;justify-content:space-between;font-size:20px;line-height:21px}
@@ -1380,10 +1380,10 @@ function build(data,root){const assets={};for(const a of data.assets)assets[a.id
 const SEC={liste:"az",karte:"az",ueber:"about",vorschlag:"submit"},deal=ORDER.slice().sort(()=>Math.random()-.5),PAGE={az:deal[0],about:deal[1],submit:deal[2]};
 let shown=deal[0];const pageAnim=()=>{const s=SEC[location.hash.slice(1)];if(s)shown=PAGE[s];return shown};
 /* line weight = the stem of the type beside the logo (GP FSL Regular stem is 0.089 of the type size), drawn a touch heavier at Aaron's request */
-const STEM=.1;
-function logo(host,typeSel){const old=host.querySelector("svg");if(!old)return;const svg=document.createElementNS(NS,"svg");
+const STEM=.1,phone=matchMedia("(max-width:600px)");
+function logo(host,typeSel,boost){const old=host.querySelector("svg");if(!old)return;const svg=document.createElementNS(NS,"svg");
  svg.setAttribute("viewBox","65 71 770 551");svg.setAttribute("aria-hidden","true");svg.setAttribute("class","lot");svg.style.overflow="visible";old.replaceWith(svg);
- host._weigh=()=>{const t=document.querySelector(typeSel);const fs=t&&parseFloat(getComputedStyle(t).fontSize);if(fs)host.style.setProperty("--lw",(fs*STEM).toFixed(2)+"px")};host._weigh();
+ host._weigh=()=>{const t=document.querySelector(typeSel);const fs=t&&parseFloat(getComputedStyle(t).fontSize);if(fs)host.style.setProperty("--lw",(fs*STEM*(typeof boost==="function"?boost():1)).toFixed(2)+"px")};host._weigh();
  const anims={};for(const k of ORDER){const g=document.createElementNS(NS,"g");g.style.display="none";svg.appendChild(g);const D=LOTTIE[k];anims[k]={g,draw:build(D,g),end:D.op,half:D.op/2,fr:D.fr}}
  let A=null,f=0,goal=0,want=false,raf=0,last=0,queued=null;
  function pick(k){if(A)A.g.style.display="none";A=anims[k];A.g.style.display="";f=0;A.draw(0)}
@@ -1400,8 +1400,8 @@ function logo(host,typeSel){const old=host.querySelector("svg");if(!old)return;c
  host.addEventListener("pointerenter",e=>{if(e.pointerType!=="mouse")return;want=true;if(idle())pick(pageAnim());if(f<A.half&&goal!==A.end)goal=A.half;run()});
  host.addEventListener("pointerleave",e=>{if(e.pointerType!=="mouse")return;want=false;if(f>=A.half-.001)goal=A.end;else if(goal!==A.end)goal=0;run()});
 }
-const hosts=[[document.querySelector("#hdr .logo"),"#hdr nav.col a"],[document.querySelector(".mtop .logo"),"#hdr nav.col a"],[document.querySelector("footer .flogo"),"footer .mail"]].filter(h=>h[0]);
-hosts.forEach(([h,t])=>logo(h,t));
+const hosts=[[document.querySelector("#hdr .logo"),"#hdr nav.col a"],[document.querySelector(".mtop .logo"),"#hdr nav.col a"],[document.querySelector("footer .flogo"),"footer .mail",()=>phone.matches?1.25:1]] /* phones: the footer logo spans the full width, so its line is drawn a quarter heavier than the email type to hold its weight */.filter(h=>h[0]);
+hosts.forEach(([h,t,b])=>logo(h,t,b));
 const weigh=()=>hosts.forEach(([h])=>h._weigh&&h._weigh());addEventListener("resize",weigh);if(document.fonts)document.fonts.ready.then(weigh);
 /* each logo plays its page's animation once the first time it comes into view */
 const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);e.target._play&&e.target._play(pageAnim())}},{threshold:.6});
