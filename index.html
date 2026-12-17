@@ -212,7 +212,7 @@ footer>*{transform:translateY(var(--fp,0px));will-change:transform}
 footer .flogo{flex:1;padding:calc(9*var(--u)) calc(7*var(--u));color:var(--white)}
 footer .flogo svg{width:calc(232*var(--u));height:auto;display:block}
 .logo{--lfill:var(--white)} footer .flogo{--lfill:var(--red)}
-.lot path[stroke]{stroke-width:var(--lw,1.8px);vector-effect:non-scaling-stroke} /* logo line = stem of the type beside it (set in the logo script) */ /* logo animation colourways: black-white in the nav, white-red in the footer */
+.lot path[stroke]{stroke-width:var(--lw,1.8px);vector-effect:non-scaling-stroke;stroke-miterlimit:2} /* miter limit 2: the book's near-right-angle corners stay sharp; the very acute corners where pages meet the spine are cut flat instead of spiking past the bottom edge */ /* logo line = stem of the type beside it (set in the logo script) */ /* logo animation colourways: black-white in the nav, white-red in the footer */
 footer .fr{width:calc((100% - calc(18*var(--u))) / 2);display:flex;flex-direction:column;justify-content:space-between;gap:calc(60*var(--u))}
 .mail{align-self:flex-start;background:var(--white);color:var(--red);border-radius:calc(999*var(--u));padding:calc(6*var(--u)) calc(28*var(--u)) calc(4*var(--u));font-size:calc(68*var(--u));line-height:calc(68*var(--u));font-weight:400;text-decoration:none}
 .mail:focus-visible{background:var(--black);color:var(--red)}
