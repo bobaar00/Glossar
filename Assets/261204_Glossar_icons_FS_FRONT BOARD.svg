@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 210">
+  <defs>
+    <style>
+      .cls-1, .cls-2, .cls-3 {
+        fill: #fff;
+      }
+
+      .cls-1, .cls-4 {
+        mix-blend-mode: multiply;
+      }
+
+      .cls-5 {
+        isolation: isolate;
+      }
+
+      .cls-6, .cls-2, .cls-7, .cls-3 {
+        stroke: #000;
+        stroke-width: .5px;
+      }
+
+      .cls-6, .cls-7 {
+        fill: none;
+      }
+
+      .cls-6, .cls-7, .cls-3 {
+        stroke-linejoin: round;
+      }
+
+      .cls-2 {
+        stroke-miterlimit: 10;
+      }
+
+      .cls-7 {
+        stroke-linecap: round;
+      }
+
+      .cls-4 {
+        fill: #ff5514;
+      }
+    </style>
+  </defs>
+  <g class="cls-5">
+    <g id="Layer_3" data-name="Layer 3">
+      <g>
+        <g>
+          <polygon class="cls-1" points="44.69 160.74 56.9 152.15 57.25 13.96 45.05 21.26 44.69 160.74"/>
+          <polygon class="cls-7" points="44.69 160.74 56.9 152.15 57.25 13.96 45.05 21.26 44.69 160.74"/>
+        </g>
+        <polygon class="cls-3" points="1.65 210 2.01 70.49 45.05 21.23 44.69 160.74 1.65 210"/>
+        <path class="cls-6" d="M1.65,210s-1.75-.89-1.65-.94V69.97S43.41,20.28,43.41,20.28l12.19-7.74L157.7,0l1.59,1.43"/>
+        <polygon class="cls-3" points="56.88 152.33 57.25 13.96 159.34 1.43 158.98 139.79 56.88 152.33"/>
+        <g>
+          <polygon class="cls-4" points="1.65 210 2.01 70.49 45.06 21.23 44.67 160.74 1.65 210"/>
+          <polygon class="cls-7" points="1.65 210 2.01 70.49 45.06 21.23 44.67 160.74 1.65 210"/>
+        </g>
+        <line class="cls-6" x1="2.01" y1="70.49" x2="0" y2="69.97"/>
+        <line class="cls-2" x1="57.25" y1="13.96" x2="55.6" y2="12.54"/>
+        <line class="cls-2" x1="45.05" y1="21.26" x2="43.41" y2="20.28"/>
+      </g>
+    </g>
+  </g>
+</svg>
